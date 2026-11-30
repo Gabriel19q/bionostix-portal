@@ -93,6 +93,7 @@ export type Draft = {
   values: Record<string, string>;
   country_prices: { country: string; price: string }[];
   suggested?: string[]; // fields the portal filled in itself: shown as "suggested – please check"
+  edited?: string[]; // fields changed in the mask: stay visible while typing, even once they are valid (not saved)
 };
 
 // Active ingredients: name, amount and unit as separate fields; stored as "Vitamin C 1000 mg; Zinc 10 mg"
@@ -343,6 +344,19 @@ export function autoComplete(d: Draft, approved: Category[], parseName: (name: s
     } else if (values.unit === "pieces" && /capsule/i.test(values.dosage_form ?? "")) {
       values.unit = "capsules";
       suggested.add("unit");
+    }
+    // No unit in the list at all: take it from the dosage form
+    if (!values.unit && /tablet/i.test(values.dosage_form ?? "")) {
+      values.unit = "tablets";
+      suggested.add("unit");
+    } else if (!values.unit && /capsule/i.test(values.dosage_form ?? "")) {
+      values.unit = "capsules";
+      suggested.add("unit");
+    }
+    // A German PZN (8 digits) means a German pack
+    if (!values.packaging_language && /^\d{8}$/.test((values.national_code ?? "").trim())) {
+      values.packaging_language = "Germany";
+      suggested.add("packaging_language");
     }
   }
   return { ...d, category, values, suggested: [...suggested] };

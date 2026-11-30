@@ -91,7 +91,11 @@ export function UploadWizard({ approved, initial, sellerCompanyId, mode = "offer
   }
   function setValue(i: number, key: string, value: string) {
     // Editing a field confirms it: it is no longer marked as suggested
-    update(i, (d) => ({ ...d, values: { ...d.values, [key]: value }, suggested: (d.suggested ?? []).filter((k) => k !== key) }));
+    // and keeps it on screen: otherwise the field vanished as soon as the first valid character was typed
+    update(i, (d) => ({
+      ...d, values: { ...d.values, [key]: value }, suggested: (d.suggested ?? []).filter((k) => k !== key),
+      edited: (d.edited ?? []).includes(key) ? d.edited : [...(d.edited ?? []), key],
+    }));
   }
 
   function applyBulk() {
@@ -207,7 +211,7 @@ export function UploadWizard({ approved, initial, sellerCompanyId, mode = "offer
   }
 
   // Mask
-  const visible = drafts.map((d, i) => ({ d, i })).filter(({ i }) => !onlyProblems || Object.keys(errors[i]).length > 0);
+  const visible = drafts.map((d, i) => ({ d, i })).filter(({ d, i }) => !onlyProblems || Object.keys(errors[i]).length > 0 || (d.edited?.length ?? 0) > 0);
   const labelOf = (k: string) => (k === "category" ? "Category" : k === "strength" ? "Strength" : byKey[k]?.label ?? k);
   const used = Object.entries(mapping).filter(([, h]) => h);
   const unused = sheet ? sheet.headers.filter((h) => h && !used.some(([, x]) => x === h)) : [];
@@ -314,7 +318,7 @@ export function UploadWizard({ approved, initial, sellerCompanyId, mode = "offer
                     {fields.filter((f) => f.need[d.category as Category] !== "N" && (!f.when || f.when(d.values)))
                       .filter((f) => !f.key.endsWith("_other") || d.values[f.key.replace(/_other$/, "")] === "Other")
                       // Only what is unclear: missing, invalid or filled in by the portal. "Show all fields" for the rest.
-                      .filter((f) => full || e[f.key] || suggested.has(f.key) || (f.key.endsWith("_other") && e[f.key]))
+                      .filter((f) => full || e[f.key] || suggested.has(f.key) || d.edited?.includes(f.key) || (f.key.endsWith("_other") && e[f.key]))
                       .map((f) => (
                         <div key={f.key} className={f.type === "documents" ? "md:col-span-3" : ""}>
                           <label className="label" htmlFor={`f-${i}-${f.key}`}>
