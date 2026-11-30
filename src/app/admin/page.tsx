@@ -1,3 +1,4 @@
+import { docLink } from "@/lib/doc-link";
 import { getSession } from "@/lib/session";
 import { CATEGORIES, CATEGORY_LABEL, DOC_KIND_LABEL, type Category, type DocKind } from "@/lib/categories";
 import { COUNTRIES } from "@/lib/countries";
@@ -91,10 +92,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const usersWithoutCompany = allUsers.filter((u) => !u.company_id);
 
   const paths = (docs ?? []).map((d) => d.storage_path);
-  const { data: signed } = paths.length
-    ? await supabase.storage.from("documents").createSignedUrls(paths, 600)
-    : { data: [] };
-  const urlByPath = new Map((signed ?? []).map((s) => [s.path, s.signedUrl]));
+  // Fresh link on click (see /documents/open), so it never expires while the page is open
+  const urlByPath = new Map(paths.map((p) => [p, docLink(p)]));
 
   const sorted = [...(companies ?? [])].sort(
     (a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status),

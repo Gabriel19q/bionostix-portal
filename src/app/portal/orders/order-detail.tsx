@@ -1,3 +1,4 @@
+import { docLink } from "@/lib/doc-link";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSession } from "@/lib/session";
@@ -19,8 +20,7 @@ export async function OrderDetail({ id, side, sent, error }: { id: string; side:
   if (!o || o.side !== side) notFound();
 
   const paths = [...o.documents.map((d) => d.storage_path), ...(o.buyer?.documents ?? []).map((d) => d.storage_path)];
-  const { data: signed } = paths.length ? await supabase.storage.from("documents").createSignedUrls(paths, 600) : { data: [] };
-  const url = new Map((signed ?? []).map((s) => [s.path, s.signedUrl]));
+  const url = new Map(paths.map((p) => [p, docLink(p)]));
   const st = ORDER_STATUS[o.status];
   const p = o.product;
   const back = side === "buyer" ? { href: "/portal/requests", label: "My orders" } : { href: "/portal/sell/orders", label: "Incoming orders" };

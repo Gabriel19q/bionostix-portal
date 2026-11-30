@@ -1,3 +1,4 @@
+import { docLink } from "@/lib/doc-link";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSession } from "@/lib/session";
@@ -25,8 +26,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
   if (!data) notFound();
   const o = data;
   const docs = o.market_order_documents;
-  const { data: signed } = docs.length ? await supabase.storage.from("documents").createSignedUrls(docs.map((d) => d.storage_path), 600) : { data: [] };
-  const url = new Map((signed ?? []).map((s) => [s.path, s.signedUrl]));
+  const url = new Map(docs.map((d) => [d.storage_path, docLink(d.storage_path)]));
 
   return (
     <div className="space-y-6">
