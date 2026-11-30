@@ -483,6 +483,7 @@ export function validateDraft(d: Draft, approved: Category[], today = new Date()
   }
   if (!e.moq && v("moq") && v("quantity") && Number(v("moq")) > Number(v("quantity"))) e.moq = "MOQ is above the quantity";
   d.country_prices.forEach((cp, i) => {
+    if (!cp.country.trim() && !cp.price.trim()) return; // empty row: ignored when saving
     if (!matchCountry(cp.country) || !(parseNumber(cp.price) ?? 0)) e[`country_price_${i}`] = "Country and price above 0";
   });
   return e;
@@ -539,7 +540,8 @@ export function draftToPayload(d: Draft) {
     ship_countries: ship.countries,
     registered_in: parseCountryList(v("registered_in")).countries,
     documents_available: parseDocuments(v("documents_available")).docs,
-    country_prices: d.country_prices.map((cp) => ({ country: matchCountry(cp.country), price: parseNumber(cp.price) })),
+    country_prices: d.country_prices.filter((cp) => cp.country.trim() || cp.price.trim())
+      .map((cp) => ({ country: matchCountry(cp.country), price: parseNumber(cp.price) })),
   };
 }
 

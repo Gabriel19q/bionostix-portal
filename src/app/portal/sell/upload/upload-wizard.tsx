@@ -10,7 +10,7 @@ import {
 import { readSheetFile, type Sheet } from "@/lib/sheet";
 import { parseProductName } from "@/lib/product-name";
 import { eur } from "@/lib/format";
-import { COUNTRIES } from "@/lib/countries";
+import { COUNTRIES, matchCountry } from "@/lib/countries";
 import { adminPrepareListingsAction, adminPrepareProductRequestsAction, saveListingsAction, saveProductRequestsAction } from "../actions";
 import { WANTED_BY_KEY, WANTED_FIELDS } from "@/lib/wanted";
 
@@ -345,8 +345,11 @@ export function UploadWizard({ approved, initial, sellerCompanyId, mode = "offer
                     <p className="text-xs text-slate-500">Buyers in these countries see this price instead of the standard price.</p>
                     {d.country_prices.map((cp, k) => (
                       <div key={k} className="flex flex-wrap items-center gap-2">
-                        <input className="input w-48 py-1" placeholder="Country, e.g. Iraq or IQ" value={cp.country}
-                          onChange={(ev) => update(i, (x) => ({ ...x, country_prices: x.country_prices.map((c, m) => m === k ? { ...c, country: ev.target.value } : c) }))} />
+                        <select className="input w-48 py-1" aria-label="Country" value={matchCountry(cp.country) || ""}
+                          onChange={(ev) => update(i, (x) => ({ ...x, country_prices: x.country_prices.map((c, m) => m === k ? { ...c, country: ev.target.value } : c) }))}>
+                          <option value="">Select country…</option>
+                          {COUNTRIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                        </select>
                         <input className="input w-32 py-1" placeholder="Price €" inputMode="decimal" value={cp.price}
                           onChange={(ev) => update(i, (x) => ({ ...x, country_prices: x.country_prices.map((c, m) => m === k ? { ...c, price: ev.target.value } : c) }))} />
                         <button type="button" className="text-sm text-slate-500 underline"

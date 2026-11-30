@@ -5,7 +5,9 @@ import nodemailer from "nodemailer";
 
 // Sends plain-text emails through the IONOS mailbox, like the contact form of the website (decision 25.11.2026).
 // SMTP_USER / SMTP_PASS only in the hosting settings. Without them nothing is sent and the portal keeps working.
-const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://portal.bionostix-germany.de";
+// Links in emails: in a Netlify preview to the preview itself (set at build time in next.config.ts),
+// otherwise to the live portal
+const SITE = process.env.PREVIEW_SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || "https://portal.bionostix-germany.de";
 const FROM_NAME = "Bionostix Germany Partner Portal";
 const REPLY_TO = process.env.EMAIL_REPLY_TO ?? "info@bionostix-germany.de";
 
