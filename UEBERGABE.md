@@ -3,6 +3,23 @@
 Für Jans Claude Code. Repository ist öffentlich: hier keine Logins, E-Mail-Adressen oder Kundendaten.
 Die ausführliche Fassung mit Testkonten hat Gabriel Jan als Doc geschickt.
 
+## Auf einen Blick
+- ✅ Schritt 1–2 fertig, Schritt 3 fast fertig, Schritte 4–7 offen.
+- 🔧 6 Fehler beim Testen gefunden, alle auf diesem Branch behoben (Tabelle unten). Nichts ist live.
+- ▶️ **Weitermachen bei:** Schritt 3 Rest (Länderpreis Irak, „Check and publish“), dann Schritt 4 (Käufer).
+- ⚠️ Vor dem Livegang entscheiden: siehe „Offen / zu entscheiden“.
+
+## So geht es weiter (Jan)
+1. `git pull` auf `marktplatz-etappe-1`, diese Datei und `SPEC.md` lesen.
+2. Vorschau: https://deploy-preview-2--bionostix-portal.netlify.app – kurz prüfen, dass die Korrekturen laufen
+   (z. B. Admin → Companies → Dokument öffnen; Länderpreis mit Länder-Auswahl).
+3. Als TEST Seller: bei einem Angebot „Edit“ → „Prices for single countries“ → Iraq + Preis → „Save offer“.
+   Dann „My offers“ → „Check and publish“ → Omeprazol und Magnesium veröffentlichen.
+4. Weiter mit Schritt 4–7 der Testanleitung (Käufer-Katalog mit Irak-Preis, Anfrage, Gegenvorschlag,
+   Rechnung, Status bis „Completed“, Product requests, Admin → Orders mit Provision).
+5. Immer über die Vorschau-Adresse einloggen, nicht über portal.bionostix-germany.de (dort läuft noch das alte Modell).
+6. Am Ende wieder eine Übergabe in diese Datei schreiben (`[skip netlify]`), dann übernimmt Gabriel.
+
 ## Wo wir stehen
 - Getestet nach Jans Anleitung „Übergabe an Gabriel: Marktplatz testen“ (Stand 25.11.).
 - Schritt 1 (Anmeldung, Mails) und 2 (Admin-Freigabe): fertig.
