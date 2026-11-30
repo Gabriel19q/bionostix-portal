@@ -24,6 +24,10 @@ export default async function PortalPage() {
       if (user.email) await sendApplicationEmails(supabase, user.email);
       redirect("/portal");
     }
+    // Two page loads right after sign-in can run at the same time: if the other one just created
+    // the company, show the review page instead of an empty application form.
+    const { data: justCreated } = await supabase.rpc("get_my_company").maybeSingle();
+    if (justCreated) redirect("/portal");
     return <ApplicationForm defaultName={profile?.full_name ?? ""} />;
   }
 

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { logLoginAction } from "../activity-actions";
 
@@ -12,6 +12,12 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Confirmation link opened in another browser than the registration: the email is confirmed,
+  // but the user has to sign in here to finish.
+  const [confirmHint, setConfirmHint] = useState(false);
+  useEffect(() => {
+    setConfirmHint(new URLSearchParams(window.location.search).get("error") === "confirmation");
+  }, []);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -26,13 +32,19 @@ export default function LoginPage() {
     await logLoginAction();
     // Return to the page that sent the user here (e.g. the newsletter confirmation link)
     const next = new URLSearchParams(window.location.search).get("next") ?? "";
-    router.push(next.startsWith("/") && !next.startsWith("//") ? next : "/portal");
-    router.refresh();
+    // Only one navigation: push and refresh together loaded the portal twice at the same time
+    router.replace(next.startsWith("/") && !next.startsWith("//") ? next : "/portal");
   }
 
   return (
     <div className="card mx-auto max-w-md">
       <h1 className="mb-6 text-xl font-bold">Sign in</h1>
+      {confirmHint && (
+        <p className="mb-4 rounded bg-slate-100 p-3 text-sm text-slate-700">
+          If you just opened the link from our email: your email address is confirmed. Please sign in to complete
+          your application. If the link has expired, sign in and we will guide you.
+        </p>
+      )}
       <form onSubmit={onSubmit} className="space-y-4">
         <div>
           <label className="label" htmlFor="email">Email</label>
