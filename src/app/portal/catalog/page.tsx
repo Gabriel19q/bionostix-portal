@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSession, isApprovedBuyer } from "@/lib/session";
+import { getSession, isApprovedBuyer, isApprovedSeller } from "@/lib/session";
 import { logActivity } from "@/lib/activity";
 import type { Category } from "@/lib/categories";
 import type { MarketOffer } from "@/lib/market";
@@ -34,12 +34,17 @@ export default async function ProductOfferingPage() {
         <div>
           <h1 className="text-2xl font-bold">Product offering</h1>
           <p className="text-sm text-slate-600">
-            Offers from verified sellers that you may buy. Prices are per pack for your country. Sellers are shown by
+            Offers from verified sellers that you may buy. Prices are per pack. Sellers are shown by
             number until the order is concluded.
           </p>
         </div>
         <Link href="/portal/sourcing" className="btn-secondary">Can&apos;t find a product? Add a product request</Link>
       </div>
+      {isApprovedSeller(account) && (
+        <p className="notice-info">
+          Your own offers are not shown here. You find them under <Link href="/portal/sell" className="underline">My offers</Link>.
+        </p>
+      )}
       <CatalogBrowser offers={offers} categories={approved} />
     </div>
   );

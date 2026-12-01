@@ -82,6 +82,27 @@ export async function saveCompanyReview(formData: FormData) {
   redirect(`/admin?saved=${id}#company-${id}`);
 }
 
+// Adds a category a company did not apply for (e.g. a customer later also wants IVD). The new category is
+// approved right away; all other changes in the form are saved at the same time.
+export async function addCompanyCategory(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = String(formData.get("company_id"));
+  const role = String(formData.get("add_role") ?? "");
+  const category = String(formData.get("add_category") ?? "");
+  if (!["buy", "sell"].includes(role) || !["pharma", "ivd", "supplements", "health"].includes(category)) {
+    throw new Error("Choose buy or sell and a category.");
+  }
+  const { data: company } = await supabase.from("companies").select("wants_buy, wants_sell").eq("id", id).single();
+  if (!company || (role === "buy" && !company.wants_buy) || (role === "sell" && !company.wants_sell)) {
+    throw new Error("The company does not have this role.");
+  }
+  const { error } = await supabase.from("company_categories")
+    .upsert({ company_id: id, role, category, status: "approved" }, { onConflict: "company_id,role,category" });
+  if (error) throw new Error(error.message);
+  formData.set(`cat:${role}:${category}`, "approved");
+  return saveCompanyReview(formData);
+}
+
 export async function setStandardCommission(formData: FormData) {
   const { supabase } = await requireAdmin();
   const pct = Number(String(formData.get("pct") ?? "").replace(",", "."));

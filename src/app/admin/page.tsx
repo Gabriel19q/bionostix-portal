@@ -4,6 +4,7 @@ import { CATEGORIES, CATEGORY_LABEL, DOC_KIND_LABEL, type Category, type DocKind
 import { COUNTRIES } from "@/lib/countries";
 import {
   assignUser, createCompanyAccount, deleteCompany, saveCompanyReview, setCompanyStatus, setStandardCommission,
+  addCompanyCategory,
 } from "./actions";
 
 type Approval = "applied" | "approved" | "rejected";
@@ -218,9 +219,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 )}
               </div>
 
-              {companyCats.length > 0 && (
-                <div>
-                  <h3 className="mb-1 text-sm font-medium">Categories</h3>
+              <div>
+                <h3 className="mb-1 text-sm font-medium">Categories</h3>
+                {companyCats.length > 0 && (
                   <div className="grid gap-2 md:grid-cols-2">
                     {companyCats.map((k) => (
                       <div key={`${k.role}-${k.category}`} className="flex items-center justify-between gap-3 text-sm">
@@ -229,8 +230,26 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                       </div>
                     ))}
                   </div>
-                </div>
-              )}
+                )}
+                {(() => {
+                  const roles = [c.wants_buy && "buy", c.wants_sell && "sell"].filter(Boolean) as ("buy" | "sell")[];
+                  const missing = roles.flatMap((r) => CATEGORIES.filter((cat) => !companyCats.some((k) => k.role === r && k.category === cat.value)).map((cat) => ({ r, cat: cat.value })));
+                  if (missing.length === 0) return null;
+                  return (
+                    <div className="mt-2 flex flex-wrap items-end gap-2 text-sm">
+                      <select name="add_role" className="input w-28 py-1" aria-label="Buy or sell" defaultValue={roles[0]}>
+                        {roles.map((r) => <option key={r} value={r}>{r === "buy" ? "Buy" : "Sell"}</option>)}
+                      </select>
+                      <select name="add_category" className="input w-56 py-1" aria-label="Category to add" defaultValue="">
+                        <option value="" disabled>Add category…</option>
+                        {CATEGORIES.map((cat) => <option key={cat.value} value={cat.value}>{cat.label}</option>)}
+                      </select>
+                      <button formAction={addCompanyCategory} className="btn-secondary px-3 py-1">+ Add and approve</button>
+                      <span className="text-xs text-slate-500">Also saves the other changes in this form.</span>
+                    </div>
+                  );
+                })()}
+              </div>
 
               <div>
                 <h3 className="mb-1 text-sm font-medium">Location and licence</h3>
