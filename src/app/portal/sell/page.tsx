@@ -9,7 +9,7 @@ type Listing = {
   id: string; category: Category; product_name: string; brand: string; active_ingredients: string | null;
   dosage_form: string | null; units_per_pack: number; unit: string; quantity: number; price: number;
   expiry_date: string | null; min_shelf_life_months: number | null; valid_until: string; status: "active" | "ended" | "draft";
-  country_prices: { country: string; price: number }[];
+  accepts_price_proposals: boolean;
 };
 
 export default async function MyOffersPage() {
@@ -95,7 +95,7 @@ export default async function MyOffersPage() {
                     <td className="p-3 text-right">{l.quantity}</td>
                     <td className="p-3 text-right">
                       {eur(l.price)}
-                      {l.country_prices.length > 0 && <div className="text-xs text-slate-500">+{l.country_prices.length} country price(s)</div>}
+                      {l.accepts_price_proposals && <div className="text-xs text-slate-500">proposals accepted</div>}
                     </td>
                     <td className="p-3">{l.expiry_date ? displayDate(l.expiry_date) : `min ${l.min_shelf_life_months} months`}</td>
                     <td className="p-3">{displayDate(l.valid_until)}</td>

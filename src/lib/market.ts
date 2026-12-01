@@ -8,7 +8,7 @@ export type MarketOffer = {
   size_variant: string | null; material: string | null; units_per_pack: number; unit: string; national_code: string | null;
   ean: string | null; packaging_language: string; quantity: number; moq: number | null; price: number;
   expiry_date: string | null; min_shelf_life_months: number | null; incoterm: string; incoterm_place: string;
-  lead_time_days: number | null; valid_until: string; registered_in: string[] | null; documents_available: string[] | null;
+  lead_time_days: number | null; valid_until: string; documents_available: string[] | null; accepts_price_proposals: boolean;
   seller_code: string; seller_country: string; updated_at: string;
 };
 

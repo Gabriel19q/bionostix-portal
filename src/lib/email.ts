@@ -46,9 +46,9 @@ const footer = `\n\nBionostix Germany · The European trading arm of the Bionost
 // Marketplace orders. Texts never name the other side: buyers and sellers stay anonymous until acceptance / invoice.
 const orderLink = (side: "buyer" | "seller", id: string) => `${SITE}${side === "buyer" ? "/portal/requests/" : "/portal/sell/orders/"}${id}`;
 export const orderEmails = {
-  requested: (n: string, product: string, qty: number, id: string) => ({
-    subject: `New binding request ${n}: ${qty} × ${product}`,
-    text: `A verified buyer sent you a binding request for ${qty} packs of ${product}.\n\nPlease accept, decline or make a counter-offer: ${orderLink("seller", id)}${footer}`,
+  requested: (n: string, product: string, qty: number, id: string, proposal: string | null = null) => ({
+    subject: `New binding request ${n}: ${qty} × ${product}${proposal ? ` (price proposal ${proposal})` : ""}`,
+    text: `A verified buyer sent you a binding request for ${qty} packs of ${product}.${proposal ? ` The buyer proposes a price of ${proposal} per pack.` : ""}\n\nPlease accept, decline or make a counter-offer: ${orderLink("seller", id)}${footer}`,
   }),
   countered: (n: string, product: string, id: string) => ({
     subject: `Counter-offer for your request ${n}`,

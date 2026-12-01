@@ -26,7 +26,7 @@ export default async function UploadOffersPage({ searchParams }: { searchParams:
     if (prepared.length === 0) redirect("/portal/sell");
     initial = prepared.map(listingToDraft);
   } else if (manual) {
-    initial = [{ category: approved.length === 1 ? approved[0] : "", values: {}, country_prices: [] }];
+    initial = [{ category: approved.length === 1 ? approved[0] : "", values: { accepts_price_proposals: "Yes" }, country_prices: [] }];
   }
 
   return (

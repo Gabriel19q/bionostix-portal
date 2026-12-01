@@ -70,6 +70,10 @@ export async function OrderDetail({ id, side, sent, error }: { id: string; side:
             buyer&apos;s company name, address and licences.
             Please then issue your invoice or order confirmation to this company and upload it here.
           </p>
+          {o.price_proposed && (
+            <p className="text-sm"><strong>Price proposal from the buyer: {eur(o.unit_price)} per pack</strong>
+              {o.offer_price ? ` (your offer price: ${eur(o.offer_price)})` : ""} · final destination {o.final_destination}</p>
+          )}
           <form action={respondOrderAction}>
             <input type="hidden" name="id" value={o.id} /><input type="hidden" name="action" value="accept" />
             <SubmitButton pendingText="Accepting…">Accept – {o.quantity} packs at {eur(o.unit_price)}</SubmitButton>
@@ -124,7 +128,8 @@ export async function OrderDetail({ id, side, sent, error }: { id: string; side:
               <dd>{p.product_name} · {p.brand}{p.name_on_pack && p.name_on_pack !== p.product_name ? ` (on pack: ${p.name_on_pack})` : ""}<br />
                 <span className="text-slate-600">{productLine(p)}</span></dd></div>
             <div><dt className="text-xs font-bold text-slate-600">Quantity</dt><dd>{o.quantity} packs</dd></div>
-            <div><dt className="text-xs font-bold text-slate-600">Price per pack</dt><dd>{eur(o.unit_price)}</dd></div>
+            <div><dt className="text-xs font-bold text-slate-600">Price per pack</dt>
+              <dd>{eur(o.unit_price)}{o.price_proposed && o.offer_price ? <span className="block text-xs text-slate-500">price proposal · offer price {eur(o.offer_price)}</span> : null}</dd></div>
             <div><dt className="text-xs font-bold text-slate-600">Total</dt><dd className="font-bold">{eur(o.total)}</dd></div>
             <div><dt className="text-xs font-bold text-slate-600">Delivery terms</dt><dd>{p.incoterm} {p.incoterm_place}</dd></div>
             <div><dt className="text-xs font-bold text-slate-600">Expiry</dt>

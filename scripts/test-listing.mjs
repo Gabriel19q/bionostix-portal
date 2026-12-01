@@ -61,15 +61,17 @@ assert.equal(parseExpiry("05/2030").date, "2030-05-31");
 
 // Payload and round trip
 Object.assign(md[0].values, { incoterm: "EXW", packaging_language: "German", valid_until: future, ship: "all except RU" });
-md[0].country_prices = [{ country: "IQ", price: "1,10" }];
 assert.deepEqual(validateDraft(md[0], ["pharma"]), {});
 const p = draftToPayload(md[0]);
 assert.equal(p.price, 1.35);
 assert.equal(p.expiry_date, "2027-12-31");
 assert.deepEqual([p.ship_mode, p.ship_countries], ["except", ["Russia"]]);
-assert.deepEqual(p.country_prices, [{ country: "Iraq", price: 1.1 }]);
+assert.deepEqual(p.country_prices, [], "one price per offer");
+assert.equal(p.accepts_price_proposals, true, "price proposals accepted by default");
+assert.equal(draftToPayload({ ...md[0], values: { ...md[0].values, accepts_price_proposals: "No" } }).accepts_price_proposals, false);
 assert.equal(p.test_parameter, null, "fields of other categories are not sent");
-const back = listingToDraft({ ...p, id: "x", country_prices: [{ country: "Iraq", price: 1.1 }] });
+const back = listingToDraft({ ...p, id: "x", accepts_price_proposals: false });
+assert.equal(back.values.accepts_price_proposals, "No");
 assert.equal(back.values.ship, "all except Russia");
 assert.deepEqual(validateDraft(back, ["pharma"]), {});
 

@@ -38,6 +38,25 @@ export type FieldDef = {
   labelFor?: (values: Record<string, string>) => string; // label that depends on other answers
 };
 
+// Blocks of the offer mask (decision 01.12.2026): the essentials first, optional blocks folded away
+export type FieldGroup = { id: string; title: string; folded?: boolean; hint?: string };
+export const OFFER_GROUPS: FieldGroup[] = [
+  { id: "product", title: "Product" },
+  { id: "stock", title: "Stock" },
+  { id: "price", title: "Price" },
+  { id: "delivery", title: "Delivery" },
+  { id: "details", title: "More details (optional)", folded: true },
+  { id: "restrictions", title: "Restrictions (optional)", folded: true, hint: "Leave as is if you may sell this offer to any buyer and ship it anywhere." },
+];
+const GROUP_OF: Record<string, string> = {
+  quantity: "stock", moq: "stock", expiry: "stock",
+  price: "price", accepts_price_proposals: "price",
+  incoterm: "delivery", incoterm_place: "delivery", lead_time_days: "delivery", valid_until: "delivery",
+  item_no: "details", national_code: "details", ma_holder: "details", ean: "details", documents_available: "details",
+  buyers: "restrictions", ship: "restrictions",
+};
+export const groupOf = (key: string) => GROUP_OF[key] ?? "product";
+
 const all = (n: Need): Record<Category, Need> => ({ pharma: n, ivd: n, supplements: n, health: n });
 const only = (m: Partial<Record<Category, Need>>): Record<Category, Need> => ({ pharma: "N", ivd: "N", supplements: "N", health: "N", ...m });
 
@@ -70,14 +89,14 @@ export const FIELDS: FieldDef[] = [
   { key: "quantity", label: "Quantity available (packs)", type: "int", need: all("R"), hints: ["quantity", "qty", "menge", "stock", "bestand", "available", "verfügbar", "verfuegbar", "anzahl"], help: "Number of packs you can deliver, e.g. 5000" },
   { key: "moq", label: "MOQ (packs)", type: "int", need: all("O"), hints: ["moq", "minimum order", "mindestmenge", "mindestabnahme"], help: "Minimum order quantity, e.g. 100" },
   { key: "price", label: "Price per pack (EUR)", type: "money", need: all("R"), hints: ["price", "preis", "unit price", "eur", "€", "netto"], help: "Net price for one pack, e.g. 1.20" },
+  { key: "accepts_price_proposals", label: "Accept price proposals from buyers", type: "bool", need: all("O"), hints: ["price proposals", "preisvorschlag", "verhandelbar", "negotiable"], help: "Buyers may propose a lower price. You accept, decline or make a counter-offer." },
   { key: "expiry", label: "Expiry", type: "expiry", need: all("R"), hints: ["expiry", "exp", "verfall", "mhd", "shelf life", "haltbarkeit", "haltbar", "verwendbar"], help: "Date, MM/YYYY or 'min 24 months'" },
   { key: "incoterm", label: "Incoterm (2020)", type: "select", options: INCOTERMS, need: all("R"), hints: ["incoterm", "incoterms", "lieferbedingung", "delivery terms"] },
   { key: "incoterm_place", label: "Incoterm place", type: "text", need: all("R"), hints: ["incoterm place", "place", "ort", "location", "lagerort", "warehouse", "lager"], help: "City of the warehouse, e.g. Hamburg" },
   { key: "lead_time_days", label: "Lead time (days)", type: "int", need: all("O"), hints: ["lead time", "lieferzeit", "dispatch"], help: "Days until the goods are ready, e.g. 7" },
   { key: "valid_until", label: "Offer valid until", type: "date", need: all("R"), hints: ["valid until", "gültig bis", "gueltig bis", "offer valid", "validity"] },
-  { key: "buyers", label: "Buyers based in", type: "countryRule", need: all("O"), hints: ["buyers based in", "sell to", "verkauf an", "käuferland"], help: "Empty = all countries · 'DE, AT' · 'all except RU'" },
-  { key: "ship", label: "Ship to (destination)", type: "countryRule", need: all("O"), hints: ["ship to", "destination", "zielland", "lieferland"], help: "Same format" },
-  { key: "registered_in", label: "Registered in", type: "countries", need: all("O"), hints: ["registered in", "registriert in", "registration", "zulassung"], help: "Countries with a marketing authorisation, e.g. DE, AT" },
+  { key: "buyers", label: "Sell only to buyers based in", type: "countryRule", need: all("O"), hints: ["buyers based in", "sell to", "verkauf an", "käuferland"], help: "Only if you may sell this offer to buyers from certain countries only." },
+  { key: "ship", label: "Delivery allowed to", type: "countryRule", need: all("O"), hints: ["ship to", "destination", "zielland", "lieferland"], help: "Only if the goods may be delivered to certain countries only, e.g. EU distribution rights." },
   { key: "documents_available", label: "Documents available on request", type: "documents", need: all("O"), hints: ["documents", "dokumente", "certificates", "zertifikate"] },
 ];
 
@@ -250,6 +269,7 @@ export function rowsToDrafts(headers: string[], rows: unknown[][], mapping: Reco
     }
     const catIndex = mapping.category ? headers.indexOf(mapping.category) : -1;
     const category = (catIndex >= 0 ? matchCategory(r[catIndex]) : "") || defaultCategory;
+    if (!values.accepts_price_proposals) values.accepts_price_proposals = "Yes";
     return { category, values, country_prices: [] };
   });
 }
@@ -538,10 +558,11 @@ export function draftToPayload(d: Draft) {
     buyers_countries: buyers.countries,
     ship_mode: ship.mode,
     ship_countries: ship.countries,
-    registered_in: parseCountryList(v("registered_in")).countries,
     documents_available: parseDocuments(v("documents_available")).docs,
-    country_prices: d.country_prices.filter((cp) => cp.country.trim() || cp.price.trim())
-      .map((cp) => ({ country: matchCountry(cp.country), price: parseNumber(cp.price) })),
+    accepts_price_proposals: v("accepts_price_proposals") !== "No",
+    // One price per offer (decision 01.12.2026): no country prices, "registered in" no longer asked
+    registered_in: [],
+    country_prices: [],
   };
 }
 
@@ -556,13 +577,13 @@ export function listingToDraft(l: Record<string, unknown>): Draft {
   values.expiry = l.expiry_date ? s("expiry_date") : l.min_shelf_life_months ? `min ${s("min_shelf_life_months")} months` : "";
   values.buyers = rule(s("buyers_mode"), (l.buyers_countries as string[]) ?? []);
   values.ship = rule(s("ship_mode"), (l.ship_countries as string[]) ?? []);
-  values.registered_in = ((l.registered_in as string[]) ?? []).join(", ");
+  values.accepts_price_proposals = l.accepts_price_proposals === false ? "No" : "Yes";
   values.documents_available = ((l.documents_available as string[]) ?? []).join(", ");
   return {
     id: s("id"),
     category: l.category as Category,
     values,
-    country_prices: ((l.country_prices as { country: string; price: number }[]) ?? []).map((c) => ({ country: c.country, price: String(c.price) })),
+    country_prices: [], // country prices are no longer used (decision 01.12.2026)
   };
 }
 

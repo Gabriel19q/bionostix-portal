@@ -111,6 +111,7 @@ export function CatalogBrowser({ offers, categories }: { offers: MarketOffer[]; 
                 <div className="text-right">
                   <div className="text-xl font-bold">{eur(o.price)}</div>
                   <div className="text-xs text-slate-600">per pack</div>
+                  <div className="text-xs text-slate-600">{o.accepts_price_proposals ? "Price proposals accepted" : "Fixed price"}</div>
                 </div>
               </div>
               <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 md:grid-cols-4">
@@ -121,9 +122,6 @@ export function CatalogBrowser({ offers, categories }: { offers: MarketOffer[]; 
                 <div><dt className="text-xs font-bold text-slate-600">Delivery terms</dt><dd>{o.incoterm} {o.incoterm_place}{o.lead_time_days ? ` · ${o.lead_time_days} days` : ""}</dd></div>
                 {(o.documents_available ?? []).length > 0 && (
                   <div className="sm:col-span-2"><dt className="text-xs font-bold text-slate-600">Documents on request</dt><dd>{o.documents_available!.join(", ")}</dd></div>
-                )}
-                {(o.registered_in ?? []).length > 0 && (
-                  <div><dt className="text-xs font-bold text-slate-600">Registered in</dt><dd>{o.registered_in!.join(", ")}</dd></div>
                 )}
                 <div><dt className="text-xs font-bold text-slate-600">Offer valid until</dt><dd>{displayDate(o.valid_until)}</dd></div>
               </dl>

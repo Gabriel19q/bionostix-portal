@@ -48,7 +48,7 @@ export type OrderDoc = { id: string; kind: string; file_name: string; storage_pa
 
 export type Order = {
   id: string; number: string; side: "buyer" | "seller"; status: OrderStatus; category: Category;
-  product: OrderProduct; unit_price: number; quantity: number; total: number;
+  product: OrderProduct; unit_price: number; offer_price: number | null; price_proposed: boolean; quantity: number; total: number;
   delivery_country: string; final_destination: string; needed_by: string | null; required_documents: string[];
   comment: string | null; counter_quantity: number | null; counter_price: number | null; counter_note: string | null;
   decline_reason: string | null; accepted_at: string | null; tracking: string | null; created_at: string; updated_at: string;

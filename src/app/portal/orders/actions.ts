@@ -51,6 +51,8 @@ function friendly(message: string) {
     "document not offered": "Please choose only documents the seller offers.",
     "too many requests today": "You have sent many requests today. Please continue tomorrow.",
     "counter-offer must change": "A counter-offer must change the quantity or the price.",
+    "does not accept price proposals": "The seller does not accept price proposals for this offer.",
+    "price proposal must be below": "Your price proposal must be above 0 and below the offer price.",
     "invalid counter-offer": "Please enter a valid quantity and price.",
   };
   return Object.entries(known).find(([k]) => message.includes(k))?.[1] ?? "Something went wrong. Please try again.";
@@ -65,6 +67,7 @@ export async function submitOrderAction(formData: FormData) {
     p: {
       listing_id: listingId,
       quantity: Number(text(formData.get("quantity"), 12)),
+      proposed_price: text(formData.get("proposed_price"), 12).replace(",", ".") || null,
       delivery_country: text(formData.get("delivery_country"), 100),
       final_destination: text(formData.get("final_destination"), 100),
       needed_by: /^\d{4}-\d{2}-\d{2}$/.test(neededBy) ? neededBy : null,
@@ -75,7 +78,7 @@ export async function submitOrderAction(formData: FormData) {
   if (error) redirect(`/portal/catalog/${listingId}?error=${encodeURIComponent(friendly(error.message))}`);
   const order = await loadOrder(id as string);
   if (order) {
-    await sendEmail({ to: await emailsOf(order.id, "seller"), ...orderEmails.requested(order.number, order.product.product_name, order.quantity, order.id) });
+    await sendEmail({ to: await emailsOf(order.id, "seller"), ...orderEmails.requested(order.number, order.product.product_name, order.quantity, order.id, order.price_proposed ? eur(order.unit_price) : null) });
   }
   await logActivity(supabase, "submit_request", "/portal/catalog", { number: order?.number });
   revalidatePath("/portal/requests");

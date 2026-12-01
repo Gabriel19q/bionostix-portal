@@ -44,6 +44,16 @@ export default async function SendRequestPage({ params, searchParams }: {
             <input id="quantity" name="quantity" type="number" className="input" required min={o.moq ?? 1} max={o.quantity} defaultValue={o.moq ?? ""} />
             <p className="mt-1 text-xs text-slate-500">{o.moq ? `At least ${o.moq}, ` : ""}at most {o.quantity}</p>
           </div>
+          {o.accepts_price_proposals && (
+            <div>
+              <label className="label" htmlFor="proposed_price">Propose a lower price per pack (EUR, optional)</label>
+              <input id="proposed_price" name="proposed_price" className="input" inputMode="decimal" placeholder={`below ${eur(o.price)}`} />
+              <p className="mt-1 text-xs text-slate-500">
+                Leave empty to buy at {eur(o.price)}. With a proposal, your request is binding at your price; the seller
+                accepts, declines or makes a counter-offer.
+              </p>
+            </div>
+          )}
           <div>
             <label className="label" htmlFor="needed_by">Latest delivery date</label>
             <input id="needed_by" name="needed_by" type="date" className="input" min={tomorrow} />

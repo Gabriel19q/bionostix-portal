@@ -4,13 +4,13 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { CATEGORY_LABEL, type Category } from "@/lib/categories";
 import {
-  DOCUMENTS, FIELDS, FIELD_BY_KEY, PACKAGING_OPTIONS, STRENGTH_UNITS, autoComplete, guessListingMapping, parseIngredients,
-  rowsToDrafts, serializeIngredients, validateDraft, type Draft, type FieldDef, type Ingredient,
+  DOCUMENTS, FIELDS, FIELD_BY_KEY, OFFER_GROUPS, PACKAGING_OPTIONS, STRENGTH_UNITS, autoComplete, groupOf, guessListingMapping,
+  parseCountryRule, parseIngredients, rowsToDrafts, serializeIngredients, validateDraft, type Draft, type FieldDef, type Ingredient,
 } from "@/lib/listing";
 import { readSheetFile, type Sheet } from "@/lib/sheet";
 import { parseProductName } from "@/lib/product-name";
 import { eur } from "@/lib/format";
-import { COUNTRIES, matchCountry } from "@/lib/countries";
+import { COUNTRIES } from "@/lib/countries";
 import { adminPrepareListingsAction, adminPrepareProductRequestsAction, saveListingsAction, saveProductRequestsAction } from "../actions";
 import { WANTED_BY_KEY, WANTED_FIELDS } from "@/lib/wanted";
 
@@ -20,7 +20,7 @@ type Step = "file" | "map" | "mask";
 const REQUEST_BULK_KEYS = ["category", "order_type", "delivery_schedule", "needed_by", "delivery_country", "registration_planned",
   "required_documents", "unit", "dosage_form"];
 const BULK_KEYS = ["category", "incoterm", "incoterm_place", "valid_until", "packaging_language", "expiry", "lead_time_days",
-  "buyers", "ship", "documents_available", "unit", "brand"];
+  "accepts_price_proposals", "buyers", "ship", "documents_available", "unit", "brand"];
 
 export function UploadWizard({ approved, initial, sellerCompanyId, mode = "offers", buyerCompanyId, confirm }: {
   confirm?: boolean; // the buyer confirms product requests prepared by Bionostix
@@ -313,57 +313,58 @@ export function UploadWizard({ approved, initial, sellerCompanyId, mode = "offer
                   {e.category ? <p className="field-error">{e.category}</p>
                     : suggested.has("category") && <p className="mt-1 text-xs font-bold text-attention">Suggested – please check</p>}
                 </div>
-                {d.category && (
-                  <div className="grid gap-4 md:grid-cols-3">
-                    {fields.filter((f) => f.need[d.category as Category] !== "N" && (!f.when || f.when(d.values)))
-                      .filter((f) => !f.key.endsWith("_other") || d.values[f.key.replace(/_other$/, "")] === "Other")
-                      // Only what is unclear: missing, invalid or filled in by the portal. "Show all fields" for the rest.
-                      .filter((f) => full || e[f.key] || suggested.has(f.key) || d.edited?.includes(f.key) || (f.key.endsWith("_other") && e[f.key]))
-                      .map((f) => (
-                        <div key={f.key} className={f.type === "documents" ? "md:col-span-3" : ""}>
-                          <label className="label" htmlFor={`f-${i}-${f.key}`}>
-                            {f.labelFor ? f.labelFor(d.values) : f.label} {f.need[d.category as Category] === "R" && <span className="text-danger">*</span>}
-                          </label>
-                          <FieldInput field={f} value={d.values[f.key] ?? ""} invalid={!!e[f.key]}
-                            onChange={(v) => setValue(i, f.key, v)} id={`f-${i}-${f.key}`} />
-                          {e[f.key] ? <p className="field-error">{e[f.key]}</p>
-                            : suggested.has(f.key) && <p className="mt-1 text-xs font-bold text-attention">Suggested – please check</p>}
-                          {f.help && <p className="mt-1 text-xs text-slate-500">{f.help}</p>}
-                        </div>
-                      ))}
-                  </div>
-                )}
+                {d.category && (() => {
+                  const shown = fields.filter((f) => f.need[d.category as Category] !== "N" && (!f.when || f.when(d.values)))
+                    .filter((f) => !f.key.endsWith("_other") || d.values[f.key.replace(/_other$/, "")] === "Other")
+                    // Only what is unclear: missing, invalid or filled in by the portal. "Show all fields" for the rest.
+                    .filter((f) => full || e[f.key] || suggested.has(f.key) || d.edited?.includes(f.key) || (f.key.endsWith("_other") && e[f.key]));
+                  const cell = (f: FieldDef) => (
+                    <div key={f.key} className={f.type === "documents" || f.type === "countryRule" ? "md:col-span-3" : ""}>
+                      <label className="label" htmlFor={`f-${i}-${f.key}`}>
+                        {f.labelFor ? f.labelFor(d.values) : f.label} {f.need[d.category as Category] === "R" && <span className="text-danger">*</span>}
+                      </label>
+                      <FieldInput field={f} value={d.values[f.key] ?? ""} invalid={!!e[f.key]}
+                        onChange={(v) => setValue(i, f.key, v)} id={`f-${i}-${f.key}`} />
+                      {e[f.key] ? <p className="field-error">{e[f.key]}</p>
+                        : suggested.has(f.key) && <p className="mt-1 text-xs font-bold text-attention">Suggested – please check</p>}
+                      {f.help && <p className="mt-1 text-xs text-slate-500">{f.help}</p>}
+                    </div>
+                  );
+                  // Offers with all fields: in blocks; optional blocks folded unless something needs attention there
+                  if (isRequests || !full) return <div className="grid gap-4 md:grid-cols-3">{shown.map(cell)}</div>;
+                  return (
+                    <div className="space-y-5">
+                      {OFFER_GROUPS.map((g) => {
+                        const inGroup = shown.filter((f) => groupOf(f.key) === g.id);
+                        if (inGroup.length === 0) return null;
+                        const body = <div className="grid gap-4 md:grid-cols-3">{inGroup.map(cell)}</div>;
+                        if (!g.folded) {
+                          return (
+                            <section key={g.id} className="space-y-3 border-t border-slate-100 pt-4 first:border-t-0 first:pt-0">
+                              <h3 className="text-sm font-bold uppercase tracking-wide text-slate-600">{g.title}</h3>
+                              {body}
+                            </section>
+                          );
+                        }
+                        const attention = inGroup.some((f) => e[f.key]);
+                        return (
+                          <details key={g.id} open={attention} className="rounded-md border border-slate-200 p-3">
+                            <summary className="cursor-pointer text-sm font-bold uppercase tracking-wide text-slate-600">{g.title}</summary>
+                            <div className="mt-3 space-y-3">
+                              {g.hint && <p className="text-xs text-slate-500">{g.hint}</p>}
+                              {body}
+                            </div>
+                          </details>
+                        );
+                      })}
+                    </div>
+                  );
+                })()}
                 {d.category && initial?.length !== 1 && (
                   <button type="button" className="text-sm text-brand-600 underline"
                     onClick={() => setShowAll((l) => (l.includes(i) ? l.filter((x) => x !== i) : [...l, i]))}>
                     {full ? "Show only fields to check" : "Show all fields"}
                   </button>
-                )}
-                {d.category && full && !isRequests && (
-                  <div className="space-y-2">
-                    <h3 className="text-sm font-medium">Prices for single countries (optional)</h3>
-                    <p className="text-xs text-slate-500">Buyers in these countries see this price instead of the standard price.</p>
-                    {d.country_prices.map((cp, k) => (
-                      <div key={k} className="flex flex-wrap items-center gap-2">
-                        <select className="input w-48 py-1" aria-label="Country" value={matchCountry(cp.country) || ""}
-                          onChange={(ev) => update(i, (x) => ({ ...x, country_prices: x.country_prices.map((c, m) => m === k ? { ...c, country: ev.target.value } : c) }))}>
-                          <option value="">Select country…</option>
-                          {COUNTRIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                        </select>
-                        <input className="input w-32 py-1" placeholder="Price €" inputMode="decimal" value={cp.price}
-                          onChange={(ev) => update(i, (x) => ({ ...x, country_prices: x.country_prices.map((c, m) => m === k ? { ...c, price: ev.target.value } : c) }))} />
-                        <button type="button" className="text-sm text-slate-500 underline"
-                          onClick={() => update(i, (x) => ({ ...x, country_prices: x.country_prices.filter((_, m) => m !== k) }))}>
-                          Remove
-                        </button>
-                        {e[`country_price_${k}`] && <span className="field-error">{e[`country_price_${k}`]}</span>}
-                      </div>
-                    ))}
-                    <button type="button" className="btn-secondary px-3 py-1"
-                      onClick={() => update(i, (x) => ({ ...x, country_prices: [...x.country_prices, { country: "", price: "" }] }))}>
-                      + Add country price
-                    </button>
-                  </div>
                 )}
               </div>
             )}
@@ -425,6 +426,9 @@ function FieldInput({ field, value, onChange, invalid, id }: {
       </div>
     );
   }
+  if (field.type === "countryRule") {
+    return <CountryRuleInput value={value} onChange={onChange} invalid={invalid} id={id} />;
+  }
   if (field.type === "ingredients") {
     return <IngredientsInput value={value} onChange={onChange} invalid={invalid} id={id} />;
   }
@@ -485,6 +489,44 @@ function IngredientsInput({ value, onChange, invalid, id }: { value: string; onC
       })}
       <button type="button" className="text-sm text-brand-600 underline"
         onClick={() => set([...list, { name: "", amount: "", unit: "mg" }])}>+ Add ingredient</button>
+    </div>
+  );
+}
+
+// Country restriction: no restriction / only these countries / all countries except, with a country picker.
+// Stored as text the import understands: "" · "Germany, Austria" · "all except Russia".
+function CountryRuleInput({ value, onChange, invalid, id }: { value: string; onChange: (v: string) => void; invalid?: boolean; id: string }) {
+  const parsed = parseCountryRule(value).rule;
+  const [mode, setMode] = useState<"all" | "only" | "except">(parsed.mode);
+  const countries = parsed.mode === "all" ? [] : parsed.countries;
+  const write = (m: typeof mode, list: string[]) =>
+    onChange(m === "all" || list.length === 0 ? "" : m === "except" ? `all except ${list.join(", ")}` : list.join(", "));
+  const cls = `input ${invalid ? "input-error" : ""}`;
+  return (
+    <div className="space-y-2">
+      <select id={id} className={`${cls} max-w-sm`} value={mode}
+        onChange={(e) => { const m = e.target.value as typeof mode; setMode(m); write(m, countries); }}>
+        <option value="all">No restriction</option>
+        <option value="only">Only these countries</option>
+        <option value="except">All countries except</option>
+      </select>
+      {mode !== "all" && (
+        <div className="flex flex-wrap items-center gap-2">
+          {countries.map((c) => (
+            <span key={c} className="inline-flex items-center gap-1 rounded border border-slate-300 px-2 py-0.5 text-sm">
+              {c}
+              <button type="button" className="text-slate-500" aria-label={`Remove ${c}`}
+                onClick={() => write(mode, countries.filter((x) => x !== c))}>×</button>
+            </span>
+          ))}
+          <select className="input w-56 py-1" aria-label="Add country" value=""
+            onChange={(e) => e.target.value && write(mode, [...countries, e.target.value])}>
+            <option value="">+ Add country…</option>
+            {COUNTRIES.filter((c) => !countries.includes(c)).map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+          {countries.length === 0 && <span className="text-xs text-slate-500">Add at least one country.</span>}
+        </div>
+      )}
     </div>
   );
 }
