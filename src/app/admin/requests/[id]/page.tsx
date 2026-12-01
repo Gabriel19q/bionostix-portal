@@ -7,7 +7,7 @@ import { EVENT_LABEL, ORDER_DOC_KIND, ORDER_STATUS, productLine, type OrderProdu
 
 type Row = {
   id: string; number: string; status: OrderStatus; quantity: number; unit_price: number; created_at: string;
-  delivery_country: string; final_destination: string; needed_by: string | null; required_documents: string[];
+  delivery_country: string; final_destination: string | null; needed_by: string | null; required_documents: string[];
   comment: string | null; counter_quantity: number | null; counter_price: number | null; counter_note: string | null;
   decline_reason: string | null; accepted_at: string | null; commission_pct: number | null; commission_eur: number | null;
   tracking: string | null; product: OrderProduct;
@@ -49,7 +49,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
         <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 md:grid-cols-4">
           <div><dt className="text-xs font-bold text-slate-600">Quantity</dt><dd>{o.quantity} packs</dd></div>
           <div><dt className="text-xs font-bold text-slate-600">Price / total</dt><dd>{eur(o.unit_price)} / {eur(o.quantity * o.unit_price)}</dd></div>
-          <div><dt className="text-xs font-bold text-slate-600">Delivery / final destination</dt><dd>{o.delivery_country} / {o.final_destination}</dd></div>
+          <div><dt className="text-xs font-bold text-slate-600">Delivery / final destination</dt><dd>{o.delivery_country} / {o.final_destination ?? "not specified"}</dd></div>
           <div><dt className="text-xs font-bold text-slate-600">Needed by</dt><dd>{o.needed_by ? displayDate(o.needed_by) : "–"}</dd></div>
           <div><dt className="text-xs font-bold text-slate-600">Documents required</dt><dd>{o.required_documents.join(", ") || "–"}</dd></div>
           {o.counter_quantity && <div><dt className="text-xs font-bold text-slate-600">Counter-offer</dt><dd>{o.counter_quantity} × {eur(o.counter_price ?? 0)}{o.counter_note ? ` – ${o.counter_note}` : ""}</dd></div>}

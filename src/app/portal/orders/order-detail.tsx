@@ -72,7 +72,7 @@ export async function OrderDetail({ id, side, sent, error }: { id: string; side:
           </p>
           {o.price_proposed && (
             <p className="text-sm"><strong>Price proposal from the buyer: {eur(o.unit_price)} per pack</strong>
-              {o.offer_price ? ` (your offer price: ${eur(o.offer_price)})` : ""} · final destination {o.final_destination}</p>
+              {o.offer_price ? ` (your offer price: ${eur(o.offer_price)})` : ""}{o.final_destination ? ` · final destination ${o.final_destination}` : ""}</p>
           )}
           <form action={respondOrderAction}>
             <input type="hidden" name="id" value={o.id} /><input type="hidden" name="action" value="accept" />
@@ -136,7 +136,7 @@ export async function OrderDetail({ id, side, sent, error }: { id: string; side:
               <dd>{p.expiry_date ? displayDate(p.expiry_date) : p.min_shelf_life_months ? `min. ${p.min_shelf_life_months} months` : "–"}</dd></div>
             <div><dt className="text-xs font-bold text-slate-600">Packaging</dt><dd>{p.packaging_language ?? "–"}</dd></div>
             <div><dt className="text-xs font-bold text-slate-600">Delivery country</dt><dd>{o.delivery_country}</dd></div>
-            <div><dt className="text-xs font-bold text-slate-600">Final destination</dt><dd>{o.final_destination}</dd></div>
+            <div><dt className="text-xs font-bold text-slate-600">Final destination</dt><dd>{o.final_destination ?? "Not specified"}</dd></div>
             <div><dt className="text-xs font-bold text-slate-600">Needed by</dt><dd>{o.needed_by ? displayDate(o.needed_by) : "–"}</dd></div>
             <div><dt className="text-xs font-bold text-slate-600">Documents required</dt><dd>{o.required_documents.join(", ") || "–"}</dd></div>
             {o.tracking && <div><dt className="text-xs font-bold text-slate-600">Tracking</dt><dd>{o.tracking}</dd></div>}

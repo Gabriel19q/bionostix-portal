@@ -586,6 +586,7 @@ update public.listings set accepts_price_proposals = true where id = (select id 
 set role authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000f2');
 select pg_temp.expect((public.get_my_order((select id from ord)) -> 'seller' ->> 'name') is null, 'buyer does not see the seller name before the invoice');
+select pg_temp.expect((public.get_my_order((select id from ord)) ->> 'final_destination') is null, 'final destination may stay unspecified');
 select pg_temp.expect(not (public.get_my_order((select id from ord)) ? 'commission_pct') and not (public.get_my_order((select id from ord)) ? 'commission_eur'), 'buyer never sees the commission');
 select pg_temp.expect_error($$select public.respond_to_order((select id from ord), 'accept')$$, 'buyer cannot accept own request');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000f3');

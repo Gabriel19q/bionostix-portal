@@ -60,10 +60,10 @@ export default async function SendRequestPage({ params, searchParams }: {
           <div>
             <label className="label" htmlFor="final_destination">Final destination (end market)</label>
             <select id="final_destination" name="final_destination" className="input" defaultValue="">
-              <option value="">Same as delivery country</option>
+              <option value="">Not specified</option>
               {COUNTRIES.map((c) => <option key={c}>{c}</option>)}
             </select>
-            <p className="mt-1 text-xs text-slate-500">The country where the goods will finally be sold</p>
+            <p className="mt-1 text-xs text-slate-500">Optional: the country where the goods will finally be sold</p>
           </div>
         </div>
         {(o.documents_available ?? []).length > 0 && (

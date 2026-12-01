@@ -53,7 +53,7 @@ Je Angebot (Standard je Verkäufer): „Buyers based in“ (Sitz/Standort des K�
 - Leere Suche: Suchtipps und Knopf zum Gesuch.
 
 ### Anfrage und Vertrag (Supply)
-1. Käufer sendet zu einem Supply-Angebot eine **verbindliche** Anfrage (Menge, Lieferland, Endbestimmungsland, Lieferdeadline, Kommentar) und kreuzt nur die Dokumente an, die er wirklich braucht (Hinweis „Please select only documents you strictly need“); weitere Wünsche als Freitext. Bis zur Annahme kann er zurückziehen.
+1. Käufer sendet zu einem Supply-Angebot eine **verbindliche** Anfrage (Menge, Lieferland, Endbestimmungsland freiwillig mit „Not specified“ als Vorgabe (Entscheidung 01.12.2026), Lieferdeadline, Kommentar) und kreuzt nur die Dokumente an, die er wirklich braucht (Hinweis „Please select only documents you strictly need“); weitere Wünsche als Freitext. Bis zur Annahme kann er zurückziehen.
 2. Verkäufer sieht nur einen Steckbrief: „Licence verified by Bionostix, valid until …“, Land, Firmenart, Lieferland, abgeschlossene Geschäfte, sowie den Hinweis, welche Daten er nach der Annahme erhält (Firmenname, Adresse, Lizenzdokumente).
 3. Verkäufer: annehmen, ablehnen oder Gegenvorschlag (Menge/Preis; Käufer muss zustimmen). Bei Änderung von Menge oder Preis fragt ein Fenster, ob das Angebot im Katalog mit angepasst werden soll.
 4. **Annahme = Vertrag**; Provision wird fällig. Verkäufer erhält die Käuferdaten und -lizenzen mit der Bitte, die Rechnung bzw. Auftragsbestätigung auf diese Adresse auszustellen.
@@ -61,6 +61,7 @@ Je Angebot (Standard je Verkäufer): „Buyers based in“ (Sitz/Standort des K�
 6. Käufer zahlt direkt an den Verkäufer; Verkäufer meldet „Payment received“.
 7. Versand: Verkäufer lädt die angefragten Dokumente, Rechnung, Lieferschein, Sendungsnummer hoch → „Shipped“ → „Completed“.
 Niemand kann eigene Angebote anfragen. Kommunikation über das Portal.
+**Später (Entscheidung 01.12.2026):** Freitext des Käufers (Kommentar an den Verkäufer) könnte den Firmennamen verraten und so die Anonymität umgehen. Weil das nicht automatisch prüfbar ist, soll Bionostix solche Texte zu Beginn als Admin freigeben, bevor der Verkäufer sie sieht. Noch nicht umgesetzt; erst die Zielversion zeigen.
 
 **Umsetzung (25.11.2026):** Katalog „Product offering“ mit Filtern (Suche, Bereich, Form, Packung, Restlaufzeit, Menge, Lieferbedingung) und Karten; „Send request“ öffnet das Anfrageformular (Menge innerhalb MOQ/Bestand, Lieferland, Endbestimmungsland, spätestes Lieferdatum, Dokumente aus der Liste des Verkäufers, Kommentar, Häkchen „binding“). Käufer: „My orders“; Verkäufer: „Incoming orders“ (Annehmen, Gegenvorschlag mit Häkchen „Angebot im Katalog anpassen“, Ablehnen mit Grund; danach „Payment received“, „Shipped“ mit Sendungsnummer, „Completed“). Bei Annahme sinkt die verfügbare Menge im Angebot. Dokumente erst nach Annahme; Rechnung oder Auftragsbestätigung des Verkäufers zeigt dem Käufer Name und Adresse des Verkäufers. Admin-Reiter „Orders“ mit Provision je Bestellung und Monatsübersicht je Verkäufer. E-Mails an die Gegenseite ohne deren Adresse preiszugeben (serverseitig, braucht `SUPABASE_SERVICE_ROLE_KEY` in Netlify). Startseite „Overview“: To-dos (Gegenvorschlag beantworten, Anfrage beantworten, Rechnung hochladen, vorbereitete Gesuche/Angebote, abgelaufene Angebote) und Übersicht Kaufen/Verkaufen.
 
