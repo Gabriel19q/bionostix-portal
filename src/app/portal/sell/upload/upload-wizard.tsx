@@ -20,7 +20,7 @@ type Step = "file" | "map" | "mask";
 const REQUEST_BULK_KEYS = ["category", "order_type", "delivery_schedule", "needed_by", "delivery_country", "registration_planned",
   "required_documents", "unit", "dosage_form"];
 const BULK_KEYS = ["category", "incoterm", "incoterm_place", "valid_until", "packaging_language", "expiry", "lead_time_days",
-  "accepts_price_proposals", "buyers", "ship", "documents_available", "unit", "brand"];
+  "moq", "accepts_price_proposals", "buyers", "ship", "documents_available", "unit", "brand"];
 
 export function UploadWizard({ approved, initial, sellerCompanyId, mode = "offers", buyerCompanyId, confirm }: {
   confirm?: boolean; // the buyer confirms product requests prepared by Bionostix

@@ -86,7 +86,7 @@ export const FIELDS: FieldDef[] = [
   { key: "ean", label: "EAN / GTIN", type: "text", need: all("O"), hints: ["ean", "gtin", "barcode"] },
   { key: "packaging_language", label: "Packaging (country / language)", type: "packaging", need: all("R"), hints: ["packaging language", "packaging", "language", "sprache", "origin", "herkunft", "pack country"], help: "Country of the pack, or Custom for e.g. “German, English”" },
   { key: "quantity", label: "Quantity available (packs)", type: "int", need: all("R"), hints: ["quantity", "qty", "menge", "stock", "bestand", "available", "verfügbar", "verfuegbar", "anzahl"], help: "Number of packs you can deliver, e.g. 5000" },
-  { key: "moq", label: "MOQ (packs)", type: "int", need: all("O"), hints: ["moq", "minimum order", "mindestmenge", "mindestabnahme"], help: "Minimum order quantity, e.g. 100" },
+  { key: "moq", label: "MOQ (packs)", type: "int", need: all("R"), hints: ["moq", "minimum order", "mindestmenge", "mindestabnahme"], help: "Minimum order quantity, e.g. 100 (1 = no minimum)" },
   { key: "price", label: "Price per pack (EUR)", type: "money", need: all("R"), hints: ["price", "preis", "unit price", "eur", "€", "netto"], help: "Net price for one pack, e.g. 1.20" },
   { key: "accepts_price_proposals", label: "Accept price proposals from buyers", type: "bool", need: all("O"), hints: ["price proposals", "preisvorschlag", "verhandelbar", "negotiable"], help: "Buyers may propose a lower price. You accept, decline or make a counter-offer." },
   { key: "expiry", label: "Expiry", type: "expiry", need: all("R"), hints: ["expiry", "exp", "verfall", "mhd", "shelf life", "haltbarkeit", "haltbar", "verwendbar"], help: "Date, MM/YYYY or 'min 24 months'" },

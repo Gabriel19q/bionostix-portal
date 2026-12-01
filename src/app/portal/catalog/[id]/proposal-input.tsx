@@ -16,9 +16,9 @@ export function ProposalInput({ offerPrice }: { offerPrice: number }) {
         placeholder={`below ${eur(offerPrice)}`} value={value} onChange={(e) => setValue(e.target.value)}
         aria-describedby="proposal-hint" />
       {tooLow ? (
-        <p id="proposal-hint" className="field-error" role="alert">
-          Your proposal is more than 15 % below the offer price. We value realistic price expectations in dealing with our
-          partners. Please propose a price in line with the market.
+        <p id="proposal-hint" className="field-error" role="status">
+          Please note: your proposal is more than 15 % below the offer price. You can still send it, but we value realistic
+          price expectations in dealing with our partners and ask you to propose prices in line with the market.
         </p>
       ) : (
         <p id="proposal-hint" className="mt-1 text-xs text-slate-500">

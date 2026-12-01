@@ -46,7 +46,7 @@ assert.equal(md[0].values.dosage_form, "Tablet");
 assert.equal(md[0].values.unit, "pieces");
 assert.equal(md[1].values.dosage_form, "Effervescent tablet");
 const e0 = validateDraft(md[0], ["pharma"]);
-assert.deepEqual(Object.keys(e0).sort(), ["incoterm", "packaging_language", "valid_until"]);
+assert.deepEqual(Object.keys(e0).sort(), ["incoterm", "moq", "packaging_language", "valid_until"], "MOQ is required");
 const e1 = validateDraft(md[1], ["pharma"]);
 assert.ok(e1.price && e1.active_ingredients, "invalid price and ingredient without amount are flagged");
 assert.equal(validateDraft(md[0], ["ivd"]).category, "Category not approved for you");
@@ -60,7 +60,7 @@ assert.deepEqual(parseExpiry("min 24 months"), { date: null, months: 24, ok: tru
 assert.equal(parseExpiry("05/2030").date, "2030-05-31");
 
 // Payload and round trip
-Object.assign(md[0].values, { incoterm: "EXW", packaging_language: "German", valid_until: future, ship: "all except RU" });
+Object.assign(md[0].values, { incoterm: "EXW", packaging_language: "German", valid_until: future, ship: "all except RU", moq: "1" });
 assert.deepEqual(validateDraft(md[0], ["pharma"]), {});
 const p = draftToPayload(md[0]);
 assert.equal(p.price, 1.35);
