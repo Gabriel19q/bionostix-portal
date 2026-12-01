@@ -100,22 +100,21 @@ export function CatalogBrowser({ offers, categories }: { offers: MarketOffer[]; 
           const shelf = shelfLifeMonths(o);
           return (
             <div key={o.id} className="card space-y-3">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0 flex-1">
                   <h2 className="text-lg font-bold">{offerHeading(o)}</h2>
                   <p className="text-sm text-slate-700">{offerSpec(o)}</p>
-                  <p className="text-sm text-slate-600">
-                    {o.product_name} · {o.brand}{o.name_on_pack && o.name_on_pack !== o.product_name ? ` · on pack: ${o.name_on_pack}` : ""}
-                  </p>
+                  {o.brand && <p className="text-sm text-slate-600">Manufacturer: {o.brand}</p>}
                 </div>
-                <div className="text-right">
-                  <div className="text-xl font-bold">{eur(o.price)}</div>
+                <div className="shrink-0 text-right">
+                  <div className="text-xl font-bold whitespace-nowrap">{eur(o.price)}</div>
                   <div className="text-xs text-slate-600">per pack</div>
                   <div className="text-xs text-slate-600">{o.accepts_price_proposals ? "Price proposals accepted" : "Fixed price"}</div>
                 </div>
               </div>
               <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 md:grid-cols-4">
-                <div><dt className="text-xs font-bold text-slate-600">Available</dt><dd>{o.quantity} packs{o.moq ? ` · MOQ ${o.moq}` : ""}</dd></div>
+                <div><dt className="text-xs font-bold text-slate-600">Available</dt><dd>{o.quantity} packs</dd></div>
+                <div><dt className="text-xs font-bold text-slate-600">Minimum order (MOQ)</dt><dd>{o.moq ? `${o.moq} packs` : "No minimum"}</dd></div>
                 <div><dt className="text-xs font-bold text-slate-600">Expiry</dt>
                   <dd>{o.expiry_date ? `${displayDate(o.expiry_date)}${shelf !== null ? ` (${shelf} months)` : ""}` : `min. ${o.min_shelf_life_months} months`}</dd></div>
                 <div><dt className="text-xs font-bold text-slate-600">Packaging</dt><dd>{o.packaging_language}</dd></div>

@@ -174,13 +174,11 @@ function MatchList({ title, items, hint }: { title: string; items: Match[]; hint
         {items.map(({ offer: o }) => (
           <li key={o.id} className="flex flex-wrap items-start justify-between gap-2 px-3 py-2 text-sm">
             <div>
-              <div className="font-bold">{o.product_name} <span className="font-normal text-slate-600">· {o.brand}</span></div>
-              {o.name_on_pack && o.name_on_pack !== o.product_name && (
-                <div className="text-xs text-slate-600">Name on pack: {o.name_on_pack}</div>
-              )}
+              <div className="font-bold">{o.product_name}</div>
+              {o.brand && <div className="text-xs text-slate-600">Manufacturer: {o.brand}</div>}
               <div className="text-xs text-slate-700">{spec(o)}</div>
               <div className="text-xs text-slate-600">
-                {o.quantity} packs available{o.moq ? ` · MOQ ${o.moq}` : ""}
+                {o.quantity} packs available · {o.moq ? `MOQ ${o.moq}` : "no minimum order"}
                 {o.expiry_date ? ` · expiry ${displayDate(o.expiry_date)}` : o.min_shelf_life_months ? ` · min. ${o.min_shelf_life_months} months shelf life` : ""}
                 {` · ${o.incoterm} ${o.incoterm_place} · valid until ${displayDate(o.valid_until)}`}
               </div>
