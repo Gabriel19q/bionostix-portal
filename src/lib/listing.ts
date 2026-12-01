@@ -52,7 +52,7 @@ const GROUP_OF: Record<string, string> = {
   quantity: "stock", moq: "stock", expiry: "stock",
   price: "price", accepts_price_proposals: "price",
   incoterm: "delivery", incoterm_place: "delivery", lead_time_days: "delivery", valid_until: "delivery",
-  item_no: "details", national_code: "details", ma_holder: "details", ean: "details", documents_available: "details",
+  item_no: "details", national_code: "details", ean: "details", documents_available: "details",
   buyers: "restrictions", ship: "restrictions",
 };
 export const groupOf = (key: string) => GROUP_OF[key] ?? "product";
@@ -83,7 +83,6 @@ export const FIELDS: FieldDef[] = [
   { key: "units_per_pack", label: "Units per pack", type: "int", need: all("R"), hints: ["units per pack", "pack size", "packungsgröße", "packungsgroesse", "inhalt", "units", "stück pro packung", "pcs per pack", "tests per kit"], help: "e.g. 20 for a pack of 20 tablets" },
   { key: "unit", label: "Unit", type: "select", options: UNITS, need: all("R"), hints: ["unit", "einheit"], help: "What one unit is" },
   { key: "national_code", label: "National code (e.g. PZN)", type: "text", need: only({ pharma: "O" }), hints: ["pzn", "national code", "nationale nummer"], help: "e.g. 01234567" },
-  { key: "ma_holder", label: "MA holder", type: "text", need: only({ pharma: "O" }), hints: ["ma holder", "zulassungsinhaber", "marketing authorisation holder", "pharmazeutischer unternehmer"], help: "Marketing authorisation holder" },
   { key: "ean", label: "EAN / GTIN", type: "text", need: all("O"), hints: ["ean", "gtin", "barcode"] },
   { key: "packaging_language", label: "Packaging (country / language)", type: "packaging", need: all("R"), hints: ["packaging language", "packaging", "language", "sprache", "origin", "herkunft", "pack country"], help: "Country of the pack, or Custom for e.g. “German, English”" },
   { key: "quantity", label: "Quantity available (packs)", type: "int", need: all("R"), hints: ["quantity", "qty", "menge", "stock", "bestand", "available", "verfügbar", "verfuegbar", "anzahl"], help: "Number of packs you can deliver, e.g. 5000" },
@@ -542,7 +541,7 @@ export function draftToPayload(d: Draft) {
     units_per_pack: n("units_per_pack"),
     unit: v("unit"),
     national_code: keep("national_code"),
-    ma_holder: keep("ma_holder"),
+    ma_holder: null, // not asked any more (decision 01.12.2026): only meaningful per country
     ean: v("ean") || null,
     packaging_language: v("packaging_language"),
     quantity: n("quantity"),
