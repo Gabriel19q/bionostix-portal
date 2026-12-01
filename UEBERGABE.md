@@ -1,61 +1,88 @@
-# Übergabe Gabriel → Jan (Stand 30.11.2026, abends)
+# Übergabe Jan → Gabriel (Stand 01.12.2026, abends)
 
-Für Jans Claude Code. Repository ist öffentlich: hier keine Logins, E-Mail-Adressen oder Kundendaten.
-Die ausführliche Fassung mit Testkonten hat Gabriel Jan als Doc geschickt.
+Für Gabriels Claude Code. Repository ist öffentlich: hier keine Logins, E-Mail-Adressen oder Kundendaten.
+Testkonten wie gehabt (hast du Jan geschickt). Immer über die Vorschau einloggen:
+https://deploy-preview-2--bionostix-portal.netlify.app/login
 
 ## Auf einen Blick
-- ✅ Schritt 1–2 fertig, Schritt 3 fast fertig, Schritte 4–7 offen.
-- 🔧 6 Fehler beim Testen gefunden, alle auf diesem Branch behoben (Tabelle unten). Nichts ist live.
-- ▶️ **Weitermachen bei:** Schritt 3 Rest (Länderpreis Irak, „Check and publish“), dann Schritt 4 (Käufer).
-- ⚠️ Vor dem Livegang entscheiden: siehe „Offen / zu entscheiden“.
+- ✅ Deine 6 Korrekturen sind drin. Jan hat die Angebotsmaske und die Preislogik umgebaut (siehe „Was neu ist“).
+- ⏳ Test: Schritt 1–2 fertig, **Schritt 3 Rest bis 7 offen** – das ist jetzt deine Aufgabe.
+- ✅ Datenbank: Migrationen 26 und 27 sind live eingespielt. Nichts ist auf `main`, das Live-Portal ist unverändert.
+- ▶️ **Deine Aufgaben stehen unten, in dieser Reihenfolge.**
 
-## So geht es weiter (Jan)
-1. `git pull` auf `marktplatz-etappe-1`, diese Datei und `SPEC.md` lesen.
-2. Vorschau: https://deploy-preview-2--bionostix-portal.netlify.app – kurz prüfen, dass die Korrekturen laufen
-   (z. B. Admin → Companies → Dokument öffnen; Länderpreis mit Länder-Auswahl).
-3. Als TEST Seller: bei einem Angebot „Edit“ → „Prices for single countries“ → Iraq + Preis → „Save offer“.
-   Dann „My offers“ → „Check and publish“ → Omeprazol und Magnesium veröffentlichen.
-4. Weiter mit Schritt 4–7 der Testanleitung (Käufer-Katalog mit Irak-Preis, Anfrage, Gegenvorschlag,
-   Rechnung, Status bis „Completed“, Product requests, Admin → Orders mit Provision).
-5. Immer über die Vorschau-Adresse einloggen, nicht über portal.bionostix-germany.de (dort läuft noch das alte Modell).
-6. Am Ende wieder eine Übergabe in diese Datei schreiben (`[skip netlify]`), dann übernimmt Gabriel.
+## Was neu ist (Entscheidungen Jan, 01.12.2026; Details in SPEC.md)
+1. **Ein Preis pro Angebot.** Länderpreise sind aus Maske, Vorlage und Katalog entfernt (Tabelle bleibt in der DB).
+2. **Preisvorschläge:** Häkchen je Angebot „Accept price proposals from buyers“ (Standard: Yes). Käufer kann dann in der
+   Anfrage einen niedrigeren Preis vorschlagen; die Anfrage ist zu seinem Preis verbindlich, der Verkäufer nimmt an, lehnt ab
+   oder macht einen Gegenvorschlag. Mehr als 15 % unter Angebotspreis: rote **Warnung**, Absenden bleibt möglich.
+3. **Angebotsmaske in Blöcken:** Product, Stock, Price, Delivery; zugeklappt „More details“ und „Restrictions“.
+   Einschränkungen heißen jetzt „Sell only to buyers based in“ / „Delivery allowed to“ (No restriction / Only these / All except).
+4. **Entfernt:** „Registered in“ und „MA holder“. **MOQ ist Pflicht** (1 = keine Mindestmenge); alte Angebote ohne MOQ zeigen „No minimum“.
+5. **Anfrage:** Endbestimmungsland freiwillig, Vorgabe „Not specified“.
+6. **Katalog:** Preis bleibt rechts, Unterzeile nur „Manufacturer: …“, MOQ immer sichtbar; Verkäufer sehen den Hinweis,
+   dass eigene Angebote dort nicht erscheinen.
+7. **Admin → Companies:** „+ Add and approve“ fügt einer Firma nachträglich einen Bereich hinzu (z. B. IVD).
+8. **E-Mails** laufen über das IONOS-Postfach info@ (SMTP in Netlify und Supabase eingerichtet).
+9. **Aufgeräumt:** Die zwei Einträge des versehentlich hochgeladenen echten Kundendokuments bei TEST Seller sind aus der
+   Datenbank gelöscht. Die Dateien selbst müssen noch im Supabase-Storage gelöscht werden (Aufgabe 1).
 
-## Wo wir stehen
-- Getestet nach Jans Anleitung „Übergabe an Gabriel: Marktplatz testen“ (Stand 25.11.).
-- Schritt 1 (Anmeldung, Mails) und 2 (Admin-Freigabe): fertig.
-- Schritt 3 (Verkäufer-Angebote): fast fertig. Offen: Länderpreis Irak bei einem Angebot setzen;
-  die zwei per Admin-Import vorbereiteten Angebote (Omeprazol, Magnesium, Status `draft`) über „Check and publish“ veröffentlichen.
-- Schritte 4–7 (Käufer-Katalog/Anfrage, Bestellablauf, Product requests, Admin-Übersicht): offen. Noch keine `market_orders`.
-- Testfirmen in der echten Datenbank: „TEST Seller GmbH“ (DE, Kauf+Verkauf, approved, 5 % Provision, S-63892)
-  und „TEST Buyer LLC“ (Irak, Kauf, approved).
+## Deine Aufgaben (bitte der Reihe nach)
 
-## Commits auf `marktplatz-etappe-1` (Autor Gabriel19q, Build/Lint/Tests grün, keine Migration)
-| Commit | Befund | Lösung |
-| --- | --- | --- |
-| 4ac5c61 | Nach Login leeres „Company details“-Formular, obwohl Bewerbung angelegt (Login rief `router.push` + `router.refresh`, /portal lief 2× parallel, `claim_pending_application` gewann nur einmal) | Login: nur `router.replace`; /portal prüft vor dem Formular erneut `get_my_company` |
-| 4ac5c61 | Bestätigungslink in anderem Browser → PKCE-Tausch scheitert → /login?error=confirmation ohne Hinweis | Hinweistext auf /login bei `error=confirmation` |
-| 80293c6 | Admin-Dokument: `InvalidJWT … exp` (Signed URLs beim Seitenaufbau, 600 s) | Route `/documents/open?path=` erzeugt Signed URL beim Klick (60 s, Nutzersitzung, Storage-RLS unverändert); `lib/doc-link.ts`; genutzt in Admin-Companies, Admin- und Kunden-Bestelldetail |
-| db7c040 | Upload-Maske: Feld verschwindet nach erstem gültigen Zeichen | `Draft.edited` (nicht gespeichert) hält bearbeitete Felder/Zeilen sichtbar |
-| db7c040 | Einheit/Verpackungsland oft falsch | `autoComplete`: Einheit aus Darreichungsform; 8-stellige PZN → Verpackung „Germany“ (als Vorschlag) |
-| fc0c955 | Länderpreis nicht speicherbar (Freitext-Land, leere Zeile blockiert) | Land als Select aus `COUNTRIES`; leere Zeilen in `validateDraft` und `draftToPayload` ignoriert |
-| fc0c955 | Mail-Links aus der Vorschau → Live-Portal → 404 | `next.config.ts`: `PREVIEW_SITE_URL` = `DEPLOY_PRIME_URL` bei `CONTEXT` deploy-preview/branch-deploy; `lib/email.ts` nutzt es vor `NEXT_PUBLIC_SITE_URL`. Live unverändert |
+**1. Echte Kundendatei im Storage löschen (5 Min., wichtig: Datenschutz)**
+Supabase → Storage → Bucket `documents` → Ordner `pending` → Ordner `610b8acf-…` → die 2 Dateien, die auf
+`Wholesales_License_…pdf` enden, löschen. Nichts anderes löschen. Fertig, wenn die 2 Dateien weg sind.
 
-Bitte in der Vorschau kurz gegenprüfen, dass die Mail-Links jetzt auf `deploy-preview-2--…` zeigen
-(Netlify setzt `CONTEXT`/`DEPLOY_PRIME_URL` beim Build; falls nicht, Fallback ist wie bisher das Live-Portal).
+**2. Schritt 3 fertig testen (als TEST Seller)**
+- „My offers“ → „Check and publish“ → die 2 vorbereiteten Angebote (Omeprazol, Magnesium) veröffentlichen. Dabei muss jetzt eine MOQ eingetragen werden.
+- Ein Angebot über „Edit“ öffnen: Blöcke ansehen, „Restrictions“ aufklappen, „Accept price proposals“ bei einem Angebot auf „No“ stellen, speichern.
+- Fertig, wenn alle Angebote „Active“ sind und eines „Fixed price“ hat.
 
-## Offen / zu entscheiden (nicht umgesetzt)
-- Vor Livegang: Freigegebene Marktplatz-Firmen können sich im alten Live-Portal einloggen (gleiche DB). Bis Livegang keine echten Firmen freigeben.
-- Admin-Freigabe: „Saved“, aber Firma bleibt `applied`, wenn „Buyer/Seller access“ nicht auf approved. Vorschlag: Hinweis beim Speichern.
-- /signup: „I want to buy“ ist vorab angehakt – gewollt?
-- Irak-Importeur muss „Pharmaceutical wholesale licence“ hochladen – eher Importlizenz? (Gabriels To-do Nachweise je Rolle)
-- Länderpreis beim Listen-Upload nur nach „Show all fields“ sichtbar.
-- Etappe 2/3: Upload-Maske vereinfachen; Stammdaten per PZN füllen (Datenquelle Lauer-Taxe: Lizenz klären, Daten nie ins Repo).
+**3. Schritt 4: Katalog und Anfrage (als TEST Buyer)**
+- „Product offering“: Angebote sichtbar, Preis rechts, „Price proposals accepted“ bzw. „Fixed price“, MOQ-Feld.
+- „Send request“ ohne Preisvorschlag, Endbestimmungsland „Not specified“ → absenden.
+- Zweite Anfrage mit Preisvorschlag: erst einen Preis > 15 % darunter eintippen (Warnung muss erscheinen), dann absenden.
+- Beim „Fixed price“-Angebot darf es kein Preisvorschlags-Feld geben.
+- Fertig, wenn 2 Anfragen unter „My orders“ stehen und der Verkäufer je eine Mail bekommen hat.
 
-## Aufräumen nach dem Test
-- TEST Seller, TEST Buyer inkl. Angebote, Bestellungen, Gesuche; unbestätigtes Konto mit Domain-Tippfehler „otulook.de“.
-- Bei TEST Seller liegen 2 Dokumente, die versehentlich ein echtes Kundendokument sind (Dateiname beginnt mit „Wholesales_License_“) → Einträge in `documents` und Dateien im Storage löschen.
-- Frage an Gabriel: ältere Firma „Test Pharma GmbH“ (06.11.) auch löschen?
+**4. Schritt 5: Bestellung bis „Completed“**
+- Als TEST Seller „Incoming orders“: Anfrage mit Preisvorschlag zeigt „Price proposal from the buyer …“.
+- Einmal Gegenvorschlag (Häkchen „Also update my offer“ ausprobieren), als Käufer annehmen.
+- Danach sieht der Verkäufer Name, Adresse und Lizenzen des Käufers; Lizenz-Link öffnet.
+- Rechnung hochladen (Typ „Invoice“) → Käufer sieht den Verkäufernamen.
+- „Payment received“ → „Shipped“ mit Sendungsnummer → „Completed“. Käufer bekommt je eine Mail, Links führen in die Vorschau.
+- Eine weitere Anfrage ablehnen (mit Grund), eine zurückziehen lassen.
+
+**5. Schritt 6: Product requests (als TEST Buyer und Admin)**
+Wie in der Testanleitung (Jans Übergabe-Seite): einzelnes Gesuch mit Jahresmenge, Liste `docs/testdaten/TEST_Gesuchsliste_Buyer.xlsx`
+hochladen, Treffer prüfen, „Send request“ aus einem Treffer; Admin → „Import product requests for buyer“ mit
+`TEST_Admin_Import_Buyer.xlsx`, Käufer bestätigt.
+
+**6. Schritt 7: Admin-Übersicht**
+- Admin → Orders: Wert und Provision (5 % bei TEST Seller) stimmen, Monatsübersicht unten.
+- Admin → Companies: bei TEST Seller „+ Add and approve“ → Sell: In-vitro diagnostics. Danach muss IVD bei „Add one offer“ wählbar sein.
+
+**7. Befunde zurückschreiben**
+Fehler und Wünsche oben in diese Datei unter einer neuen Überschrift „Befunde Gabriel (Datum)“, mit Schritt und kurzem Satz.
+Dann committen mit `[skip netlify]` und Jan Bescheid geben. Bitte bis dahin keine Datenbank-Migration einspielen,
+ohne vorher `list_migrations` zu prüfen (letzte live: 27).
+
+## Deine offenen Punkte außerhalb des Tests (aus SPEC.md, „To-dos für Gabriel“)
+- **Nachweise je Rolle und Bereich festlegen** – inkl. deiner Frage: Importeur aus Irak soll statt „Pharmaceutical wholesale licence“ eher „Import licence“ hochladen?
+- **IVD bei der Anmeldung:** Was soll das IVDR-Häkchen genau bestätigen, welche Dokumente brauchen IVD-Käufer und -Verkäufer?
+- **Dokumente je Angebot:** Excel „Bionostix-Dokumente-je-Bereich.xlsx“ durchgehen.
+- **Alte Testfirma „Test Pharma GmbH“ (06.11.)** löschen ja/nein? (Kurz an Jan.)
+- **Mollie-Konto** anlegen (Etappe 3: Karte, Abo, Rechnungen).
+- **Vercel aufräumen** und in Supabase die Redirect-URL `https://bionostix-portal.vercel.app/**` entfernen.
+
+## Noch zu entscheiden (Jan und Gabriel gemeinsam)
+- Admin-Freigabe: „Saved“, aber Firma bleibt `applied`, wenn Käufer-/Verkäuferzugang nicht auf approved steht → Hinweis beim Speichern einbauen? (Vorschlag: ja)
+- /signup: „I want to buy“ vorab angehakt lassen? (Vorschlag: ja)
+- Später: Kommentare des Käufers an den Verkäufer erst nach Admin-Freigabe zeigen (Anonymität). Steht in SPEC.md unter „später“.
+
+## Vor dem Livegang (nicht Teil dieses Tests)
+Rechtstexte vom Anwalt (Terms of use inkl. Vertraulichkeit/Nichtumgehung, Seller terms inkl. Provision, Datenschutz),
+erste echte Verkäuferkonten mit Bestand, Testdaten löschen, dann Freigabe durch beide und Veröffentlichung (15 Netlify-Credits).
+Bis zum Livegang keine echten Firmen freigeben (gleiche Datenbank wie das alte Live-Portal).
 
 ## Testdateien
-`docs/testdaten/`: Dummy-PDFs für Nachweise, unformatierte Lagerliste (deutsche Spalten, absichtliche Lücken),
-Tender-Gesuchsliste, Listen für „Import stock for seller“ und „Import product requests for buyer“. Alles erfunden.
+`docs/testdaten/` (von Gabriel): Dummy-PDFs, Lagerliste, Gesuchsliste, Admin-Import-Listen. Alles erfunden.
