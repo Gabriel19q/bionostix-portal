@@ -80,7 +80,7 @@ export default async function SendRequestPage({ params, searchParams }: {
         <div>
           <label className="label" htmlFor="comment">Comment for the seller (optional)</label>
           <textarea id="comment" name="comment" className="input min-h-20" maxLength={2000}
-            placeholder="e.g. further requirements. Please do not enter your company name – you stay anonymous until the seller accepts." />
+            placeholder="e.g. further requirements" />
         </div>
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" required className="mt-1" />

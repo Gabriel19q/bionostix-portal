@@ -18,7 +18,7 @@ https://deploy-preview-2--bionostix-portal.netlify.app/login
 3. **Angebotsmaske in Blöcken:** Product, Stock, Price, Delivery; zugeklappt „More details“ und „Restrictions“.
    Einschränkungen heißen jetzt „Sell only to buyers based in“ / „Delivery allowed to“ (No restriction / Only these / All except).
 4. **Entfernt:** „Registered in“ und „MA holder“. **MOQ ist Pflicht** (1 = keine Mindestmenge); alte Angebote ohne MOQ zeigen „No minimum“.
-5. **Anfrage:** Endbestimmungsland freiwillig, Vorgabe „Not specified“.
+5. **Anfrage:** Endbestimmungsland freiwillig, Vorgabe „Not specified“. Im Kommentarfeld steht kein Hinweis mehr zum Firmennamen (nur „e.g. further requirements“).
 6. **Katalog:** Preis bleibt rechts, Unterzeile nur „Manufacturer: …“, MOQ immer sichtbar; Verkäufer sehen den Hinweis,
    dass eigene Angebote dort nicht erscheinen.
 7. **Admin → Companies:** „+ Add and approve“ fügt einer Firma nachträglich einen Bereich hinzu (z. B. IVD).
