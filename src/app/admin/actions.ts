@@ -118,6 +118,7 @@ export async function setDefaultContact(formData: FormData) {
     : await supabase.from("app_settings").delete().eq("key", "default_contact_rep");
   if (error) throw new Error(error.message);
   revalidatePath("/admin");
+  redirect("/admin?settings=contact");
 }
 
 export async function setStandardCommission(formData: FormData) {
@@ -128,6 +129,7 @@ export async function setStandardCommission(formData: FormData) {
     .upsert({ key: "standard_commission_pct", value: pct, updated_at: new Date().toISOString() });
   if (error) throw new Error(error.message);
   revalidatePath("/admin");
+  redirect("/admin?settings=commission");
 }
 
 // Creates a company account directly, e.g. the seller accounts of Bionostix and Sanicura.

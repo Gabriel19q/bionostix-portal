@@ -70,8 +70,8 @@ function ApprovalSelect({ name, value }: { name: string; value: Approval | null 
   );
 }
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
-  const { saved } = await searchParams;
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ saved?: string; settings?: string }> }) {
+  const { saved, settings } = await searchParams;
   const { supabase } = await getSession();
 
   const [{ data: companies }, { data: sites }, { data: cats }, { data: consents }, { data: docs }, { data: users },
@@ -120,10 +120,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               defaultValue={standardPct ?? ""} placeholder="e.g. 3" />
           </div>
           <button className="btn-secondary">Save</button>
+          {settings === "commission" && <span className="text-sm font-bold text-success">✓ Saved</span>}
         </form>
       </div>
 
-      <details className="card">
+      <details className="card" open={settings === "contact"}>
         <summary className="cursor-pointer font-bold">Default contact person for customers{defaultRep?.name ? `: ${defaultRep.name}` : " (not set)"}</summary>
         <p className="mt-2 text-sm text-slate-600">Shown to customers as “Your contact at Bionostix”, unless a company has its own contact person below.</p>
         <form action={setDefaultContact} className="mt-3 grid gap-3 md:grid-cols-[1fr_1fr_1fr_auto] md:items-end">
@@ -132,6 +133,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <div><label className="label" htmlFor="rep-phone">Phone</label><input id="rep-phone" name="phone" className="input" defaultValue={defaultRep?.phone ?? ""} /></div>
           <button className="btn-secondary">Save</button>
         </form>
+        {settings === "contact" && <p className="mt-2 text-sm font-bold text-success">✓ Saved. Customers now see this contact person.</p>}
       </details>
 
       <details className="card">
