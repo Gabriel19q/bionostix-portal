@@ -252,7 +252,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 <span className={`capitalize ${STATUS_STYLE[c.status]}`}>{c.status}</span>
               </span>
             </summary>
-            <div className="mt-3 space-y-4 border-t border-slate-100 pt-3 text-sm [&_.input]:min-h-9 [&_.input]:py-1 [&_.input]:text-sm [&_.label]:text-sm">
+            <div className="mt-3 space-y-4 border-t border-slate-100 pt-3 text-sm [&_.input]:h-9 [&_.input]:min-h-9 [&_.input]:py-1 [&_.input]:text-sm [&_.label]:text-sm">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <p className="text-sm text-slate-600">
@@ -304,7 +304,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                           </optgroup>
                         ))}
                       </select>
-                      <button formAction={addCompanyCategory} className="btn-secondary px-3 py-1">+ Add and approve</button>
+                      <button formAction={addCompanyCategory} className="btn-secondary h-9 min-h-9 px-3 py-0 text-sm">+ Add and approve</button>
                       <span className="text-xs text-slate-500">Also saves the other changes in this form.</span>
                     </div>
                   );
