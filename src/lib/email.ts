@@ -119,6 +119,15 @@ export const emails = {
     subject: "Your access to the Bionostix Germany partner portal is active",
     text: `Your access for ${company} has been approved. You can now sign in and see current availability and prices.\n\nSign in: ${SITE}/login${footer}`,
   }),
+  // New offer matching a buyer's product request (02.12.2026). Never names the seller.
+  requestMatches: (items: { number: string; product: string; offer: string; kind: "exact" | "similar" }[]) => ({
+    subject: items.length === 1
+      ? `New offer for your product request ${items[0].number}: ${items[0].offer}`
+      : `${items.length} new offers for your product requests`,
+    text: `A verified seller published ${items.length === 1 ? "an offer" : "offers"} matching your product request${items.length === 1 ? "" : "s"}:\n\n` +
+      items.map((i) => `- ${i.number} ${i.product}: ${i.offer} (${i.kind === "exact" ? "exact match" : "similar offer"})`).join("\n") +
+      `\n\nView the offers and send a request: ${SITE}/portal/sourcing${footer}`,
+  }),
   newSourcing: (number: string, company: string, product: string) => ({
     subject: `New sourcing request ${number} from ${company}`,
     text: `${company} is looking for: ${product}\n\nOpen it: ${SITE}/admin/sourcing${footer}`,

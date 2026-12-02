@@ -7,6 +7,7 @@ import { emails, sendEmail } from "@/lib/email";
 import { draftToPayload, validateDraft, type Draft } from "@/lib/listing";
 import { WANTED_FIELDS, wantedToPayload } from "@/lib/wanted";
 import type { Category } from "@/lib/categories";
+import { notifyRequestMatches } from "@/lib/request-matches";
 
 // Saves offers from the upload mask. Rules are checked again here and in the database.
 export async function saveListingsAction(drafts: Draft[]) {
@@ -20,6 +21,9 @@ export async function saveListingsAction(drafts: Draft[]) {
 
   const { data, error } = await supabase.rpc("save_listings", { p: drafts.map(draftToPayload) });
   if (error) return { ok: false as const, error: error.message };
+  // Tell buyers about new offers matching their product requests (a failure never blocks the save)
+  const { data: notices } = await supabase.rpc("claim_new_request_matches");
+  await notifyRequestMatches((notices ?? []) as string[]);
   revalidatePath("/portal/sell");
   return { ok: true as const, saved: data as number };
 }

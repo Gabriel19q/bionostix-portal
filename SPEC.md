@@ -167,7 +167,8 @@ UI-Sprache: **Englisch**. Währung: **EUR**.
 - Jeder freigegebene Verkäufer sieht unter „Product requests“ (Reiter „Requests from buyers“) alle offenen Gesuche anderer Firmen in den Kategorien, in denen er als Verkäufer freigegeben ist. Gilt für alle Gesuche, auch bestehende; der Käufer kann es nicht ausschalten.
 - Käufer bleibt anonym (kein Firmenname, keine Person). Sichtbar: Produkt, Menge, Zielpreis, Lieferland, Sitzland des Käufers, Termin, Bedingungen, Notiz. Nie sichtbar: Antwort von Bionostix, interne Notiz. Hinweis am Notizfeld: keine Firmen- oder Kontaktdaten eintragen.
 - „Make an offer“ öffnet das Angebotsformular vorausgefüllt mit dem Produkt. Das Angebot ist ein normales Angebot: der Käufer sieht es als Treffer unter seinem Gesuch, alle anderen Käufer im Product offering. Bestellt wird wie gewohnt (verbindliche Anfrage, Provision).
-- Datenbank: `get_market_product_requests`. Später möglich: E-Mail an den Käufer bei neuem Treffer.
+- Datenbank: `get_market_product_requests`.
+- E-Mail an den Käufer bei neuem Treffer: Speichert ein Verkäufer Angebote, prüft `claim_new_request_matches`, welche offenen Gesuche anderer Firmen neu passen (genau oder ähnlich, nur wenn der Käufer das Angebot sehen darf). Jede Kombination Gesuch/Angebot wird nur einmal gemeldet (`request_match_notices`). Eine E-Mail je Käuferfirma, ohne Verkäufernamen, mit Link zu Product requests. Die Adressen schlägt der Server mit dem Service-Role-Key nach; der Verkäufer erfährt nichts über den Käufer.
 - Startseite in zwei Spalten: links „Product requests“ (Knopf „+ Add a product request“, darunter Gesuche von Käufern und eigene Gesuche), rechts „Product offering“ (Knopf „+ Add an offer“, darunter Product offering und eigene Angebote).
 
 ## Datenmodell (Kurzform)

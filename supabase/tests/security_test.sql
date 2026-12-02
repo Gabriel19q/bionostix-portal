@@ -555,8 +555,16 @@ select pg_temp.expect(public.save_product_requests(jsonb_build_array((select o f
 select pg_temp.expect((select x ->> 'status' from jsonb_array_elements(public.get_my_product_requests()) x where x ->> 'product_name' = 'Prepared request') = 'open', 'confirmed request is open');
 -- Product requests visible to sellers (02.12.2026): anonymous buyer, only approved sell categories, never own or drafts
 select pg_temp.expect(jsonb_array_length(public.get_market_product_requests()) = 0, 'buyer-only company sees no market requests');
+select pg_temp.expect(cardinality(public.claim_new_request_matches()) = 0, 'buyer-only company records no matches');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000f3');
 select pg_temp.expect(exists (select 1 from jsonb_array_elements(public.get_market_product_requests()) x where x ->> 'product_name' = 'Paracetamol 500 mg tablets'), 'seller sees open product requests of buyers');
+-- New matches are recorded once for the buyer e-mail; the seller gets only opaque ids
+select pg_temp.expect(cardinality(public.claim_new_request_matches()) = 0, 'no matches without own offers');
+select pg_temp.expect(public.save_listings(jsonb_build_array((select o from good_offer))) = 1, 'second seller adds a matching offer');
+select pg_temp.expect(cardinality(public.claim_new_request_matches()) >= 1, 'new matches of the seller offers recorded');
+select pg_temp.expect(cardinality(public.claim_new_request_matches()) = 0, 'each match is announced only once');
+select pg_temp.expect_error($$select * from public.request_match_notices$$, 'seller cannot read match notices');
+select pg_temp.expect_error($$select public.request_listing_match(null::public.sourcing_requests, null::public.listings)$$, 'match helper not callable by customers');
 select pg_temp.expect(not exists (select 1 from jsonb_array_elements(public.get_market_product_requests()) x
   where x ? 'company_id' or x ? 'company_name' or x ? 'email' or x ? 'created_by' or x ? 'reply' or x ? 'internal_note'), 'buyer anonymous, no reply or internal note for sellers');
 select pg_temp.expect((select bool_and(x ->> 'buyer_country' = 'Iraq' and x ? 'target_price') from jsonb_array_elements(public.get_market_product_requests()) x
