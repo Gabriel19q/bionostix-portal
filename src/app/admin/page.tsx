@@ -196,7 +196,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <form method="get" action="/admin" className="card flex flex-wrap items-end gap-3 py-3">
         <div className="min-w-48 flex-1">
           <label className="label" htmlFor="f-q">Search</label>
-          <input id="f-q" name="q" className="input min-h-9 py-1 text-sm" defaultValue={q ?? ""} placeholder="Company, seller number or email" />
+          <input id="f-q" name="q" className="input min-h-9 py-1 text-sm" defaultValue={q ?? ""} placeholder="Company, number (#12345) or email" />
         </div>
         <div>
           <label className="label" htmlFor="f-status">Status</label>
@@ -240,7 +240,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 <span aria-hidden className="text-slate-500 transition-transform group-open:rotate-90">▶</span>
                 <span className="font-bold">{c.name}</span>
                 <span className="text-sm text-slate-600">
-                  {[c.wants_buy && "Buyer", c.wants_sell && `Seller ${c.seller_code ?? ""}`.trim(), c.country].filter(Boolean).join(" · ")}
+                  {[c.seller_code, c.wants_buy && "Buyer", c.wants_sell && "Seller", c.country].filter(Boolean).join(" · ")}
                 </span>
               </span>
               <span className="flex items-center gap-2">

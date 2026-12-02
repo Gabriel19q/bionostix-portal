@@ -145,11 +145,9 @@ export async function createCompanyAccount(formData: FormData) {
   if (!name || !country) throw new Error("Name and country are required.");
   if (!wantsBuy && !wantsSell) throw new Error("Choose buyer and/or seller.");
 
-  const code = wantsSell ? `S-${10000 + Math.floor(Math.random() * 90000)}` : null;
-  const { data: company, error } = await supabase.from("companies").insert({
+    const { data: company, error } = await supabase.from("companies").insert({
     name, country, wants_buy: wantsBuy, wants_sell: wantsSell,
     buy_status: wantsBuy ? "approved" : null, sell_status: wantsSell ? "approved" : null,
-    seller_code: code,
     status: "approved", verified_on: new Date().toISOString().slice(0, 10), verified_by: user!.id,
   }).select("id").single();
   if (error) throw new Error(error.message);

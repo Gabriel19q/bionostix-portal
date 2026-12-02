@@ -356,7 +356,8 @@ select pg_temp.expect_error($$select public.apply_for_access_v2('{"name":"Seller
 select pg_temp.expect_error($$select public.apply_for_access_v2('{"name":"Seller Co","contact_name":"S","phone":"+49 711 123456","wants_sell":true,"version":"t1","sites":[],"sell_categories":["pharma"],"seller_description":"EU wholesaler with broad portfolio","consents":{"terms":true,"confidentiality":true,"commission":true}}'::jsonb)$$, 'no site');
 select pg_temp.expect_error($$select public.apply_for_access_v2('{"name":"Seller Co","contact_name":"S","phone":"+49 711 123456","wants_sell":true,"version":"t1","sites":[{"country":"Germany"}],"sell_categories":["weapons"],"seller_description":"EU wholesaler with broad portfolio","consents":{"terms":true,"confidentiality":true,"commission":true}}'::jsonb)$$, 'unknown category');
 select public.apply_for_access_v2('{"name":"Seller Co","contact_name":"S","phone":"+49 711 123456","wants_buy":true,"wants_sell":true,"version":"t1","sites":[{"country":"Germany","address":"A 1"},{"country":"Austria"}],"buy_categories":["pharma"],"sell_categories":["pharma","ivd","supplements"],"ivdr_confirmed":true,"seller_description":"EU wholesaler with broad portfolio","consents":{"terms":true,"confidentiality":true,"commission":true,"newsletter":true}}'::jsonb);
-select pg_temp.expect((public.get_my_account() -> 'company' ->> 'seller_code') like 'S-%', 'seller gets anonymous code');
+select pg_temp.expect((public.get_my_account() -> 'company' ->> 'seller_code') ~ '^#[0-9]{5}$', 'seller gets anonymous number #12345');
+select pg_temp.expect((public.get_my_account() -> 'company' ->> 'company_no') = (public.get_my_account() -> 'company' ->> 'seller_code'), 'seller: company number = seller number');
 select pg_temp.expect(jsonb_array_length(public.get_my_account() -> 'sites') = 2, 'two sites stored');
 select pg_temp.expect(jsonb_array_length(public.get_my_account() -> 'categories') = 4, 'four categories stored (1 buy, 3 sell)');
 select pg_temp.expect(public.get_my_account() ->> 'newsletter' = 'pending', 'newsletter waits for double opt-in');
@@ -374,6 +375,7 @@ select pg_temp.expect(jsonb_array_length(public.get_my_account() -> 'documents')
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000f2');
 select public.apply_for_access_v2('{"name":"Buyer Two","contact_name":"B","phone":"+964 770 1234567","wants_buy":true,"version":"t1","sites":[{"country":"Iraq"}],"buy_categories":["pharma","supplements"],"consents":{"terms":true,"confidentiality":true}}'::jsonb);
 select pg_temp.expect((public.get_my_account() -> 'company' ->> 'seller_code') is null, 'buyer has no seller code');
+select pg_temp.expect((public.get_my_account() -> 'company' ->> 'company_no') ~ '^#[0-9]{5}$', 'buyer has a company number #12345');
 select pg_temp.expect(public.get_my_account() ->> 'newsletter' is null, 'no newsletter consent without tick');
 select pg_temp.expect_error($$select public.apply_for_access_v2('{"name":"X","contact_name":"B","phone":"+964 770 1234567","wants_buy":true,"version":"t1","sites":[{"country":"Iraq"}],"consents":{"terms":true,"confidentiality":true}}'::jsonb)$$, 'second application of buyer');
 reset role;
@@ -524,7 +526,7 @@ select pg_temp.expect(jsonb_array_length(public.get_market_catalog()) >= 1, 'app
 select pg_temp.expect(not exists (select 1 from jsonb_array_elements(public.get_market_catalog()) x where x ->> 'product_name' = 'Germany-only offer'), 'offer for German buyers hidden from Iraqi buyer');
 select pg_temp.expect(not exists (select 1 from jsonb_array_elements(public.get_market_catalog()) x where x ? 'seller_company_id' or x ? 'buyers_countries' or x ? 'ship_countries'), 'no seller id or country lists for buyers');
 select pg_temp.expect((select (x ->> 'price')::numeric from jsonb_array_elements(public.get_market_catalog()) x where x ->> 'product_name' = 'Paracetamol 500 mg tablets' limit 1) = 1.2, 'one price per offer (country prices no longer applied)');
-select pg_temp.expect((select x ->> 'seller_code' from jsonb_array_elements(public.get_market_catalog()) x limit 1) like 'S-%', 'seller shown only by code');
+select pg_temp.expect((select x ->> 'seller_code' from jsonb_array_elements(public.get_market_catalog()) x limit 1) ~ '^#[0-9]{5}$', 'seller shown only by number');
 select pg_temp.expect(public.save_product_requests(jsonb_build_array((select o from buyer_req),
   (select o from buyer_req) || '{"product_name":"Paracetamol 1000","active_ingredients":"Paracetamol 1000 mg"}')) = 2, 'buyer saves product requests');
 select pg_temp.expect((select count(*) from jsonb_array_elements(public.get_my_request_matches()) x where x ->> 'kind' = 'exact') >= 1, 'exact match found');

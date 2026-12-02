@@ -81,7 +81,7 @@ export default async function MyCompanyPage({ searchParams }: { searchParams: Pr
           <div className="card flex flex-col items-center gap-2 text-center">
             <span className="flex h-16 w-16 items-center justify-center rounded-md bg-brand-600 text-xl font-bold text-white">{initials}</span>
             <p className="font-bold">{c.name}</p>
-            <p className="text-sm text-slate-600">{roles}{c.seller_code && c.wants_sell ? ` · ${c.seller_code}` : ""}</p>
+            <p className="text-sm text-slate-600">{c.company_no ? `${c.company_no} · ` : ""}{roles}</p>
           </div>
           {rep?.name && (
             <div className="card space-y-1 text-sm">
@@ -108,12 +108,12 @@ export default async function MyCompanyPage({ searchParams }: { searchParams: Pr
               <h2 className="font-bold">Company information</h2>
               <dl className="mt-2 text-sm">
                 {row("Company name", c.name)}
+                {row("Company number", c.company_no)}
                 {row("Country", c.country ?? site?.country)}
                 {row("VAT ID", c.vat_id)}
                 {row("Contact person", c.contact_name)}
                 {row("Email", c.contact_email)}
                 {row("Phone", c.contact_phone)}
-                {c.wants_sell && row("Seller number", c.seller_code)}
                 {row("Member since", c.member_since ? displayDate(c.member_since) : null)}
                 {row("Approved categories", account.categories.filter((k) => k.status === "approved")
                   .map((k) => `${k.role === "buy" ? "Buy" : "Sell"}: ${CATEGORY_LABEL[k.category as Category]}`).join(", "))}
