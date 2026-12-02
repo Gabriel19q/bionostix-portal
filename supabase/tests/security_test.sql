@@ -553,6 +553,26 @@ select pg_temp.expect(not exists (select 1 from jsonb_array_elements(public.get_
   join jsonb_array_elements(public.get_my_product_requests()) r on r ->> 'id' = m ->> 'request_id' where r ->> 'status' = 'draft'), 'drafts get no matches yet');
 select pg_temp.expect(public.save_product_requests(jsonb_build_array((select o from buyer_req) || jsonb_build_object('id', (select x ->> 'id' from jsonb_array_elements(public.get_my_product_requests()) x where x ->> 'product_name' = 'Prepared request'), 'product_name', 'Prepared request'))) = 1, 'buyer confirms the draft');
 select pg_temp.expect((select x ->> 'status' from jsonb_array_elements(public.get_my_product_requests()) x where x ->> 'product_name' = 'Prepared request') = 'open', 'confirmed request is open');
+-- Product requests visible to sellers (02.12.2026): anonymous buyer, only approved sell categories, never own or drafts
+select pg_temp.expect(jsonb_array_length(public.get_market_product_requests()) = 0, 'buyer-only company sees no market requests');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000f3');
+select pg_temp.expect(exists (select 1 from jsonb_array_elements(public.get_market_product_requests()) x where x ->> 'product_name' = 'Paracetamol 500 mg tablets'), 'seller sees open product requests of buyers');
+select pg_temp.expect(not exists (select 1 from jsonb_array_elements(public.get_market_product_requests()) x
+  where x ? 'company_id' or x ? 'company_name' or x ? 'email' or x ? 'created_by' or x ? 'reply' or x ? 'internal_note'), 'buyer anonymous, no reply or internal note for sellers');
+select pg_temp.expect((select bool_and(x ->> 'buyer_country' = 'Iraq' and x ? 'target_price') from jsonb_array_elements(public.get_market_product_requests()) x
+  where x ->> 'product_name' = 'Paracetamol 500 mg tablets'), 'seller sees buyer country and target price');
+select pg_temp.expect(not exists (select 1 from jsonb_array_elements(public.get_market_product_requests()) x where (x ->> 'category') is not null
+  and (x ->> 'category') not in (select category::text from public.get_my_account() a, jsonb_to_recordset(a -> 'categories') k(role text, category text, status text) where role = 'sell' and status = 'approved')),
+  'only categories the seller is approved for');
+reset role;
+update public.company_categories set status = 'applied' where role = 'sell' and company_id = (select company_id from public.profiles where id = '00000000-0000-0000-0000-0000000000f3');
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000f3');
+select pg_temp.expect(not exists (select 1 from jsonb_array_elements(public.get_market_product_requests()) x where x ->> 'category' = 'pharma'), 'no requests of categories not approved for selling');
+reset role;
+update public.company_categories set status = 'approved' where role = 'sell' and company_id = (select company_id from public.profiles where id = '00000000-0000-0000-0000-0000000000f3');
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000f2');
 reset role;
 
 -- Stage 2c: orders between buyer and seller ---------------------------------------------------

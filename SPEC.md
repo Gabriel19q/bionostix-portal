@@ -163,6 +163,13 @@ UI-Sprache: **Englisch**. Währung: **EUR**.
 4. Admin prüft (EU: EudraGMDP, MENA manuell), setzt Kundengruppe, Prüfdatum, Ablaufdatum Nachweis → approved.
 5. Erinnerung 30 Tage vor Ablauf; abgelaufener Nachweis blockiert neue Anfragen.
 
+### Product requests für Verkäufer sichtbar (Entscheidung 02.12.2026)
+- Jeder freigegebene Verkäufer sieht unter „Product requests“ (Reiter „Requests from buyers“) alle offenen Gesuche anderer Firmen in den Kategorien, in denen er als Verkäufer freigegeben ist. Gilt für alle Gesuche, auch bestehende; der Käufer kann es nicht ausschalten.
+- Käufer bleibt anonym (kein Firmenname, keine Person). Sichtbar: Produkt, Menge, Zielpreis, Lieferland, Sitzland des Käufers, Termin, Bedingungen, Notiz. Nie sichtbar: Antwort von Bionostix, interne Notiz. Hinweis am Notizfeld: keine Firmen- oder Kontaktdaten eintragen.
+- „Make an offer“ öffnet das Angebotsformular vorausgefüllt mit dem Produkt. Das Angebot ist ein normales Angebot: der Käufer sieht es als Treffer unter seinem Gesuch, alle anderen Käufer im Product offering. Bestellt wird wie gewohnt (verbindliche Anfrage, Provision).
+- Datenbank: `get_market_product_requests`. Später möglich: E-Mail an den Käufer bei neuem Treffer.
+- Startseite in zwei Spalten: links „Product requests“ (Knopf „+ Add a product request“, darunter Gesuche von Käufern und eigene Gesuche), rechts „Product offering“ (Knopf „+ Add an offer“, darunter Product offering und eigene Angebote).
+
 ## Datenmodell (Kurzform)
 companies, profiles, customer_groups, manufacturers, products, offers (= Angebotsposition: Charge, Verfall, Menge, EK, Aufschlag-Override, Incoterm, Stand), requests, request_items, request_item_costs (EK-Snapshot, nur Admin), request_status_history, documents.
 Verkäufer (Vertragspartner) je Produkt: `products.seller` = bionostix_germany | sanicura | manufacturer, vorerst überall Sanicura (bis zur eigenen Großhandelserlaubnis). Kunde sieht ihn im Katalog. Eine Bestellung mit Produkten verschiedener Verkäufer wird beim Absenden automatisch in eine Anfrage je Verkäufer aufgeteilt (`requests.seller`), jede mit eigener PI.

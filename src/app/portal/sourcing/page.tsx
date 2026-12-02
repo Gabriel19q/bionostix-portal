@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSession, isApprovedBuyer } from "@/lib/session";
+import { getSession, isApprovedBuyer, isApprovedSeller } from "@/lib/session";
 import { logActivity } from "@/lib/activity";
 import { displayDate, eur } from "@/lib/format";
 import { CATEGORY_LABEL, type Category } from "@/lib/categories";
@@ -28,18 +28,56 @@ type Offer = {
   incoterm_place: string; valid_until: string; seller_code: string;
 };
 type Match = { request_id: string; kind: "exact" | "similar"; offer: Offer };
+type MarketRequest = Omit<Request, "status" | "reply"> & { buyer_country: string | null };
 
-export default async function ProductRequestsPage({ searchParams }: { searchParams: Promise<{ closed?: string }> }) {
-  const { closed } = await searchParams;
+export default async function ProductRequestsPage({ searchParams }: { searchParams: Promise<{ closed?: string; tab?: string }> }) {
+  const { closed, tab: tabParam } = await searchParams;
   const { supabase, user, profile, account } = await getSession();
   if (!user) redirect("/login");
   if (profile?.role === "admin") redirect("/admin/sourcing");
   if (!account?.company || account.company.status !== "approved") redirect("/portal");
-  if (!isApprovedBuyer(account)) {
+  const buyer = isApprovedBuyer(account);
+  const seller = isApprovedSeller(account);
+  if (!buyer && !seller) {
     return (
       <div className="card mx-auto max-w-2xl space-y-2">
         <h1 className="text-xl font-bold">Product requests</h1>
-        <p className="text-sm text-slate-600">Product requests are for approved buyers. Your buyer access is not active.</p>
+        <p className="text-sm text-slate-600">Product requests are for approved buyers and sellers. Your access is not active yet.</p>
+      </div>
+    );
+  }
+  // Sellers see the open requests of all buyers in their categories, buyer anonymous (02.12.2026)
+  const tab: "mine" | "market" = seller && (!buyer || tabParam === "market") ? "market" : "mine";
+  const tabs = buyer && seller && (
+    <nav aria-label="Product requests" className="flex flex-wrap gap-1 border-b border-slate-200">
+      {([["mine", "My requests"], ["market", "Requests from buyers"]] as const).map(([id, label]) => (
+        <Link key={id} href={`/portal/sourcing?tab=${id}`} aria-current={tab === id ? "page" : undefined}
+          className={`-mb-px inline-flex min-h-11 items-center border-b-[3px] px-4 text-sm font-bold ${tab === id ? "border-brand-600 text-brand-600" : "border-transparent text-slate-700 hover:text-brand-600"}`}>
+          {label}
+        </Link>
+      ))}
+    </nav>
+  );
+
+  if (tab === "market") {
+    const { data } = await supabase.rpc("get_market_product_requests");
+    const market = (data ?? []) as MarketRequest[];
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold">Product requests</h1>
+          <p className="max-w-2xl text-sm text-slate-600">
+            Products buyers are looking for in your categories. Buyers stay anonymous until you accept an order. Make an
+            offer: it appears right away as a match for the buyer and in the product offering.
+          </p>
+        </div>
+        {tabs}
+        {market.length === 0 ? (
+          <div className="card"><EmptyState icon="search" title="No open product requests in your categories"
+            text="New requests from buyers appear here." /></div>
+        ) : (
+          <div className="space-y-3">{market.map((r) => <MarketCard key={r.id} r={r} />)}</div>
+        )}
       </div>
     );
   }
@@ -64,15 +102,16 @@ export default async function ProductRequestsPage({ searchParams }: { searchPara
           <p className="max-w-2xl text-sm text-slate-600">
             Tell us which products you are looking for. The portal shows you matching offers from verified sellers right
             away: exact matches and similar ones (for example another pack size or strength). We also check your requests
-            with our manufacturers.
+            with our manufacturers. Approved sellers see your requests without your company name and can make offers.
           </p>
         </div>
         <div className="flex gap-2">
-          <Link href="/portal/sourcing/upload?manual=1" className="btn-secondary">Add one product request</Link>
+          <Link href="/portal/sourcing/upload?manual=1" className="btn-secondary">Add a product request</Link>
           <Link href="/portal/sourcing/upload" className="btn-primary">+ Upload your list</Link>
         </div>
       </div>
 
+      {tabs}
       {closed && <p className="notice-success">Product request(s) closed.</p>}
       {drafts.length > 0 && (
         <div className="notice-attention flex flex-wrap items-center justify-between gap-3">
@@ -118,6 +157,30 @@ function spec(r: { active_ingredients: string | null; dosage_form: string | null
   const pack = r.units_per_pack ? `${r.units_per_pack} ${r.unit ?? ""}`.trim() : null;
   return [r.active_ingredients, r.dosage_form, r.test_parameter, r.method, r.product_type, r.size_variant, pack]
     .filter(Boolean).join(" · ");
+}
+
+function MarketCard({ r }: { r: MarketRequest }) {
+  return (
+    <div className="card flex flex-wrap items-start justify-between gap-3">
+      <div className="min-w-0 space-y-1">
+        <div className="font-bold">{r.product_name}</div>
+        {spec(r) && <div className="text-sm text-slate-700">{spec(r)}</div>}
+        <div className="text-xs text-slate-600">
+          {r.number} · {r.category ? `${CATEGORY_LABEL[r.category]} · ` : ""}
+          {r.quantity ? `${r.quantity} packs${r.order_type === "annual" ? " per year" : ""}` : r.quantity_text ?? ""}
+          {r.target_price ? ` · target ${eur(r.target_price)} / pack` : r.target_price_text ? ` · target ${r.target_price_text}` : ""}
+          {` · to ${r.delivery_country}`}{r.buyer_country ? ` · buyer based in ${r.buyer_country}` : ""}
+          {r.needed_by ? ` · needed by ${displayDate(r.needed_by)}` : ""}
+        </div>
+        {orderTerms(r) && <div className="text-xs text-slate-600">{orderTerms(r)}</div>}
+        {r.note && <p className="text-sm whitespace-pre-line text-slate-700">{r.note}</p>}
+        <div className="text-xs text-slate-500">Posted {displayDate(r.created_at)}</div>
+      </div>
+      {r.category
+        ? <Link href={`/portal/sell/upload?manual=1&request=${r.id}`} className="btn-primary">Make an offer</Link>
+        : <Link href="/portal/sell/upload?manual=1" className="btn-secondary">Add an offer</Link>}
+    </div>
+  );
 }
 
 function RequestCard({ r, matches }: { r: Request; matches: Match[] }) {

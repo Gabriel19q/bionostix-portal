@@ -13,17 +13,19 @@ export async function Overview() {
   const buyer = isApprovedBuyer(account);
   const seller = isApprovedSeller(account);
 
-  const [{ data: orderData }, { data: reqData }, { data: matchData }, { data: listingData }] = await Promise.all([
+  const [{ data: orderData }, { data: reqData }, { data: matchData }, { data: listingData }, { data: marketData }] = await Promise.all([
     supabase.rpc("get_my_orders"),
     buyer ? supabase.rpc("get_my_product_requests") : Promise.resolve({ data: [] }),
     buyer ? supabase.rpc("get_my_request_matches") : Promise.resolve({ data: [] }),
     seller ? supabase.rpc("get_my_listings") : Promise.resolve({ data: [] }),
+    seller ? supabase.rpc("get_market_product_requests") : Promise.resolve({ data: [] }),
   ]);
   await logActivity(supabase, "view_requests", "/portal", { overview: true });
   const orders = (orderData ?? []) as Order[];
   const requests = (reqData ?? []) as { id: string; status: string }[];
   const matches = (matchData ?? []) as { request_id: string; kind: string }[];
   const listings = (listingData ?? []) as { status: string; valid_until: string }[];
+  const marketRequests = ((marketData ?? []) as unknown[]).length;
   const today = new Date().toISOString().slice(0, 10);
 
   const bought = orders.filter((o) => o.side === "buyer");
@@ -48,19 +50,31 @@ export async function Overview() {
   const firstName = (profile?.full_name ?? account.company.contact_name ?? "").split(" ")[0];
   const rep = account.company.contact_rep;
   const toAnswer = sold.filter((o) => o.status === "requested").length;
-  const tiles: { href: string; title: string; text: string; link: string; main?: boolean }[] = [
-    ...(buyer ? [{ href: "/portal/sourcing/upload?manual=1", title: "Send a product request", text: "Tell sellers what you are looking for and get matching offers.", link: "Start request", main: true }] : []),
-    // Buyer and seller: both main actions (02.12.2026)
-    ...(seller ? [{ href: "/portal/sell/upload?manual=1", title: "Add an offer", text: "Put a product online or upload your stock list.", link: "Add offer", main: true }] : []),
-    ...(buyer ? [{ href: "/portal/catalog", title: "Product offering", text: "Offers from verified sellers that you may buy.", link: "View offers" }] : []),
-    ...(buyer ? [{ href: "/portal/requests", title: "My orders", text: "Your requests, counter-offers and concluded orders.", link: "View orders" }] : []),
-    ...(seller ? [{ href: "/portal/sell", title: "My offers", text: "Your offers and the requests you received.", link: "Manage offers" }] : []),
+  const activeRequests = requests.filter((r) => ["open", "in_progress", "offered"].includes(r.status)).length;
+  // Start page in two columns (02.12.2026): product requests left, product offering right.
+  // The blue button is the action; below it the general list and the own entries.
+  type Row = { href: string; label: string; text: string; value?: number };
+  const columns: { title: string; action?: { href: string; label: string }; rows: Row[] }[] = [
+    {
+      title: "Product requests",
+      action: buyer ? { href: "/portal/sourcing/upload?manual=1", label: "+ Add a product request" } : undefined,
+      rows: [
+        ...(seller ? [{ href: "/portal/sourcing?tab=market", label: "Product requests from buyers", text: "What buyers are looking for in your categories. Make an offer.", value: marketRequests }] : []),
+        ...(buyer ? [{ href: "/portal/sourcing", label: "My product requests", text: withMatches > 0 ? `${withMatches} with matching offers` : "Your active requests and matching offers.", value: activeRequests }] : []),
+      ],
+    },
+    {
+      title: "Product offering",
+      action: seller ? { href: "/portal/sell/upload?manual=1", label: "+ Add an offer" } : undefined,
+      rows: [
+        ...(buyer ? [{ href: "/portal/catalog", label: "Product offering", text: "Offers from verified sellers that you may buy." }] : []),
+        ...(seller ? [{ href: "/portal/sell", label: "My offers", text: "Your offers and the requests you received.", value: listings.filter((l) => l.status === "active").length }] : []),
+      ],
+    },
   ];
   const counters: { label: string; value: number; href: string }[] = [
-    ...(buyer ? [{ label: "Open orders", value: openBought.length, href: "/portal/requests" }] : []),
-    ...(buyer ? [{ label: "Product requests with matches", value: withMatches, href: "/portal/sourcing" }] : []),
+    ...(buyer ? [{ label: "Open orders (buying)", value: openBought.length, href: "/portal/requests" }] : []),
     ...(seller ? [{ label: "Requests to answer", value: toAnswer, href: "/portal/sell/orders" }] : []),
-    ...(seller ? [{ label: "Active offers", value: listings.filter((l) => l.status === "active").length, href: "/portal/sell" }] : []),
   ];
 
   return (
@@ -81,19 +95,32 @@ export async function Overview() {
         )}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {tiles.map((t) => (
-          <Link key={t.href} href={t.href}
-            className={`group flex flex-col gap-1 rounded-md border p-5 ${t.main ? "border-brand-600 bg-brand-600 text-white" : "border-slate-200 bg-white hover:border-brand-600"}`}>
-            <span className="font-bold">{t.title}</span>
-            <span className={`text-sm ${t.main ? "text-white/90" : "text-slate-600"}`}>{t.text}</span>
-            <span className={`mt-2 text-sm font-bold ${t.main ? "text-white" : "text-brand-600"} group-hover:underline`}>{t.link} →</span>
-          </Link>
+      <div className="grid gap-4 md:grid-cols-2">
+        {columns.map((col) => (
+          <section key={col.title} className="card space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-lg font-bold">{col.title}</h2>
+              {col.action && <Link href={col.action.href} className="btn-primary">{col.action.label}</Link>}
+            </div>
+            <ul className="divide-y divide-slate-100">
+              {col.rows.map((r) => (
+                <li key={r.href}>
+                  <Link href={r.href} className="group flex items-center justify-between gap-3 py-3">
+                    <span className="min-w-0">
+                      <span className="block font-bold text-brand-600 group-hover:underline">{r.label} →</span>
+                      <span className="block text-sm text-slate-600">{r.text}</span>
+                    </span>
+                    {r.value !== undefined && <span className="shrink-0 text-2xl font-bold tabular-nums">{r.value}</span>}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         ))}
       </div>
 
       {counters.length > 0 && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           {counters.map((c) => (
             <Link key={c.label} href={c.href} className="rounded-md border border-slate-200 bg-white p-4 hover:border-brand-600">
               <span className="block text-sm text-slate-600">{c.label}</span>

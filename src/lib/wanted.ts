@@ -38,7 +38,7 @@ export const WANTED_FIELDS: FieldDef[] = [
   { key: "delivery_country", label: "Delivery country", type: "country", need: all("R"), hints: ["delivery country", "country", "land", "lieferland", "destination", "delivery", "ship to"] },
   { key: "registration_planned", label: "Registration in the destination country planned?", type: "bool", need: all("R"), hints: ["registration", "zulassung", "registrierung"], help: "Yes if you or the seller will register the product in the delivery country" },
   { key: "required_documents", label: "Required documents", type: "documents", need: all("O"), hints: ["documents", "dokumente", "certificates", "zertifikate", "required documents"], help: "Documents the seller must provide" },
-  { key: "note", label: "Note", type: "text", need: all("O"), hints: ["note", "notes", "comment", "bemerkung", "kommentar"] },
+  { key: "note", label: "Note", type: "text", need: all("O"), hints: ["note", "notes", "comment", "bemerkung", "kommentar"], help: "Visible to sellers. Please do not add your company name or contact details." },
 ];
 export const WANTED_BY_KEY = fieldMap(WANTED_FIELDS);
 
