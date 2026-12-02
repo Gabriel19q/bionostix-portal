@@ -79,7 +79,7 @@ export async function submitOrderAction(formData: FormData) {
   const order = await loadOrder(id as string);
   if (order) {
     await sendEmail({ to: await emailsOf(order.id, "seller"), ...orderEmails.requested(order.number, order.product.product_name, order.quantity, order.id, order.price_proposed ? eur(order.unit_price) : null) });
-    await sendEmail({ to: adminEmails(), ...orderEmails.requestedAdmin(order.number, order.product.product_name, order.quantity) });
+    await sendEmail({ to: adminEmails(), ...orderEmails.requestedAdmin(order.number, order.product.product_name, order.quantity, order.id) });
   }
   await logActivity(supabase, "submit_request", "/portal/catalog", { number: order?.number });
   revalidatePath("/portal/requests");
@@ -110,7 +110,7 @@ async function afterAccepted(order: Order) {
     : { data: null };
   await sendEmail({
     to: adminEmails(),
-    ...orderEmails.acceptedAdmin(order.number, order.product.product_name, eur(order.total), c ? eur(c.commission_eur) : "see admin area"),
+    ...orderEmails.acceptedAdmin(order.number, order.product.product_name, eur(order.total), c ? eur(c.commission_eur) : "see admin area", order.id),
   });
 }
 

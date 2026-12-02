@@ -41,6 +41,9 @@ export async function sendEmail({ to, subject, text }: { to: string[]; subject: 
   }
 }
 
+// Admin: opens the company card directly (02.12.2026)
+const adminCompany = (id: string) => `${SITE}/admin?open=${id}#company-${id}`;
+
 const footer = `\n\nBionostix Germany · The European trading arm of the Bionostix Group\n${COMPANY.owner}, trading as ${COMPANY.name} · ${COMPANY.street}, ${COMPANY.city}, ${COMPANY.country}\n${SITE}`;
 
 // Marketplace orders. Texts never name the other side: buyers and sellers stay anonymous until acceptance / invoice.
@@ -62,13 +65,13 @@ export const orderEmails = {
     subject: `Order ${n} concluded – buyer details available`,
     text: `The order ${n} (${product}) is concluded. You can now see the buyer's company details and licences in the portal.\n\nPlease issue your invoice or order confirmation to this company and upload it there: ${orderLink("seller", id)}${footer}`,
   }),
-  requestedAdmin: (n: string, product: string, qty: number) => ({
+  requestedAdmin: (n: string, product: string, qty: number, id: string) => ({
     subject: `New binding request ${n}: ${qty} × ${product}`,
-    text: `A buyer sent the binding request ${n} for ${qty} packs of ${product}. The seller has been notified.\n\n${SITE}/admin/requests${footer}`,
+    text: `A buyer sent the binding request ${n} for ${qty} packs of ${product}. The seller has been notified.\n\n${SITE}/admin/requests/${id}${footer}`,
   }),
-  acceptedAdmin: (n: string, product: string, total: string, commission: string) => ({
+  acceptedAdmin: (n: string, product: string, total: string, commission: string, id: string) => ({
     subject: `Order ${n} concluded – commission ${commission}`,
-    text: `Order ${n} (${product}) was concluded. Order value ${total}, commission ${commission}.\n\n${SITE}/admin/requests${footer}`,
+    text: `Order ${n} (${product}) was concluded. Order value ${total}, commission ${commission}.\n\n${SITE}/admin/requests/${id}${footer}`,
   }),
   declined: (n: string, product: string, id: string) => ({
     subject: `Your request ${n} was declined`,
@@ -149,13 +152,13 @@ export const emails = {
     subject: `A buyer is looking for: ${products.slice(0, 3).join(", ")}${products.length > 3 ? " …" : ""}`,
     text: `A verified buyer published new product request(s) in your categories:\n${products.map((p) => `- ${p}`).join("\n")}\n\nSee the details and make an offer: ${SITE}/portal/sourcing?tab=market${footer}`,
   }),
-  addressChanged: (company: string, address: string) => ({
+  addressChanged: (company: string, address: string, id: string) => ({
     subject: `Address changed: ${company}`,
-    text: `${company} changed its company address to:\n${address}\n\nReview it: ${SITE}/admin${footer}`,
+    text: `${company} changed its company address to:\n${address}\n\nReview it: ${adminCompany(id)}${footer}`,
   }),
-  licenceUploaded: (company: string, fileName: string) => ({
+  licenceUploaded: (company: string, fileName: string, id: string) => ({
     subject: `New licence uploaded: ${company}`,
-    text: `${company} uploaded a new licence (${fileName}).\n\nPlease check it and enter the new validity date: ${SITE}/admin${footer}`,
+    text: `${company} uploaded a new licence (${fileName}).\n\nPlease check it and enter the new validity date: ${adminCompany(id)}${footer}`,
   }),
   newSourcing: (number: string, company: string, product: string) => ({
     subject: `New sourcing request ${number} from ${company}`,
@@ -165,9 +168,9 @@ export const emails = {
     subject: `Sourcing request ${number}: ${statusLabel}`,
     text: `Your sourcing request ${number} (${product}) is now: ${statusLabel}.${reply ? `\n\nMessage from Bionostix Germany:\n${reply}` : ""}\n\nView it: ${SITE}/portal/sourcing${footer}`,
   }),
-  newApplication: (company: string, country: string, roles = "buyer") => ({
+  newApplication: (company: string, country: string, roles: string, id: string) => ({
     subject: `New access request: ${company}`,
-    text: `${company} (${country}) requested access as ${roles} and uploaded its documents.\n\nReview it: ${SITE}/admin${footer}`,
+    text: `${company} (${country}) requested access as ${roles} and uploaded its documents.\n\nReview it: ${adminCompany(id)}${footer}`,
   }),
   // Copy of what the applicant accepted (proof of consent, SPEC.md Registrierung)
   agreementsAccepted: (name: string, version: string, acceptedAt: string, seller: boolean) => ({

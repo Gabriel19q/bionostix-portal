@@ -4,7 +4,7 @@ import { adminEmails, emails, sendEmail } from "@/lib/email";
 import { LEGAL_VERSION } from "@/lib/legal";
 
 type Account = {
-  company?: { name: string; wants_buy: boolean; wants_sell: boolean; contact_name: string | null; status: string };
+  company?: { id: string; name: string; wants_buy: boolean; wants_sell: boolean; contact_name: string | null; status: string };
   sites?: { country: string }[];
 } | null;
 
@@ -19,7 +19,7 @@ export async function sendApplicationEmails(supabase: SupabaseClient, email: str
   const name = c.contact_name ?? "Sir or Madam";
   const acceptedAt = new Date().toLocaleString("en-GB", { timeZone: "Europe/Berlin", dateStyle: "long", timeStyle: "short" });
 
-  await sendEmail({ to: adminEmails(), ...emails.newApplication(c.name, account?.sites?.[0]?.country ?? "", roles) });
+  await sendEmail({ to: adminEmails(), ...emails.newApplication(c.name, account?.sites?.[0]?.country ?? "", roles, c.id) });
   await sendEmail({ to: [email], ...emails.agreementsAccepted(name, LEGAL_VERSION, `${acceptedAt} (Berlin time)`, c.wants_sell) });
   const { data: token } = await supabase.rpc("get_newsletter_token");
   if (typeof token === "string" && token) {

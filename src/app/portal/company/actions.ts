@@ -18,7 +18,7 @@ export async function updateAddressAction(formData: FormData) {
   const { error } = await supabase.rpc("update_my_company_address", { p_address: address });
   if (error) redirect(`/portal/company?tab=address&error=${encodeURIComponent("Please fill in the address.")}`);
   const { account } = await getSession();
-  if (account?.company) await sendEmail({ to: adminEmails(), ...emails.addressChanged(account.company.name, address) });
+  if (account?.company) await sendEmail({ to: adminEmails(), ...emails.addressChanged(account.company.name, address, account.company.id) });
   revalidatePath("/portal/company");
   redirect("/portal/company?tab=address&saved=1");
 }
@@ -27,6 +27,6 @@ export async function updateAddressAction(formData: FormData) {
 export async function licenceUploadedAction(fileName: string) {
   const { account } = await getSession();
   if (!account?.company) return;
-  await sendEmail({ to: adminEmails(), ...emails.licenceUploaded(account.company.name, fileName.slice(0, 120)) });
+  await sendEmail({ to: adminEmails(), ...emails.licenceUploaded(account.company.name, fileName.slice(0, 120), account.company.id) });
   revalidatePath("/portal/company");
 }

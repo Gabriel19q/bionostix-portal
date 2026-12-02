@@ -71,8 +71,8 @@ function ApprovalSelect({ name, value, id }: { name: string; value: Approval | n
   );
 }
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ saved?: string; settings?: string; error?: string; q?: string; status?: string; role?: string }> }) {
-  const { saved, settings, error, q, status: statusFilter, role: roleFilter } = await searchParams;
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ saved?: string; open?: string; settings?: string; error?: string; q?: string; status?: string; role?: string }> }) {
+  const { saved, open, settings, error, q, status: statusFilter, role: roleFilter } = await searchParams;
   const { supabase } = await getSession();
 
   const [{ data: companies }, { data: sites }, { data: cats }, { data: consents }, { data: docs }, { data: users },
@@ -233,7 +233,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           .map((s) => s.licence_valid_until!).sort()[0];
         const expiresIn = soonest ? daysUntil(soonest) : null;
         return (
-          <details key={c.id} id={`company-${c.id}`} open={c.status === "applied" || saved === c.id}
+          <details key={c.id} id={`company-${c.id}`} open={c.status === "applied" || saved === c.id || open === c.id}
             className="card group scroll-mt-6 py-3">
             <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
               <span className="flex min-w-0 items-center gap-2">
