@@ -161,7 +161,7 @@ export default async function MyCompanyPage({ searchParams }: { searchParams: Pr
                     {row("Licence valid until", site.licence_valid_until ? displayDate(site.licence_valid_until) : "Not set yet")}
                   </dl>
                 ) : <p className="text-sm text-slate-600">No location on file.</p>}
-                <h3 className="pt-2 text-sm font-bold">Your uploaded licences and documents</h3>
+                <h3 className="pt-2 text-sm font-bold">Uploaded licences</h3>
                 {docs.length > 0 ? <ul className="divide-y divide-slate-100 text-sm">{[...licenceDocs, ...docs.filter((d) => !licenceDocs.includes(d))].map(docRow)}</ul>
                   : <EmptyState icon="doc" title="No licences uploaded" text="Upload your licences to keep your access active." />}
               </div>

@@ -283,7 +283,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               </div>
 
               <div>
-                <h3 className="mb-1 text-sm font-medium">Documents</h3>
+                <h3 className="mb-1 text-sm font-medium">Uploaded licences</h3>
                 {companyDocs.length === 0 ? (
                   <p className="notice-attention">No documents uploaded.</p>
                 ) : (
