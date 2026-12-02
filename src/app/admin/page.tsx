@@ -70,12 +70,12 @@ function ApprovalSelect({ name, value }: { name: string; value: Approval | null 
   );
 }
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ saved?: string; settings?: string }> }) {
-  const { saved, settings } = await searchParams;
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ saved?: string; settings?: string; error?: string }> }) {
+  const { saved, settings, error } = await searchParams;
   const { supabase } = await getSession();
 
   const [{ data: companies }, { data: sites }, { data: cats }, { data: consents }, { data: docs }, { data: users },
-    { data: requestCompanies }, { data: setting }, { data: repSetting }] = await Promise.all([
+    { data: requestCompanies }, { data: setting }, { data: repSetting }, { data: admins }] = await Promise.all([
     supabase.from("companies").select("*").order("created_at", { ascending: false }).returns<Company[]>(),
     supabase.from("company_sites").select("id, company_id, country, address, status, licence_valid_until").order("created_at").returns<Site[]>(),
     supabase.from("company_categories").select("company_id, role, category, status").returns<Cat[]>(),
@@ -87,10 +87,13 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     supabase.from("requests").select("company_id"),
     supabase.from("app_settings").select("value").eq("key", "standard_commission_pct").maybeSingle(),
     supabase.from("app_settings").select("value").eq("key", "default_contact_rep").maybeSingle(),
+    supabase.from("profiles").select("id, email, full_name, company_id").eq("role", "admin").not("company_id", "is", null),
   ]);
   const defaultRep = (repSetting?.value ?? null) as { name?: string; email?: string; phone?: string } | null;
   const standardPct = setting?.value as number | undefined;
   const allUsers = users ?? [];
+  // Admin accounts linked to a company are not customers, but they still block deleting it
+  const adminsOf = (id: string) => (admins ?? []).filter((a) => a.company_id === id);
   const companiesWithRequests = new Set((requestCompanies ?? []).map((r) => r.company_id as string));
   const companyOptions = [...(companies ?? [])].sort((a, b) => a.name.localeCompare(b.name));
   const usersWithoutCompany = allUsers.filter((u) => !u.company_id);
@@ -106,6 +109,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="space-y-6">
+      {error && <p className="notice-error">{error}</p>}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">Companies</h1>
@@ -360,14 +364,17 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
             <div className="space-y-1 border-t border-slate-100 pt-3">
               <h3 className="text-sm font-medium">Users</h3>
-              {allUsers.filter((u) => u.company_id === c.id).length === 0 && (
+              {adminsOf(c.id).map((a) => (
+                <p key={a.id} className="text-sm">{a.full_name || a.email} <span className="text-xs text-slate-500">· Bionostix admin account</span></p>
+              ))}
+              {allUsers.filter((u) => u.company_id === c.id).length === 0 && adminsOf(c.id).length === 0 && (
                 <p className="text-sm text-slate-500">No users.</p>
               )}
               {allUsers.filter((u) => u.company_id === c.id).map((u) => (
                 <UserRow key={u.id} user={u} companies={companyOptions} />
               ))}
             </div>
-            {allUsers.every((u) => u.company_id !== c.id) && !companiesWithRequests.has(c.id) && (
+            {allUsers.every((u) => u.company_id !== c.id) && adminsOf(c.id).length === 0 && !companiesWithRequests.has(c.id) && (
               <form action={deleteCompany}>
                 <input type="hidden" name="company_id" value={c.id} />
                 <button className="text-xs text-danger underline">Delete this company (no users, no requests)</button>

@@ -186,12 +186,15 @@ export async function assignUser(formData: FormData) {
 export async function deleteCompany(formData: FormData) {
   const { supabase } = await requireAdmin();
   const id = String(formData.get("company_id"));
-  const [{ count: users }, { count: requests }] = await Promise.all([
+  const [{ count: users }, { count: requests }, { count: orders }] = await Promise.all([
     supabase.from("profiles").select("id", { count: "exact", head: true }).eq("company_id", id),
     supabase.from("requests").select("id", { count: "exact", head: true }).eq("company_id", id),
+    supabase.from("market_orders").select("id", { count: "exact", head: true }).or(`buyer_company_id.eq.${id},seller_company_id.eq.${id}`),
   ]);
-  if ((users ?? 0) > 0 || (requests ?? 0) > 0) throw new Error("This company still has users or requests.");
+  const fail = (msg: string) => redirect(`/admin?error=${encodeURIComponent(msg)}`);
+  if ((users ?? 0) > 0) fail("This company cannot be deleted: a user account (also an admin account) is still linked to it. Move the user to another company first.");
+  if ((requests ?? 0) > 0 || (orders ?? 0) > 0) fail("This company cannot be deleted: it has requests or orders.");
   const { error } = await supabase.from("companies").delete().eq("id", id);
-  if (error) throw new Error(error.message);
+  if (error) fail(`Could not delete the company: ${error.message}`);
   revalidatePath("/admin");
 }
