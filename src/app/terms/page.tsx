@@ -19,26 +19,28 @@ export default function TermsPage() {
       </div>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-bold">How ordering works</h2>
+        <h2 className="text-lg font-bold">How buying and selling works</h2>
         <ol className="list-decimal space-y-2 pl-5 text-sm">
           <li>
-            Products and prices shown in the portal are a non-binding invitation to make an offer, subject to
-            availability.
+            The portal is a marketplace for verified companies. Offers are made by sellers; Bionostix Germany checks the
+            companies and their licences but is not the seller.
           </li>
           <li>
-            Your order request is a binding offer to buy on the terms shown. You can cancel it at any time before you
-            receive our order confirmation.
+            Offers shown in the portal are a non-binding invitation. Sellers are shown by number until the order is
+            concluded; buyers are not named to the seller before acceptance.
           </li>
           <li>
-            We check availability with the manufacturer. If we can only supply with changes (for example quantity or
-            price), we send you the changes for your acceptance.
+            Your request is a binding offer to buy on the terms shown (or at the price you propose). You can withdraw it
+            until the seller answers.
           </li>
           <li>
-            Our proforma invoice is the order confirmation: a contract is formed when you receive it. The proforma
-            states the deposit and a payment deadline. If no payment is received by that date, the proforma invoice is
-            cancelled.
+            The seller accepts, declines or makes a counter-offer. The contract is concluded directly between buyer and
+            seller when the seller accepts, or when you accept a counter-offer.
           </li>
-          <li>We place the order with the manufacturer once the deposit is received.</li>
+          <li>
+            After acceptance, both sides see each other&apos;s company details. The seller issues the invoice; payment and
+            delivery are handled between buyer and seller.
+          </li>
         </ol>
       </section>
 

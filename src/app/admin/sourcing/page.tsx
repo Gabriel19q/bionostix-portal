@@ -61,18 +61,22 @@ export default async function AdminSourcingPage({
       {rows.map((r) => {
         const st = SOURCING_STATUS[r.status];
         return (
-          <form key={r.id} id={r.id} action={updateSourcingAction} className="card space-y-3">
+          // Folded rows like Companies (02.12.2026): new requests ("Received") and the one just saved stay open
+          <details key={r.id} id={r.id} open={r.status === "open" || saved === r.id} className="card group scroll-mt-6 py-3">
+            <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
+              <span className="flex min-w-0 flex-wrap items-center gap-x-2">
+                <span aria-hidden className="text-slate-500 transition-transform group-open:rotate-90">▶</span>
+                <span className="font-bold">{r.product}</span>
+                <span className="text-sm text-slate-600">{r.number} · {r.companies?.name} · {displayDate(r.created_at)}</span>
+              </span>
+              <span className={st.tag}>{st.label}</span>
+            </summary>
+          <form action={updateSourcingAction} className="mt-3 space-y-3 border-t border-slate-100 pt-3">
             <input type="hidden" name="id" value={r.id} />
             <input type="hidden" name="show" value={show === "all" ? "all" : ""} />
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <div className="text-lg font-bold">{r.product}</div>
-                <div className="text-sm text-slate-600">
-                  {r.number} · {displayDate(r.created_at)} · <strong>{r.companies?.name}</strong> ({r.companies?.country})
-                  {r.profiles && ` · ${r.profiles.full_name ?? ""} ${r.profiles.email}`}
-                </div>
-              </div>
-              <span className={st.tag}>{st.label}</span>
+            <div className="text-sm text-slate-600">
+              <strong>{r.companies?.name}</strong> ({r.companies?.country})
+              {r.profiles && ` · ${r.profiles.full_name ?? ""} ${r.profiles.email}`}
             </div>
 
             {r.status === "draft" && <p className="notice-attention">Prepared by Bionostix: waiting for the buyer to confirm.</p>}
@@ -117,6 +121,7 @@ export default async function AdminSourcingPage({
               </label>
             </div>
           </form>
+          </details>
         );
       })}
     </div>

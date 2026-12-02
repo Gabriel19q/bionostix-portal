@@ -5,6 +5,7 @@ import Link from "next/link";
 import { IMPRINT_URL, WEBSITE_URL } from "@/content/company";
 import "./globals.css";
 import { getSession, isApprovedSeller } from "@/lib/session";
+import { MobileNav } from "@/components/mobile-nav";
 import { NavLink } from "@/components/nav-link";
 import { UserMenu } from "@/components/user-menu";
 import { Toaster } from "@/components/ui/sonner";
@@ -50,11 +51,20 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                     <NavLink href="/admin/requests" match="/admin">Admin</NavLink>
                   ) : (
                     <>
-                      <NavLink href="/portal" exact>Overview</NavLink>
-                      <NavLink href="/portal/catalog">Product offering</NavLink>
-                      <NavLink href="/portal/requests">My orders</NavLink>
-                      <NavLink href="/portal/sourcing">Product requests</NavLink>
-                      {seller && <NavLink href="/portal/sell">My offers</NavLink>}
+                      <span className="hidden items-center gap-3 md:flex">
+                        <NavLink href="/portal" exact>Overview</NavLink>
+                        <NavLink href="/portal/catalog">Product offering</NavLink>
+                        <NavLink href="/portal/requests">My orders</NavLink>
+                        <NavLink href="/portal/sourcing">Product requests</NavLink>
+                        {seller && <NavLink href="/portal/sell">My offers</NavLink>}
+                      </span>
+                      <MobileNav links={[
+                        { href: "/portal", label: "Overview", exact: true },
+                        { href: "/portal/catalog", label: "Product offering" },
+                        { href: "/portal/requests", label: "My orders" },
+                        { href: "/portal/sourcing", label: "Product requests" },
+                        ...(seller ? [{ href: "/portal/sell", label: "My offers" }] : []),
+                      ]} />
                     </>
                   )}
                   <UserMenu name={profile?.full_name ?? ""} email={profile?.email ?? user.email ?? ""}
