@@ -643,3 +643,14 @@ set role authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000f2');
 select pg_temp.expect((public.get_my_account() -> 'contact_rep' ->> 'name') = 'Own Rep', 'contact person per company overrides the default');
 reset role;
+
+-- Own company files (02.12.2026): application files may be opened by the own company only
+insert into public.documents (storage_path, file_name, doc_type, kind, company_id)
+  select 'pending/test-user/wholesale_licence__0__pharma__1-licence.pdf', 'licence.pdf', 'license', 'wholesale_licence', id
+  from public.companies where name = 'Seller Co';
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000f1');
+select pg_temp.expect(public.is_my_company_file('pending/test-user/wholesale_licence__0__pharma__1-licence.pdf'), 'company may open its own application file');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000f2');
+select pg_temp.expect(not public.is_my_company_file('pending/test-user/wholesale_licence__0__pharma__1-licence.pdf'), 'other company may not open the file');
+reset role;

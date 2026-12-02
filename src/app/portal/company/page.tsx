@@ -13,7 +13,6 @@ const TABS = [
   { id: "overview", label: "Overview" },
   { id: "address", label: "Address" },
   { id: "licences", label: "Licences" },
-  { id: "documents", label: "Documents" },
   { id: "users", label: "Users" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
@@ -60,10 +59,10 @@ export default async function MyCompanyPage({ searchParams }: { searchParams: Pr
   const docRow = (d: (typeof docs)[number]) => (
     <li key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
       <span className="min-w-0">
-        {d.storage_path?.startsWith("company/")
+        <span className="block font-bold">{d.kind ? DOC_KIND_LABEL[d.kind as DocKind] ?? d.kind : "Document"}</span>
+        {d.storage_path
           ? <a href={docLink(d.storage_path)} target="_blank" rel="noreferrer" className="break-all text-brand-600 underline">{d.file_name}</a>
           : <span className="break-all">{d.file_name}</span>}
-        <span className="block text-xs text-slate-500">{d.kind ? DOC_KIND_LABEL[d.kind as DocKind] ?? d.kind : "Document"}</span>
       </span>
       {d.created_at && <span className="text-xs text-slate-500">{displayDate(d.created_at)}</span>}
     </li>
@@ -74,7 +73,7 @@ export default async function MyCompanyPage({ searchParams }: { searchParams: Pr
       <div>
         <p className="text-xs font-bold tracking-wide text-brand-600 uppercase">Account</p>
         <h1 className="text-2xl font-bold">My company</h1>
-        <p className="text-sm text-slate-600">Your company profile, address, licences, documents and users.</p>
+        <p className="text-sm text-slate-600">Your company profile, address, licences and users.</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[18rem_1fr]">
@@ -162,7 +161,8 @@ export default async function MyCompanyPage({ searchParams }: { searchParams: Pr
                     {row("Licence valid until", site.licence_valid_until ? displayDate(site.licence_valid_until) : "Not set yet")}
                   </dl>
                 ) : <p className="text-sm text-slate-600">No location on file.</p>}
-                {licenceDocs.length > 0 ? <ul className="divide-y divide-slate-100 text-sm">{licenceDocs.map(docRow)}</ul>
+                <h3 className="pt-2 text-sm font-bold">Your uploaded licences and documents</h3>
+                {docs.length > 0 ? <ul className="divide-y divide-slate-100 text-sm">{[...licenceDocs, ...docs.filter((d) => !licenceDocs.includes(d))].map(docRow)}</ul>
                   : <EmptyState icon="doc" title="No licences uploaded" text="Upload your licences to keep your access active." />}
               </div>
               <div className="card space-y-3">
@@ -170,15 +170,6 @@ export default async function MyCompanyPage({ searchParams }: { searchParams: Pr
                 <p className="text-sm text-slate-600">We check the document and update the validity date.</p>
                 <LicenceUpload companyId={c.id} siteId={site?.id ?? null} />
               </div>
-            </div>
-          )}
-
-          {tab === "documents" && (
-            <div className="card space-y-3">
-              <h2 className="font-bold">Documents</h2>
-              {docs.length > 0 ? <ul className="divide-y divide-slate-100 text-sm">{docs.map(docRow)}</ul>
-                : <EmptyState icon="doc" title="No documents yet" text="Documents you upload appear here." action={{ href: "/portal/company?tab=licences", label: "Upload a document" }} />}
-              <p className="text-xs text-slate-500">Documents from your application are kept by Bionostix and are listed here without a download link.</p>
             </div>
           )}
 

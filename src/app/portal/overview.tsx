@@ -54,7 +54,6 @@ export async function Overview() {
     ...(buyer ? [{ href: "/portal/catalog", title: "Product offering", text: "Offers from verified sellers that you may buy.", link: "View offers" }] : []),
     ...(buyer ? [{ href: "/portal/requests", title: "My orders", text: "Your requests, counter-offers and concluded orders.", link: "View orders" }] : []),
     ...(seller ? [{ href: "/portal/sell", title: "My offers", text: "Your offers and the requests you received.", link: "Manage offers" }] : []),
-    { href: "/portal/company", title: "My company", text: "Address, licences, documents and users.", link: "Manage company" },
   ];
   const counters: { label: string; value: number; href: string }[] = [
     ...(buyer ? [{ label: "Open orders", value: openBought.length, href: "/portal/requests" }] : []),
