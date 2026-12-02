@@ -24,7 +24,7 @@ export async function saveCompanyReview(formData: FormData) {
   const { supabase, user } = await requireAdmin();
   const id = String(formData.get("company_id"));
   const { data: before } = await supabase.from("companies")
-    .select("name, status, wants_buy, wants_sell").eq("id", id).single();
+    .select("name, status, wants_buy, wants_sell, sell_status, commission_pct").eq("id", id).single();
   if (!before) throw new Error("Company not found");
 
   const pctRaw = String(formData.get("commission_pct") ?? "").replace(",", ".").trim();
@@ -64,6 +64,10 @@ export async function saveCompanyReview(formData: FormData) {
   };
   const buy = before.wants_buy ? roleStatus("buy") : null;
   const sell = before.wants_sell ? roleStatus("sell") : null;
+  // Commission agreed individually (02.12.2026): no seller access without the rate agreed with the seller
+  if (sell === "approved" && pct === null) {
+    throw new Error("Please enter the commission agreed with the seller before approving a selling category.");
+  }
   const active = buy === "approved" || sell === "approved";
   const rejected = !active && (buy ?? "rejected") === "rejected" && (sell ?? "rejected") === "rejected";
   const update: Record<string, unknown> = {
@@ -92,9 +96,16 @@ export async function saveCompanyReview(formData: FormData) {
   if (firstApproval || rejectedNow || moreCategories) {
     const { data: people } = await supabase.from("profiles").select("email").eq("company_id", id);
     const to = (people ?? []).map((p) => p.email);
-    if (firstApproval) await sendEmail({ to, ...emails.accessApproved(before.name) });
+    if (firstApproval) await sendEmail({ to, ...emails.accessApproved(before.name, sell === "approved" ? pct : null) });
     if (rejectedNow) await sendEmail({ to, ...emails.accessRejected(before.name) });
     if (moreCategories) await sendEmail({ to, ...emails.categoriesApproved(before.name, newlyApproved.join(", ")) });
+  }
+  // Rate changed for an active seller: the seller has to confirm it again before publishing new listings
+  const rateChanged = !firstApproval && sell === "approved" && before.sell_status === "approved"
+    && pct !== null && Number(before.commission_pct) !== pct;
+  if (rateChanged) {
+    const { data: people } = await supabase.from("profiles").select("email").eq("company_id", id);
+    await sendEmail({ to: (people ?? []).map((p) => p.email), ...emails.commissionChanged(before.name, pct) });
   }
   revalidatePath("/admin");
   // Show "Saved" at this company and keep it in view

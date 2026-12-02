@@ -128,7 +128,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         </div>
         <form action={setStandardCommission} className="flex items-end gap-2">
           <div>
-            <label className="label" htmlFor="std-pct">Standard commission for sellers (%)</label>
+            <label className="label" htmlFor="std-pct">Guide value for seller commission (%)</label>
             <input id="std-pct" name="pct" className="input w-32" inputMode="decimal" required
               defaultValue={standardPct ?? ""} placeholder="e.g. 3" />
           </div>
@@ -361,8 +361,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                   <div>
                     <label className="label" htmlFor={`pct-${c.id}`}>Commission (%)</label>
                     <input id={`pct-${c.id}`} name="commission_pct" className="input" inputMode="decimal"
-                      defaultValue={c.commission_pct ?? ""} placeholder={standardPct !== undefined ? `standard ${standardPct}` : "standard"} />
-                    <p className="mt-1 text-xs text-slate-500">Empty = standard rate.</p>
+                      defaultValue={c.commission_pct ?? ""} placeholder={standardPct !== undefined ? `e.g. ${standardPct}` : "e.g. 3"} />
+                    <p className="mt-1 text-xs text-slate-500">As agreed with the seller. Required to approve selling; the seller confirms it at sign-in.</p>
                   </div>
                 </div>
               )}

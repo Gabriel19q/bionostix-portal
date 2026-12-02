@@ -114,7 +114,7 @@ E-Mails des Portals (Entscheidung 25.11.2026): Versand wie beim Kontaktformular 
 Jede Etappe zuerst als Vorschau (Pull Request), Freigabe durch die Inhaber.
 
 ### To-dos für Gabriel (Stand 25.11.2026; Jan fragt danach)
-- **Provision klären (Jan und Gabriel, offen seit 02.12.2026):** Fester Standardsatz von 3 %, den jeder Verkäufer bei der Registrierung per Häkchen annimmt (so ist es jetzt gebaut)? Oder mit jedem Verkäufer bzw. Hersteller zuerst sprechen, den Satz individuell verhandeln, bei der Freigabe eintragen und den Verkäufer beim ersten Login bestätigen lassen, bevor er Angebote veröffentlichen kann? Oder beides: 3 % als Standard, abweichender Satz nach Gespräch. Claudes Vorschlag siehe Chat vom 02.12.2026; bis zur Entscheidung bleibt das Häkchen mit 3 %.
+- Provision: entschieden am 02.12.2026 (Variante B, siehe „Provision individuell“). Mit jedem Verkäufer vor der Freigabe den Satz besprechen.
 - **Registrierung: Nachweise und Anforderungen je Rolle und Bereich festlegen** (welche Dokumente Pflicht/freiwillig sind, Bezeichnungen). Die Liste der eingereichten Dokumente auf der Seite „Application is being reviewed“ bleibt; ein Nachreichen dort gibt es nicht mehr.
 - **Dokumente je Angebot** („Documents available on request“): Excel „Bionostix-Dokumente-je-Bereich.xlsx“ durchgehen (x je Bereich), danach zeigt das Portal je Bereich nur die passenden.
 - Screenshot-PDF Etappe 1 durchsehen und Änderungswünsche sammeln.
@@ -183,10 +183,12 @@ UI-Sprache: **Englisch**. Währung: **EUR**.
 - Rechtlich: Das Angebot ist für diesen Käufer bis „Listing valid until“ verbindlich (Nutzungsbedingungen, Punkt „Exception“; vom Anwalt zu prüfen). Andere Käufer bestellen ein öffentliches Angebot wie gewohnt per Anfrage.
 - Datenbank: `listings.for_request_id`, `listings.public`; Prüfung in `save_listings`, `listing_visible_to`, `submit_order`.
 
-### Provision bei der Registrierung (Entscheidung 02.12.2026)
-- Wer „I want to sell“ ankreuzt, muss direkt das Häkchen setzen: „I accept the seller terms, including a commission of 3 % of the net order value for every contract concluded through the portal.“ Angezeigt wird der Standardsatz aus dem Adminbereich (`get_standard_commission`, auch ohne Login lesbar, nur der Standardsatz). Standardsatz seit 02.12.2026: 3 %.
-- Gespeichert wird der angenommene Satz mit der Zustimmung (`consents.version`, z. B. „… · commission 3 %“); die Bestätigungs-E-Mail nennt ihn auch.
-- Ein individueller Satz je Verkäufer (Adminbereich) geht vor. Die Höhe steht nicht in den Verkäuferbedingungen. Käufer, die nicht verkaufen wollen, sehen keinen Satz.
+### Provision individuell (Entscheidung 02.12.2026, Variante B)
+- Registrierung: Wer „I want to sell“ ankreuzt, akzeptiert per Häkchen die Verkäuferbedingungen; dort steht, dass die Provision vor der Freischaltung individuell vereinbart wird. Kein Satz sichtbar.
+- Bionostix spricht mit dem Verkäufer und trägt den vereinbarten Satz bei der Freigabe ein (Pflicht, sonst keine Freigabe als Verkäufer). Die Freigabe-E-Mail nennt den Satz.
+- Beim ersten Login sieht der Verkäufer „Please confirm your commission: X %“ (Start- und Verkäuferseite) und bestätigt mit einem Klick. Erst danach kann er Angebote veröffentlichen (`confirm_my_commission`, Prüfung in `save_listings`). Gespeichert als Zustimmung (`consents`, Art `commission_rate`).
+- Ändert Bionostix später den Satz, bekommt der Verkäufer eine E-Mail und muss neu bestätigen; bestehende Angebote bleiben aktiv.
+- Der Wert „Guide value for seller commission“ im Adminbereich ist nur ein Richtwert.
 
 ### E-Mails (Stand 02.12.2026)
 Jede E-Mail enthält einen Link direkt zur passenden Seite; wer nicht angemeldet ist, landet nach dem Login auf dieser Seite. Käufer und Verkäufer werden in E-Mails an die Gegenseite nie genannt (bis zur Annahme bzw. Rechnung).

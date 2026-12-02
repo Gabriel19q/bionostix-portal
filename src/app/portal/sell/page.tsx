@@ -6,6 +6,7 @@ import { displayDate, eur } from "@/lib/format";
 import { endListingsAction } from "./actions";
 import { EmptyState } from "@/components/empty-state";
 import { SellTabs } from "./sell-tabs";
+import { CommissionNotice } from "./commission-notice";
 
 type Listing = {
   id: string; category: Category; product_name: string; brand: string; active_ingredients: string | null;
@@ -15,7 +16,8 @@ type Listing = {
   for_request_number: string | null; public: boolean;
 };
 
-export default async function MyOffersPage() {
+export default async function MyOffersPage({ searchParams }: { searchParams: Promise<{ commission?: string }> }) {
+  const { commission } = await searchParams;
   const { supabase, user, account } = await getSession();
   if (!user) redirect("/login");
   if (!isApprovedSeller(account)) {
@@ -47,6 +49,9 @@ export default async function MyOffersPage() {
           <Link href="/portal/sell/upload" className="btn-primary">+ Upload your list</Link>
         </div>
       </div>
+      {commission === "confirmed" && <p className="notice-success">Thank you, your commission is confirmed. You can now publish listings.</p>}
+      {commission === "changed" && <p className="notice-error">The commission has changed in the meantime. Please check and confirm it again.</p>}
+      <CommissionNotice pct={account?.company.commission_pct} confirmed={account?.company.commission_confirmed} />
       {listings.some((l) => l.status === "draft") && (
         <div className="notice-attention flex flex-wrap items-center justify-between gap-3">
           <span>

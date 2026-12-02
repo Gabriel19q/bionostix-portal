@@ -405,7 +405,7 @@ insert into public.app_settings (key, value) values ('standard_commission_pct', 
 update public.companies set sell_status = 'approved' where name = 'Seller Co';
 set role authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000f1');
-select pg_temp.expect((public.get_my_account() -> 'company' ->> 'commission_pct')::numeric = 3, 'approved seller sees standard commission');
+select pg_temp.expect((public.get_my_account() -> 'company' ->> 'commission_pct') is null, 'no rate before Bionostix enters the agreed one');
 select pg_temp.expect((select count(*) from public.app_settings) = 0, 'settings invisible to sellers');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000f2');
 select pg_temp.expect((public.get_my_account() -> 'company' ->> 'commission_pct') is null, 'buyer never sees a commission');
@@ -413,7 +413,7 @@ reset role;
 update public.companies set commission_pct = 2.5 where name = 'Seller Co';
 set role authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000f1');
-select pg_temp.expect((public.get_my_account() -> 'company' ->> 'commission_pct')::numeric = 2.5, 'own commission rate overrides standard');
+select pg_temp.expect((public.get_my_account() -> 'company' ->> 'commission_pct')::numeric = 2.5, 'seller sees the individually agreed rate');
 reset role;
 
 -- Marketplace listings (stage 1c) ------------------------------------------------
@@ -430,6 +430,10 @@ set role authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000f2');
 select pg_temp.expect_error($$select public.save_listings(jsonb_build_array((select o from good_offer)))$$, 'buyer cannot list offers');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000f1');
+select pg_temp.expect_error($$select public.save_listings(jsonb_build_array((select o from good_offer)))$$, 'no publishing before the commission is confirmed');
+select pg_temp.expect_error($$select public.confirm_my_commission(2.0)$$, 'only the rate entered by Bionostix can be confirmed');
+select public.confirm_my_commission(2.5);
+select pg_temp.expect((public.get_my_account() -> 'company' ->> 'commission_confirmed')::boolean, 'seller confirmed the commission');
 select pg_temp.expect(public.save_listings(jsonb_build_array((select o from good_offer))) = 1, 'approved seller saves an offer');
 select pg_temp.expect(jsonb_array_length(public.get_my_listings()) = 1, 'seller sees own offer');
 select pg_temp.expect((public.get_my_listings() -> 0 -> 'country_prices' -> 0 ->> 'price')::numeric = 1.1, 'country price stored');
@@ -454,7 +458,7 @@ set role authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000f3');
 select public.apply_for_access_v2('{"name":"Seller Two","contact_name":"S2","phone":"+49 711 654321","wants_sell":true,"version":"t1","sites":[{"country":"Germany"}],"sell_categories":["pharma"],"seller_description":"Another EU wholesaler for tests","consents":{"terms":true,"confidentiality":true,"commission":true}}'::jsonb);
 reset role;
-update public.companies set status = 'approved', sell_status = 'approved' where name = 'Seller Two';
+update public.companies set status = 'approved', sell_status = 'approved', commission_pct = 3, commission_confirmed_pct = 3 where name = 'Seller Two';
 update public.company_categories set status = 'approved' where company_id = (select id from public.companies where name = 'Seller Two');
 set role authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000f3');
@@ -724,9 +728,16 @@ reset role;
 select pg_temp.expect((select commission_pct is not null and commission_eur = round(50 * 1.3 * commission_pct / 100, 2) and accepted_at is not null
   from public.market_orders where id = (select id from ord3)), 'commission fixed at direct confirmation');
 
--- Commission at registration (02.12.2026): standard rate shown on the registration page, stored with the consent
+-- Commission agreed individually (02.12.2026): no rate at registration, a changed rate must be confirmed again
 set role anon;
-select pg_temp.expect(public.get_standard_commission() = 3, 'registration page reads the standard commission rate');
+select pg_temp.expect_error($$select public.get_standard_commission()$$, 'standard rate not readable without login');
 reset role;
-select pg_temp.expect((select version like '% · commission 3 %' from public.consents where kind = 'commission'
-  and company_id = (select id from public.companies where name = 'One Page Co')), 'accepted commission rate stored with the consent');
+select pg_temp.expect((select count(*) from public.consents where kind = 'commission_rate' and version = '2.50 %') = 1, 'confirmed rate stored as consent');
+update public.companies set commission_pct = 2 where name = 'Seller Co';
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000f1');
+select pg_temp.expect(not (public.get_my_account() -> 'company' ->> 'commission_confirmed')::boolean, 'changed rate needs a new confirmation');
+select pg_temp.expect_error($$select public.save_listings(jsonb_build_array((select o from good_offer)))$$, 'no publishing until the new rate is confirmed');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000f2');
+select pg_temp.expect_error($$select public.confirm_my_commission(2)$$, 'buyer cannot confirm a commission');
+reset role;

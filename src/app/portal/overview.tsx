@@ -3,6 +3,7 @@ import { getSession, isApprovedBuyer, isApprovedSeller } from "@/lib/session";
 import { logActivity } from "@/lib/activity";
 import { displayDate } from "@/lib/format";
 import { ORDER_STATUS, OPEN_STATUSES, type Order } from "@/lib/orders";
+import { CommissionNotice } from "./sell/commission-notice";
 
 type Todo = { href: string; text: string };
 
@@ -94,6 +95,8 @@ export async function Overview() {
           </div>
         )}
       </div>
+
+      {seller && <CommissionNotice pct={account.company.commission_pct} confirmed={account.company.commission_confirmed} />}
 
       <div className="grid gap-4 md:grid-cols-2">
         {columns.map((col) => (

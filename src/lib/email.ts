@@ -122,9 +122,17 @@ export const emails = {
     subject: `Request ${number}: new document`,
     text: `A new document (${docLabel}) is available for your request ${number}.\n\nView it: ${SITE}/portal/requests/${id}${footer}`,
   }),
-  accessApproved: (company: string) => ({
+  accessApproved: (company: string, commissionPct: number | null = null) => ({
     subject: "Your access to the Bionostix Germany partner portal is active",
-    text: `Your access for ${company} has been approved. You can now sign in and see current availability and prices.\n\nSign in: ${SITE}/login${footer}`,
+    text: `Your access for ${company} has been approved. You can now sign in and see current availability and prices.` +
+      (commissionPct !== null ? `\n\nAs agreed, your commission is ${commissionPct} % of the net order value. Please confirm it once after signing in; you can then publish listings.` : "") +
+      `\n\nSign in: ${SITE}/portal${footer}`,
+  }),
+  // Commission changed by Bionostix for an active seller (02.12.2026): confirm again before publishing
+  commissionChanged: (company: string, pct: number) => ({
+    subject: "Please confirm your new commission – Bionostix Germany partner portal",
+    text: `As agreed, the commission for ${company} is now ${pct} % of the net order value for contracts concluded through the portal.\n\n` +
+      `Please confirm it once after signing in; until then you cannot publish new listings: ${SITE}/portal/sell${footer}`,
   }),
   // New offer matching a buyer's search request (02.12.2026). Never names the seller.
   requestMatches: (items: { number: string; product: string; offer: string; kind: "exact" | "similar" | "direct" }[]) => ({
@@ -173,13 +181,13 @@ export const emails = {
     text: `${company} (${country}) requested access as ${roles} and uploaded its documents.\n\nReview it: ${adminCompany(id)}${footer}`,
   }),
   // Copy of what the applicant accepted (proof of consent, SPEC.md Registrierung)
-  agreementsAccepted: (name: string, version: string, acceptedAt: string, seller: boolean, commissionPct: number | null = null) => ({
+  agreementsAccepted: (name: string, version: string, acceptedAt: string, seller: boolean) => ({
     subject: "Your application and accepted agreements – Bionostix Germany partner portal",
     text:
       `Dear ${name},\n\nthank you for your application. We are now verifying your company and will inform you by email.\n\n` +
       `On ${acceptedAt} you accepted the following agreements (version ${version}):\n` +
       `- Terms of use, including the confidentiality and non-circumvention agreement: ${SITE}/terms\n` +
-      (seller ? `- Seller terms, including a commission of ${commissionPct !== null ? `${commissionPct} %` : "the standard rate"} of the net order value: ${SITE}/commission-agreement\n` : "") +
+      (seller ? `- Seller terms (the commission is agreed with you individually before your seller access is activated): ${SITE}/commission-agreement\n` : "") +
       `\nPlease keep this email for your records.${footer}`,
   }),
   offersPrepared: (count: number) => ({

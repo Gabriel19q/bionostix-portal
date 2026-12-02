@@ -20,12 +20,28 @@ export async function saveListingsAction(drafts: Draft[]) {
   if (bad >= 0) return { ok: false as const, error: `Row ${bad + 1} still has missing or invalid values.` };
 
   const { data, error } = await supabase.rpc("save_listings", { p: drafts.map(draftToPayload) });
-  if (error) return { ok: false as const, error: error.message };
+  if (error) {
+    if (error.message.includes("commission not confirmed")) {
+      return { ok: false as const, error: "Please confirm your commission under “My listings” first, then save again." };
+    }
+    return { ok: false as const, error: error.message };
+  }
   // Tell buyers about new offers matching their search requests (a failure never blocks the save)
   const { data: notices } = await supabase.rpc("claim_new_request_matches");
   await notifyRequestMatches((notices ?? []) as string[]);
   revalidatePath("/portal/sell");
   return { ok: true as const, saved: data as number };
+}
+
+// Seller confirms the commission Bionostix entered at approval (decision 02.12.2026)
+export async function confirmCommissionAction(formData: FormData) {
+  const { supabase, account } = await getSession();
+  if (!isApprovedSeller(account)) throw new Error("Your seller access is not active.");
+  const pct = Number(String(formData.get("pct") ?? ""));
+  const { error } = await supabase.rpc("confirm_my_commission", { p_pct: pct });
+  if (error) redirect("/portal/sell?commission=changed");
+  revalidatePath("/portal", "layout");
+  redirect("/portal/sell?commission=confirmed");
 }
 
 export async function endListingsAction(formData: FormData) {
