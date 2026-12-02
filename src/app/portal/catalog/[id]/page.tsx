@@ -1,4 +1,4 @@
-import { DOCUMENTS } from "@/lib/listing";
+import { RequiredDocs } from "./required-docs";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getSession, isApprovedBuyer } from "@/lib/session";
@@ -67,24 +67,7 @@ export default async function SendRequestPage({ params, searchParams }: {
             <p className="mt-1 text-xs text-slate-500">Optional: the country where the goods will finally be sold</p>
           </div>
         </div>
-        {/* All document types (02.12.2026): those in the offer are "available", the seller confirms the others */}
-        <fieldset className="space-y-2">
-          <legend className="label">Documents you need</legend>
-          <p className="text-xs text-slate-500">
-            Please select only documents you strictly need. “Available” = listed by the seller; the seller confirms the others when answering.
-          </p>
-          <div className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
-            {DOCUMENTS.map((d) => {
-              const offered = (o.documents_available ?? []).includes(d);
-              return (
-                <label key={d} className="flex items-center gap-1.5">
-                  <input type="checkbox" name="required_documents" value={d} /> {d}
-                  <span className={`text-xs ${offered ? "font-bold text-success" : "text-slate-500"}`}>{offered ? "available" : "seller to confirm"}</span>
-                </label>
-              );
-            })}
-          </div>
-        </fieldset>
+        <RequiredDocs offered={o.documents_available ?? []} />
         <div>
           <label className="label" htmlFor="comment">Comment for the seller (optional)</label>
           <textarea id="comment" name="comment" className="input min-h-20" maxLength={2000}
