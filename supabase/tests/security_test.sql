@@ -625,3 +625,21 @@ select public.withdraw_order((select (x ->> 'id')::uuid from jsonb_array_element
 select pg_temp.expect_error($$select public.withdraw_order((select (x ->> 'id')::uuid from jsonb_array_elements(public.get_my_orders()) x where x ->> 'status' = 'shipped'))$$, 'accepted order cannot be withdrawn');
 select pg_temp.expect((select count(*) from jsonb_array_elements(public.get_my_orders())) = 3, 'buyer lists own orders');
 reset role;
+
+-- My company (02.12.2026): address change, colleagues, contact person --------------------------
+insert into public.app_settings (key, value) values ('default_contact_rep', '{"name":"Default Rep","email":"rep@example.test"}')
+  on conflict (key) do update set value = excluded.value;
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000f2');
+select public.update_my_company_address('New Street 1, 12345 Erbil');
+select pg_temp.expect((public.get_my_account() -> 'contact_rep' ->> 'name') = 'Default Rep', 'customer sees the default contact person');
+select pg_temp.expect(not exists (select 1 from jsonb_array_elements(public.get_my_company_users()) u where u ->> 'email' = 'seller@example.test'), 'colleague list shows only own company');
+select pg_temp.expect_error($$select public.update_my_company_address('')$$, 'address must not be empty');
+reset role;
+select pg_temp.expect((select address from public.companies where name = 'Buyer Two') = 'New Street 1, 12345 Erbil', 'customer changed own address');
+select pg_temp.expect((select address from public.companies where name = 'Seller Co') is distinct from 'New Street 1, 12345 Erbil', 'other company address unchanged');
+update public.companies set contact_rep = '{"name":"Own Rep"}' where name = 'Buyer Two';
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000f2');
+select pg_temp.expect((public.get_my_account() -> 'contact_rep' ->> 'name') = 'Own Rep', 'contact person per company overrides the default');
+reset role;

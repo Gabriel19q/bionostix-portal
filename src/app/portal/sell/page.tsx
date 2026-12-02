@@ -4,6 +4,8 @@ import { getSession, isApprovedSeller } from "@/lib/session";
 import { CATEGORY_LABEL, type Category } from "@/lib/categories";
 import { displayDate, eur } from "@/lib/format";
 import { endListingsAction } from "./actions";
+import { EmptyState } from "@/components/empty-state";
+import { SellTabs } from "./sell-tabs";
 
 type Listing = {
   id: string; category: Category; product_name: string; brand: string; active_ingredients: string | null;
@@ -23,13 +25,15 @@ export default async function MyOffersPage() {
       </div>
     );
   }
-  const { data } = await supabase.rpc("get_my_listings");
+  const [{ data }, { data: orderData }] = await Promise.all([supabase.rpc("get_my_listings"), supabase.rpc("get_my_orders")]);
+  const waiting = ((orderData ?? []) as { side: string; status: string }[]).filter((o) => o.side === "seller" && o.status === "requested").length;
   const listings = (data ?? []) as Listing[];
   const today = new Date().toISOString().slice(0, 10);
   const approved = (account?.categories ?? []).filter((c) => c.role === "sell" && c.status === "approved");
 
   return (
     <div className="space-y-6">
+      <SellTabs active="offers" waiting={waiting} />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">My offers</h1>
@@ -57,10 +61,9 @@ export default async function MyOffersPage() {
       </p>
 
       {listings.length === 0 ? (
-        <div className="card text-sm text-slate-600">
-          No offers yet. Upload your own stock list (Excel or CSV): the portal fills in the offer form and shows what is
-          still missing.
-        </div>
+        <div className="card"><EmptyState icon="box" title="No offers yet"
+          text="Upload your own stock list (Excel or CSV) as it is: the portal fills in the offer form and shows what is still missing."
+          action={{ href: "/portal/sell/upload", label: "+ Upload your list" }} /></div>
       ) : (
         <form action={endListingsAction} className="card overflow-x-auto p-0">
           <table className="w-full text-sm">

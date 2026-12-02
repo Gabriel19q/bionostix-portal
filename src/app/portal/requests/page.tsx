@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession, isApprovedBuyer } from "@/lib/session";
 import { logActivity } from "@/lib/activity";
@@ -20,7 +19,7 @@ export default async function MyOrdersPage() {
         <p className="text-sm text-slate-600">Your binding requests to sellers and the orders concluded from them.</p>
       </div>
       <OrderList orders={orders} side="buyer"
-        empty={<>No orders yet. Find products under <Link href="/portal/catalog" className="text-brand-600 underline">Product offering</Link>.</>} />
+        empty={{ title: "No orders yet", text: "Find products from verified sellers and send a request.", action: { href: "/portal/catalog", label: "Browse product offering" } }} />
     </div>
   );
 }

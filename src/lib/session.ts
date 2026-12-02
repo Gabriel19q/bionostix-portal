@@ -29,11 +29,13 @@ export type MyAccount = {
     id: string; name: string; status: MyCompany["status"]; wants_buy: boolean; wants_sell: boolean;
     buy_status: "applied" | "approved" | "rejected" | null; sell_status: "applied" | "approved" | "rejected" | null;
     seller_code: string | null; seller_description: string | null; commission_pct: number | null;
-    contact_name: string | null;
+    contact_name: string | null; address?: string | null; vat_id?: string | null; contact_email?: string | null;
+    contact_phone?: string | null; country?: string; member_since?: string | null;
+    contact_rep?: { name?: string; email?: string; phone?: string } | null;
   };
   sites: { id: string; country: string; address: string | null; status: string; licence_valid_until: string | null }[];
   categories: { role: "buy" | "sell"; category: "pharma" | "ivd" | "supplements" | "health"; status: string }[];
-  documents: { id: string; file_name: string; kind: string | null; site_id: string | null }[];
+  documents: { id: string; file_name: string; kind: string | null; site_id: string | null; created_at?: string; storage_path?: string }[];
   newsletter: "pending" | "confirmed" | null;
 } | null;
 

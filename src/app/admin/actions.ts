@@ -59,6 +59,7 @@ export async function saveCompanyReview(formData: FormData) {
     sell_status: sell,
     commission_pct: before.wants_sell ? pct : null,
     internal_note: String(formData.get("internal_note") ?? "") || null,
+    contact_rep: contactRep(formData, "rep_"),
     // Earliest approved licence date: the old checks (my_company_active) use it
     license_expires_on: validDates.sort()[0] ?? null,
   };
@@ -101,6 +102,22 @@ export async function addCompanyCategory(formData: FormData) {
   if (error) throw new Error(error.message);
   formData.set(`cat:${role}:${category}`, "approved");
   return saveCompanyReview(formData);
+}
+
+// Contact person at Bionostix shown to customers: {name, email, phone} or null when no name is given
+function contactRep(formData: FormData, prefix = "") {
+  const v = (k: string) => String(formData.get(prefix + k) ?? "").trim().slice(0, 200);
+  return v("name") ? { name: v("name"), email: v("email") || undefined, phone: v("phone") || undefined } : null;
+}
+
+export async function setDefaultContact(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const rep = contactRep(formData);
+  const { error } = rep
+    ? await supabase.from("app_settings").upsert({ key: "default_contact_rep", value: rep, updated_at: new Date().toISOString() })
+    : await supabase.from("app_settings").delete().eq("key", "default_contact_rep");
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin");
 }
 
 export async function setStandardCommission(formData: FormData) {

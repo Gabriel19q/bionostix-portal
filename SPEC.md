@@ -89,6 +89,14 @@ Bisher Rechnungen per Word-Vorlage als PDF. Künftig erstellt das Portal alle Re
   - Nur Angebote, die der Käufer kaufen darf (Länderregeln); Verkäufer bleiben anonym. Neue passende Angebote später auch per E-Mail-Hinweis.
 - **Bestellbedingungen je Gesuch (Entscheidung 25.11.2026, nur Auswahllisten):** Order type (One-time order / Annual quantity with partial deliveries); bei Einmalbestellung Menge, spätestes Lieferdatum und „Partial deliveries allowed“ (Yes/No); bei Jahresmenge Jahresmenge, Lieferrhythmus (Monthly / Every 2 months / Quarterly / Twice a year / On call) und erste Lieferung bis; „Registration in the destination country planned?“ (Yes/No, durch Käufer oder Verkäufer); „Required documents“ zum Ankreuzen (gleiche Liste wie bei Angeboten). Ob ein Angebot schon im Zielland registriert ist, wird nicht angezeigt.
 
+### My company, Startseite, Kopfzeile (Entscheidungen 02.12.2026, Vorbild: übersichtliches Kundenportal eines Händlers)
+- **My company** (`/portal/company`) mit Reitern Overview (Firmendaten, Bereiche, Verkäufernummer, Kunde seit) · Address (Kunde ändert die Adresse selbst; das Land nur über Bionostix) · Licences (Status, gültig bis, neue Lizenz hochladen → Mail an Admin, Admin trägt neues Datum ein) · Documents · Users (Liste der Kollegen; Einladen kommt später).
+- **Ansprechpartner** „Your contact at Bionostix“ (Name, E-Mail, Telefon): Standard für alle in Admin → Companies, je Firma überschreibbar. Steht auf der Startseite und in My company.
+- **Startseite:** „Hello [Vorname]“, Kacheln zu den Bereichen (hervorgehoben: Send a product request bzw. Add an offer), Zahlenkacheln, To-dos, offene Bestellungen.
+- **Kopfzeile:** Benutzermenü (Initialen; Name, E-Mail, Firma, My company, Sign out), Hauptknopf „+ Product request“ (Käufer) bzw. „+ Add offer“ (Verkäufer). „My offers“ und „Incoming orders“ als Reiter unter einem Menüpunkt.
+- Einheitliche leere Seiten mit Symbol, Satz und Knopf.
+- Später: Rechnungen mit Filter und „Download all (ZIP)“ (Etappe 3), Kollegen einladen.
+
 ### Menü
 „For buyers“: Catalog, My requests (Suche, Statusfilter, Archived), Sourcing requests. „For sellers“: My offers (+ Add offers), Incoming requests, Commissions. Wer nur kauft, sieht nur „For buyers“.
 

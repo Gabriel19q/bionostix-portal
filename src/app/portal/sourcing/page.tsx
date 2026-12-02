@@ -7,6 +7,7 @@ import { CATEGORY_LABEL, type Category } from "@/lib/categories";
 import { SOURCING_STATUS, type SourcingStatus } from "@/lib/sourcing";
 import { SubmitButton } from "@/components/submit-button";
 import { orderTerms } from "@/lib/wanted";
+import { EmptyState } from "@/components/empty-state";
 import { closeProductRequestsAction } from "../sell/actions";
 
 type Request = {
@@ -84,10 +85,9 @@ export default async function ProductRequestsPage({ searchParams }: { searchPara
       )}
 
       {active.length === 0 ? (
-        <div className="card text-sm text-slate-600">
-          No open product requests. Upload your list of wanted products as it is (Excel or CSV, e.g. a tender list): the
-          portal reads it and shows what is still missing.
-        </div>
+        <div className="card"><EmptyState icon="search" title="No open product requests"
+          text="Upload your list of wanted products as it is (Excel or CSV, e.g. a tender list) or add a single request. We show you matching offers."
+          action={{ href: "/portal/sourcing/upload?manual=1", label: "+ Add a product request" }} /></div>
       ) : (
         <form action={closeProductRequestsAction} className="space-y-3">
           {active.map((r) => <RequestCard key={r.id} r={r} matches={matchesFor(r.id)} />)}

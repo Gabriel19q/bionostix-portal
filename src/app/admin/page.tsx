@@ -4,7 +4,7 @@ import { CATEGORIES, CATEGORY_LABEL, DOC_KIND_LABEL, type Category, type DocKind
 import { COUNTRIES } from "@/lib/countries";
 import {
   assignUser, createCompanyAccount, deleteCompany, saveCompanyReview, setCompanyStatus, setStandardCommission,
-  addCompanyCategory,
+  addCompanyCategory, setDefaultContact,
 } from "./actions";
 
 type Approval = "applied" | "approved" | "rejected";
@@ -29,6 +29,7 @@ type Company = {
   ivdr_duties_confirmed_at: string | null;
   verified_on: string | null;
   internal_note: string | null;
+  contact_rep: { name?: string; email?: string; phone?: string } | null;
   created_at: string;
   updated_at: string;
 };
@@ -74,7 +75,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const { supabase } = await getSession();
 
   const [{ data: companies }, { data: sites }, { data: cats }, { data: consents }, { data: docs }, { data: users },
-    { data: requestCompanies }, { data: setting }] = await Promise.all([
+    { data: requestCompanies }, { data: setting }, { data: repSetting }] = await Promise.all([
     supabase.from("companies").select("*").order("created_at", { ascending: false }).returns<Company[]>(),
     supabase.from("company_sites").select("id, company_id, country, address, status, licence_valid_until").order("created_at").returns<Site[]>(),
     supabase.from("company_categories").select("company_id, role, category, status").returns<Cat[]>(),
@@ -85,7 +86,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       .order("created_at").returns<User[]>(),
     supabase.from("requests").select("company_id"),
     supabase.from("app_settings").select("value").eq("key", "standard_commission_pct").maybeSingle(),
+    supabase.from("app_settings").select("value").eq("key", "default_contact_rep").maybeSingle(),
   ]);
+  const defaultRep = (repSetting?.value ?? null) as { name?: string; email?: string; phone?: string } | null;
   const standardPct = setting?.value as number | undefined;
   const allUsers = users ?? [];
   const companiesWithRequests = new Set((requestCompanies ?? []).map((r) => r.company_id as string));
@@ -119,6 +122,17 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <button className="btn-secondary">Save</button>
         </form>
       </div>
+
+      <details className="card">
+        <summary className="cursor-pointer font-bold">Default contact person for customers{defaultRep?.name ? `: ${defaultRep.name}` : " (not set)"}</summary>
+        <p className="mt-2 text-sm text-slate-600">Shown to customers as “Your contact at Bionostix”, unless a company has its own contact person below.</p>
+        <form action={setDefaultContact} className="mt-3 grid gap-3 md:grid-cols-[1fr_1fr_1fr_auto] md:items-end">
+          <div><label className="label" htmlFor="rep-name">Name</label><input id="rep-name" name="name" className="input" defaultValue={defaultRep?.name ?? ""} /></div>
+          <div><label className="label" htmlFor="rep-email">Email</label><input id="rep-email" name="email" type="email" className="input" defaultValue={defaultRep?.email ?? ""} /></div>
+          <div><label className="label" htmlFor="rep-phone">Phone</label><input id="rep-phone" name="phone" className="input" defaultValue={defaultRep?.phone ?? ""} /></div>
+          <button className="btn-secondary">Save</button>
+        </form>
+      </details>
 
       <details className="card">
         <summary className="cursor-pointer font-bold">Create a company account (e.g. Bionostix or Sanicura as seller)</summary>
@@ -300,6 +314,15 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                   </div>
                 </div>
               )}
+
+              <div>
+                <h3 className="mb-1 text-sm font-medium">Contact person at Bionostix (optional, otherwise the default)</h3>
+                <div className="grid gap-2 md:grid-cols-3">
+                  <input name="rep_name" className="input py-1" aria-label="Contact name" placeholder={defaultRep?.name ? `Default: ${defaultRep.name}` : "Name"} defaultValue={c.contact_rep?.name ?? ""} />
+                  <input name="rep_email" type="email" className="input py-1" aria-label="Contact email" placeholder="Email" defaultValue={c.contact_rep?.email ?? ""} />
+                  <input name="rep_phone" className="input py-1" aria-label="Contact phone" placeholder="Phone" defaultValue={c.contact_rep?.phone ?? ""} />
+                </div>
+              </div>
 
               <div>
                 <label className="label" htmlFor={`note-${c.id}`}>Internal note</label>

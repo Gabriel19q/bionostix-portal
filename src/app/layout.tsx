@@ -4,8 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { IMPRINT_URL, WEBSITE_URL } from "@/content/company";
 import "./globals.css";
-import { getSession, isApprovedSeller } from "@/lib/session";
+import { getSession, isApprovedBuyer, isApprovedSeller } from "@/lib/session";
 import { NavLink } from "@/components/nav-link";
+import { UserMenu } from "@/components/user-menu";
 import { Toaster } from "@/components/ui/sonner";
 
 export const metadata: Metadata = {
@@ -27,6 +28,7 @@ const montserrat = localFont({
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const { user, profile, account } = await getSession();
   const seller = isApprovedSeller(account);
+  const buyer = isApprovedBuyer(account);
 
   return (
     <html lang="en" className={montserrat.variable}>
@@ -53,13 +55,14 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                       <NavLink href="/portal/catalog">Product offering</NavLink>
                       <NavLink href="/portal/requests">My orders</NavLink>
                       <NavLink href="/portal/sourcing">Product requests</NavLink>
-                      {seller && <NavLink href="/portal/sell" not="/portal/sell/orders">My offers</NavLink>}
-                      {seller && <NavLink href="/portal/sell/orders">Incoming orders</NavLink>}
+                      {seller && <NavLink href="/portal/sell">My offers</NavLink>}
+                      {seller ? <Link href="/portal/sell/upload?manual=1" className="btn-primary">+ Add offer</Link>
+                        : buyer && <Link href="/portal/sourcing/upload?manual=1" className="btn-primary">+ Product request</Link>}
                     </>
                   )}
-                  <form action="/auth/signout" method="post">
-                    <button className="btn-secondary">Sign out</button>
-                  </form>
+                  <UserMenu name={profile?.full_name ?? ""} email={profile?.email ?? user.email ?? ""}
+                    company={account?.company?.name ?? null} sellerCode={seller ? account?.company?.seller_code ?? null : null}
+                    admin={profile?.role === "admin"} />
                 </>
               ) : (
                 <>

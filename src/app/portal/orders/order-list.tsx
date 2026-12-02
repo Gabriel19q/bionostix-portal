@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { displayDate, eur } from "@/lib/format";
+import { EmptyState } from "@/components/empty-state";
 import { ORDER_STATUS, OPEN_STATUSES, productLine, type Order } from "@/lib/orders";
 
 // Orders of one side as a table: open ones first, closed ones below.
-export function OrderList({ orders, side, empty }: { orders: Order[]; side: "buyer" | "seller"; empty: React.ReactNode }) {
+export function OrderList({ orders, side, empty }: { orders: Order[]; side: "buyer" | "seller"; empty: { title: string; text: string; action?: { href: string; label: string } } }) {
   const base = side === "buyer" ? "/portal/requests/" : "/portal/sell/orders/";
-  if (orders.length === 0) return <div className="card text-sm text-slate-600">{empty}</div>;
+  if (orders.length === 0) return <div className="card"><EmptyState icon="cart" title={empty.title} text={empty.text} action={empty.action} /></div>;
   const open = orders.filter((o) => OPEN_STATUSES.includes(o.status));
   const closed = orders.filter((o) => !OPEN_STATUSES.includes(o.status) );
   const todo = (o: Order) => (side === "seller" && o.status === "requested") || (side === "buyer" && o.status === "countered");
