@@ -19,7 +19,7 @@ export default function CommissionAgreementPage() {
       </div>
       <section className="space-y-2">
         <h2 className="text-lg font-bold">Commission – in short</h2>
-        <p className="text-sm">Sellers pay Bionostix Germany a commission on every contract concluded through the platform. The contract is concluded when the seller accepts a buyer&rsquo;s request; the commission becomes due at that moment. The rate is agreed with each seller and shown in the seller area.</p>
+        <p className="text-sm">Sellers pay Bionostix Germany a commission on every contract concluded through the platform. The contract is concluded when the seller accepts a buyer&rsquo;s request; the commission becomes due at that moment. The rate is shown and accepted when registering as a seller; a different rate agreed individually with a seller applies instead.</p>
       </section>
     </div>
   );

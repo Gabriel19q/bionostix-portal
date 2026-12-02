@@ -28,7 +28,8 @@ export default async function PortalPage() {
     // the company, show the review page instead of an empty application form.
     const { data: justCreated } = await supabase.rpc("get_my_company").maybeSingle();
     if (justCreated) redirect("/portal");
-    return <ApplicationForm defaultName={profile?.full_name ?? ""} />;
+    const { data: pct } = await supabase.rpc("get_standard_commission");
+    return <ApplicationForm defaultName={profile?.full_name ?? ""} commissionPct={typeof pct === "number" ? pct : null} />;
   }
 
   if (company.status === "applied") {

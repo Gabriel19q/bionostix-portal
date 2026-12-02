@@ -723,3 +723,10 @@ select pg_temp.expect((public.get_my_order((select id from ord3)) -> 'buyer' ->>
 reset role;
 select pg_temp.expect((select commission_pct is not null and commission_eur = round(50 * 1.3 * commission_pct / 100, 2) and accepted_at is not null
   from public.market_orders where id = (select id from ord3)), 'commission fixed at direct confirmation');
+
+-- Commission at registration (02.12.2026): standard rate shown on the registration page, stored with the consent
+set role anon;
+select pg_temp.expect(public.get_standard_commission() = 3, 'registration page reads the standard commission rate');
+reset role;
+select pg_temp.expect((select version like '% · commission 3 %' from public.consents where kind = 'commission'
+  and company_id = (select id from public.companies where name = 'One Page Co')), 'accepted commission rate stored with the consent');

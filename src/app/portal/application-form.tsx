@@ -30,7 +30,10 @@ function toggle<T>(list: T[], value: T) {
   return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
 }
 
-export function ApplicationForm({ defaultName = "", withAccount = false }: { defaultName?: string; withAccount?: boolean }) {
+export function ApplicationForm({ defaultName = "", withAccount = false, commissionPct = null }: {
+  defaultName?: string; withAccount?: boolean;
+  commissionPct?: number | null; // standard commission, accepted with the seller terms (02.12.2026)
+}) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -336,7 +339,9 @@ export function ApplicationForm({ defaultName = "", withAccount = false }: { def
               <input type="checkbox" className="mt-1" required checked={commission} onChange={(e) => setCommission(e.target.checked)} />
               <span>
                 I accept the <Link href="/commission-agreement" target="_blank" className="text-brand-600 underline">seller
-                terms</Link>, including the commission. <span className="text-danger">*</span>
+                terms</Link>, including a commission of{" "}
+                <strong>{commissionPct !== null ? `${commissionPct.toLocaleString("en-GB")} %` : "the standard rate"} of the net order value</strong>{" "}
+                for every contract concluded through the portal. <span className="text-danger">*</span>
               </span>
             </label>
           )}
