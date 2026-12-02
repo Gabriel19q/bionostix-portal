@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { docLink } from "@/lib/doc-link";
 import { getSession } from "@/lib/session";
 import { CATEGORIES, CATEGORY_LABEL, DOC_KIND_LABEL, type Category, type DocKind } from "@/lib/categories";
@@ -70,8 +71,8 @@ function ApprovalSelect({ name, value }: { name: string; value: Approval | null 
   );
 }
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ saved?: string; settings?: string; error?: string }> }) {
-  const { saved, settings, error } = await searchParams;
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ saved?: string; settings?: string; error?: string; q?: string; status?: string; role?: string }> }) {
+  const { saved, settings, error, q, status: statusFilter, role: roleFilter } = await searchParams;
   const { supabase } = await getSession();
 
   const [{ data: companies }, { data: sites }, { data: cats }, { data: consents }, { data: docs }, { data: users },
@@ -106,6 +107,14 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     (a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status),
   );
   const openCount = sorted.filter((c) => c.status === "applied").length;
+  // Filters above the list (02.12.2026): name search, status, role
+  const search = (q ?? "").trim().toLowerCase();
+  const shown = sorted.filter((c) =>
+    (!search || c.name.toLowerCase().includes(search) || (c.seller_code ?? "").toLowerCase().includes(search)
+      || (c.contact_email ?? "").toLowerCase().includes(search))
+    && (!statusFilter || c.status === statusFilter)
+    && (roleFilter !== "buyer" || c.wants_buy) && (roleFilter !== "seller" || c.wants_sell));
+  const filtered = Boolean(search || statusFilter || roleFilter);
 
   return (
     <div className="space-y-6">
@@ -184,9 +193,37 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         </div>
       )}
 
-      {sorted.length === 0 && <div className="card text-sm text-slate-600">No companies yet.</div>}
+      <form method="get" action="/admin" className="card flex flex-wrap items-end gap-3 py-3">
+        <div className="min-w-48 flex-1">
+          <label className="label" htmlFor="f-q">Search</label>
+          <input id="f-q" name="q" className="input min-h-9 py-1 text-sm" defaultValue={q ?? ""} placeholder="Company, seller number or email" />
+        </div>
+        <div>
+          <label className="label" htmlFor="f-status">Status</label>
+          <select id="f-status" name="status" className="input min-h-9 w-48 py-1 text-sm" defaultValue={statusFilter ?? ""}>
+            <option value="">All ({sorted.length})</option>
+            {STATUS_ORDER.map((st) => (
+              <option key={st} value={st}>{st[0].toUpperCase() + st.slice(1)} ({sorted.filter((c) => c.status === st).length})</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="label" htmlFor="f-role">Role</label>
+          <select id="f-role" name="role" className="input min-h-9 w-36 py-1 text-sm" defaultValue={roleFilter ?? ""}>
+            <option value="">All</option>
+            <option value="buyer">Buyer</option>
+            <option value="seller">Seller</option>
+          </select>
+        </div>
+        <button className="btn-primary min-h-9 py-1">Filter</button>
+        {filtered && <Link href="/admin" className="self-center text-sm text-brand-600 underline">Reset</Link>}
+        {filtered && <p className="w-full text-xs text-slate-500">{shown.length} of {sorted.length} companies shown.</p>}
+      </form>
 
-      {sorted.map((c) => {
+      {sorted.length === 0 && <div className="card text-sm text-slate-600">No companies yet.</div>}
+      {sorted.length > 0 && shown.length === 0 && <div className="card text-sm text-slate-600">No company matches the filter.</div>}
+
+      {shown.map((c) => {
         const companySites = (sites ?? []).filter((s) => s.company_id === c.id);
         const companyCats = (cats ?? []).filter((k) => k.company_id === c.id);
         const companyDocs = (docs ?? []).filter((d) => d.company_id === c.id);
@@ -196,32 +233,40 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           .map((s) => s.licence_valid_until!).sort()[0];
         const expiresIn = soonest ? daysUntil(soonest) : null;
         return (
-          <div key={c.id} id={`company-${c.id}`} className="card scroll-mt-6 space-y-4">
+          <details key={c.id} id={`company-${c.id}`} open={c.status === "applied" || saved === c.id}
+            className="card group scroll-mt-6 py-3">
+            <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
+              <span className="flex min-w-0 items-center gap-2">
+                <span aria-hidden className="text-slate-500 transition-transform group-open:rotate-90">▶</span>
+                <span className="font-bold">{c.name}</span>
+                <span className="text-sm text-slate-600">
+                  {[c.wants_buy && "Buyer", c.wants_sell && `Seller ${c.seller_code ?? ""}`.trim(), c.country].filter(Boolean).join(" · ")}
+                </span>
+              </span>
+              <span className="flex items-center gap-2">
+                {expiresIn !== null && expiresIn <= 30 && (
+                  <span className={`text-xs font-bold ${expiresIn < 0 ? "text-danger" : "mark-attention"}`}>
+                    {expiresIn < 0 ? "Licence expired" : `Licence expires in ${expiresIn} days`}
+                  </span>
+                )}
+                <span className={`capitalize ${STATUS_STYLE[c.status]}`}>{c.status}</span>
+              </span>
+            </summary>
+            <div className="mt-3 space-y-4 border-t border-slate-100 pt-3 text-sm [&_.input]:min-h-9 [&_.input]:py-1 [&_.input]:text-sm [&_.label]:text-sm">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <h2 className="text-lg font-bold">{c.name}</h2>
                 <p className="text-sm text-slate-600">
-                  {[c.wants_buy && "Buyer", c.wants_sell && `Seller ${c.seller_code ?? ""}`].filter(Boolean).join(" · ")}
-                  {c.address ? ` · ${c.address}` : ""}
-                  {c.vat_id ? ` · VAT ${c.vat_id}` : ""}
+                  {[c.address, c.vat_id && `VAT ${c.vat_id}`].filter(Boolean).join(" · ") || "No address yet"}
                 </p>
                 <p className="text-sm text-slate-600">
                   {c.contact_name} · {c.contact_email}
                   {c.contact_phone ? ` · ${c.contact_phone}` : ""}
                 </p>
               </div>
-              <div className="flex flex-col items-end gap-1">
-                <span className={`capitalize ${STATUS_STYLE[c.status]}`}>{c.status}</span>
-                {expiresIn !== null && expiresIn <= 30 && (
-                  <span className={`text-xs font-bold ${expiresIn < 0 ? "text-danger" : "mark-attention"}`}>
-                    {expiresIn < 0 ? "Licence expired" : `Licence expires in ${expiresIn} days`}
-                  </span>
-                )}
-              </div>
             </div>
 
             {/* key: after saving, the form is rebuilt with the saved values (otherwise the browser resets it to the old ones) */}
-            <form key={`${c.id}-${c.updated_at}`} action={saveCompanyReview} className="space-y-4 border-t border-slate-100 pt-4">
+            <form key={`${c.id}-${c.updated_at}`} action={saveCompanyReview} className="space-y-4">
               <input type="hidden" name="company_id" value={c.id} />
 
               <div className="grid gap-4 md:grid-cols-2">
@@ -381,7 +426,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               </form>
             )}
             {c.verified_on && <p className="text-xs text-slate-500">Verified on {c.verified_on}</p>}
-          </div>
+            </div>
+          </details>
         );
       })}
     </div>
