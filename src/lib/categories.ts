@@ -5,7 +5,7 @@ export const CATEGORIES: { value: Category; label: string }[] = [
   { value: "pharma", label: "Pharmaceuticals" },
   { value: "ivd", label: "In-vitro diagnostics (IVD)" },
   { value: "supplements", label: "Food supplements" },
-  { value: "health", label: "Health products (e.g. gloves, dressings)" },
+  { value: "health", label: "Medical products (e.g. gloves, dressings)" },
 ];
 
 export const CATEGORY_LABEL: Record<Category, string> = Object.fromEntries(

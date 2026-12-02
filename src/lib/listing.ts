@@ -172,7 +172,7 @@ export function matchCategory(value: unknown): Category | "" {
   if (/^(pharma|pharmaceutical|arznei|medicine|drug|rx|otc)/.test(v)) return "pharma";
   if (/^(ivd|in-vitro|in vitro|diagnost|test)/.test(v)) return "ivd";
   if (/^(food supplement|supplement|nahrungserg|nem|nutraceutical|vitamin)/.test(v)) return "supplements";
-  if (/^(health|medical device|medizinprodukt|gesundheit|consumable|verbrauch)/.test(v)) return "health";
+  if (/^(health|medical product|medical supplies|medical device|medizinprodukt|medizinischer bedarf|gesundheit|consumable|verbrauch)/.test(v)) return "health";
   return "";
 }
 
