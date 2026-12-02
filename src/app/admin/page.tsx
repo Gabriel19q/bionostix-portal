@@ -286,28 +286,37 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
               <div>
                 <h3 className="mb-1 text-sm font-medium">Categories</h3>
-                {companyCats.length > 0 && (
-                  <div className="grid gap-2 md:grid-cols-2">
-                    {companyCats.map((k) => (
-                      <div key={`${k.role}-${k.category}`} className="flex items-center justify-between gap-3 text-sm">
-                        <span>{k.role === "buy" ? "Buy" : "Sell"}: {CATEGORY_LABEL[k.category]}</span>
-                        <div className="w-40"><ApprovalSelect name={`cat:${k.role}:${k.category}`} value={k.status} /></div>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                {/* Buy on the left, sell on the right (02.12.2026) */}
+                <div className="grid gap-4 md:grid-cols-2">
+                  {(["buy", "sell"] as const).map((r) => (
+                    <div key={r} className="space-y-2">
+                      <p className="text-xs font-bold tracking-wide text-slate-500 uppercase">{r === "buy" ? "Buy" : "Sell"}</p>
+                      {companyCats.filter((k) => k.role === r).map((k) => (
+                        <div key={k.category} className="flex items-center justify-between gap-3 text-sm">
+                          <span>{CATEGORY_LABEL[k.category]}</span>
+                          <div className="w-40 shrink-0"><ApprovalSelect name={`cat:${k.role}:${k.category}`} value={k.status} /></div>
+                        </div>
+                      ))}
+                      {companyCats.every((k) => k.role !== r) && (
+                        <p className="text-sm text-slate-500">{(r === "buy" ? c.wants_buy : c.wants_sell) ? "No categories yet." : r === "buy" ? "Not a buyer." : "Not a seller."}</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
                 {(() => {
                   const roles = [c.wants_buy && "buy", c.wants_sell && "sell"].filter(Boolean) as ("buy" | "sell")[];
-                  const missing = roles.flatMap((r) => CATEGORIES.filter((cat) => !companyCats.some((k) => k.role === r && k.category === cat.value)).map((cat) => ({ r, cat: cat.value })));
+                  const missing = roles.map((r) => ({ r, cats: CATEGORIES.filter((cat) => !companyCats.some((k) => k.role === r && k.category === cat.value)) }))
+                    .filter((g) => g.cats.length > 0);
                   if (missing.length === 0) return null;
                   return (
-                    <div className="mt-2 flex flex-wrap items-end gap-2 text-sm">
-                      <select name="add_role" className="input w-28 py-1" aria-label="Buy or sell" defaultValue={roles[0]}>
-                        {roles.map((r) => <option key={r} value={r}>{r === "buy" ? "Buy" : "Sell"}</option>)}
-                      </select>
-                      <select name="add_category" className="input w-56 py-1" aria-label="Category to add" defaultValue="">
+                    <div className="mt-3 flex flex-wrap items-end gap-2 text-sm">
+                      <select name="add_category" className="input w-72 py-1" aria-label="Category to add" defaultValue="">
                         <option value="" disabled>Add category…</option>
-                        {CATEGORIES.map((cat) => <option key={cat.value} value={cat.value}>{cat.label}</option>)}
+                        {missing.map((g) => (
+                          <optgroup key={g.r} label={g.r === "buy" ? "Buy" : "Sell"}>
+                            {g.cats.map((cat) => <option key={cat.value} value={`${g.r}:${cat.value}`}>{g.r === "buy" ? "Buy" : "Sell"}: {cat.label}</option>)}
+                          </optgroup>
+                        ))}
                       </select>
                       <button formAction={addCompanyCategory} className="btn-secondary px-3 py-1">+ Add and approve</button>
                       <span className="text-xs text-slate-500">Also saves the other changes in this form.</span>

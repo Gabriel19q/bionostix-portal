@@ -88,10 +88,10 @@ export async function saveCompanyReview(formData: FormData) {
 export async function addCompanyCategory(formData: FormData) {
   const { supabase } = await requireAdmin();
   const id = String(formData.get("company_id"));
-  const role = String(formData.get("add_role") ?? "");
-  const category = String(formData.get("add_category") ?? "");
+  // One dropdown with values like "sell:ivd" (only categories the company does not have yet)
+  const [role, category] = String(formData.get("add_category") ?? "").split(":");
   if (!["buy", "sell"].includes(role) || !["pharma", "ivd", "supplements", "health"].includes(category)) {
-    throw new Error("Choose buy or sell and a category.");
+    redirect(`/admin?error=${encodeURIComponent("Please choose a category to add.")}`);
   }
   const { data: company } = await supabase.from("companies").select("wants_buy, wants_sell").eq("id", id).single();
   if (!company || (role === "buy" && !company.wants_buy) || (role === "sell" && !company.wants_sell)) {
