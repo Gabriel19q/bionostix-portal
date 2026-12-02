@@ -64,6 +64,12 @@ export async function OrderDetail({ id, side, sent, error }: { id: string; side:
       {side === "seller" && o.status === "requested" && (
         <div className="card space-y-4 bg-sand">
           <h2 className="font-bold">Answer this binding request</h2>
+          {o.required_documents.length > 0 && (
+            <p className="notice-attention">
+              The buyer needs these documents: <strong>{o.required_documents.join(", ")}</strong>. Accept only if you can provide
+              them; otherwise decline or make a counter-offer with a note.
+            </p>
+          )}
           <p className="text-sm text-slate-600">
             If you accept, the contract is concluded according to the{" "}
             <Link href="/terms" target="_blank" className="text-brand-600 underline">terms and conditions</Link> and you receive the

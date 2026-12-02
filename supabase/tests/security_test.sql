@@ -570,7 +570,7 @@ set role authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000f2');
 select pg_temp.expect_error($$select public.submit_order((select o from order_req) || '{"delivery_country":"Russia"}')$$, 'no order to a blocked ship-to country');
 select pg_temp.expect_error($$select public.submit_order((select o from order_req) || '{"quantity":999999}')$$, 'no order above available quantity');
-select pg_temp.expect_error($$select public.submit_order((select o from order_req) || '{"required_documents":["Stability data"]}')$$, 'only documents the seller offers');
+select pg_temp.expect_error($$select public.submit_order((select o from order_req) || '{"required_documents":["Secret file"]}')$$, 'unknown document in request refused');
 insert into ord select public.submit_order((select o from order_req));
 select pg_temp.expect((select count(*) from ord) = 1, 'buyer sends a binding request');
 select pg_temp.expect((public.get_my_order((select id from ord)) ->> 'unit_price')::numeric = 1.2 and (public.get_my_order((select id from ord)) ->> 'price_proposed')::boolean = false, 'order uses the offer price');

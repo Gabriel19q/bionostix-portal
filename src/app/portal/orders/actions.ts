@@ -48,7 +48,7 @@ function friendly(message: string) {
     "delivery country missing": "Please choose the delivery country.",
     "cannot be shipped": "This offer cannot be shipped to the chosen country.",
     "date must be in the future": "The date must be in the future.",
-    "document not offered": "Please choose only documents the seller offers.",
+    "unknown document": "Please choose documents from the list.",
     "too many requests today": "You have sent many requests today. Please continue tomorrow.",
     "counter-offer must change": "A counter-offer must change the quantity or the price.",
     "does not accept price proposals": "The seller does not accept price proposals for this offer.",

@@ -45,6 +45,7 @@ export const OFFER_GROUPS: FieldGroup[] = [
   { id: "stock", title: "Stock" },
   { id: "price", title: "Price" },
   { id: "delivery", title: "Delivery" },
+  { id: "documents", title: "Documents" },
   { id: "details", title: "More details (optional)", folded: true },
   { id: "restrictions", title: "Restrictions (optional)", folded: true, hint: "Leave as is if you may sell this offer to any buyer and ship it anywhere." },
 ];
@@ -52,7 +53,7 @@ const GROUP_OF: Record<string, string> = {
   quantity: "stock", moq: "stock", expiry: "stock",
   price: "price", accepts_price_proposals: "price",
   incoterm: "delivery", incoterm_place: "delivery", lead_time_days: "delivery", valid_until: "delivery",
-  item_no: "details", national_code: "details", ean: "details", documents_available: "details",
+  item_no: "details", national_code: "details", ean: "details", documents_available: "documents",
   buyers: "restrictions", ship: "restrictions",
 };
 export const groupOf = (key: string) => GROUP_OF[key] ?? "product";
@@ -96,7 +97,7 @@ export const FIELDS: FieldDef[] = [
   { key: "valid_until", label: "Offer valid until", type: "date", need: all("R"), hints: ["valid until", "gültig bis", "gueltig bis", "offer valid", "validity"] },
   { key: "buyers", label: "Sell only to buyers based in", type: "countryRule", need: all("O"), hints: ["buyers based in", "sell to", "verkauf an", "käuferland"], help: "Only if you may sell this offer to buyers from certain countries only." },
   { key: "ship", label: "Delivery allowed to", type: "countryRule", need: all("O"), hints: ["ship to", "destination", "zielland", "lieferland"], help: "Only if the goods may be delivered to certain countries only, e.g. EU distribution rights." },
-  { key: "documents_available", label: "Documents available on request", type: "documents", need: all("O"), hints: ["documents", "dokumente", "certificates", "zertifikate"] },
+  { key: "documents_available", label: "Documents available on request", type: "documents", need: all("O"), hints: ["documents", "dokumente", "certificates", "zertifikate"], help: "Documents you can provide with this offer, e.g. CoA. Buyers may also ask for others; you confirm when answering." },
 ];
 
 export const fieldMap = (fields: FieldDef[]) => Object.fromEntries(fields.map((f) => [f.key, f])) as Record<string, FieldDef>;
