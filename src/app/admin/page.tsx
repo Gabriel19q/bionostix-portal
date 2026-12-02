@@ -61,9 +61,9 @@ function fmt(ts: string) {
   return new Date(ts).toLocaleString("en-GB", { timeZone: "Europe/Berlin", dateStyle: "medium", timeStyle: "short" });
 }
 
-function ApprovalSelect({ name, value }: { name: string; value: Approval | null }) {
+function ApprovalSelect({ name, value, id }: { name: string; value: Approval | null; id?: string }) {
   return (
-    <select name={name} className="input py-1" defaultValue={value ?? "applied"}>
+    <select id={id} name={name} className="input py-1" defaultValue={value ?? "applied"}>
       <option value="applied">In review</option>
       <option value="approved">Approved</option>
       <option value="rejected">Rejected</option>
@@ -269,23 +269,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             <form key={`${c.id}-${c.updated_at}`} action={saveCompanyReview} className="space-y-4">
               <input type="hidden" name="company_id" value={c.id} />
 
-              <div className="grid gap-4 md:grid-cols-2">
-                {c.wants_buy && (
-                  <div>
-                    <label className="label">Buyer access</label>
-                    <ApprovalSelect name="buy_status" value={c.buy_status} />
-                  </div>
-                )}
-                {c.wants_sell && (
-                  <div>
-                    <label className="label">Seller access</label>
-                    <ApprovalSelect name="sell_status" value={c.sell_status} />
-                  </div>
-                )}
-              </div>
-
               <div>
                 <h3 className="mb-1 text-sm font-medium">Categories</h3>
+                <p className="mb-2 text-xs text-slate-500">Buyer or seller access is active as soon as one category of that side is approved.</p>
                 {/* Buy on the left, sell on the right (02.12.2026) */}
                 <div className="grid gap-4 md:grid-cols-2">
                   {(["buy", "sell"] as const).map((r) => (
@@ -330,14 +316,20 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 <div className="space-y-2">
                   {companySites.map((s) => (
                     <div key={s.id} className="grid items-end gap-2 text-sm md:grid-cols-[1fr_10rem_10rem]">
-                      <span>{s.country}{s.address ? ` · ${s.address}` : ""}</span>
-                      <ApprovalSelect name={`site_status:${s.id}`} value={s.status} />
-                      <input type="date" name={`site_valid:${s.id}`} className="input py-1" aria-label="Licence valid until"
-                        defaultValue={s.licence_valid_until ?? ""} />
+                      <span className="self-center md:pt-5">{s.country}{s.address ? ` · ${s.address}` : ""}</span>
+                      <div>
+                        <label className="label text-xs" htmlFor={`site-status-${s.id}`}>Licence status</label>
+                        <ApprovalSelect id={`site-status-${s.id}`} name={`site_status:${s.id}`} value={s.status} />
+                      </div>
+                      <div>
+                        <label className="label text-xs" htmlFor={`site-valid-${s.id}`}>Licence valid until</label>
+                        <input id={`site-valid-${s.id}`} type="date" name={`site_valid:${s.id}`} className="input py-1"
+                          defaultValue={s.licence_valid_until ?? ""} />
+                      </div>
                     </div>
                   ))}
                 </div>
-                <p className="mt-1 text-xs text-slate-500">Date = licence valid until. EU licences: EudraGMDP (eudragmdp.ema.europa.eu).</p>
+                <p className="mt-1 text-xs text-slate-500">Enter the expiry date shown on the licence. EU licences: EudraGMDP (eudragmdp.ema.europa.eu).</p>
               </div>
 
               <div>

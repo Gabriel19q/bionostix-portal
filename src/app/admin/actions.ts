@@ -26,8 +26,6 @@ export async function saveCompanyReview(formData: FormData) {
     .select("name, status, wants_buy, wants_sell").eq("id", id).single();
   if (!before) throw new Error("Company not found");
 
-  const buy = before.wants_buy ? approval(formData.get("buy_status")) : null;
-  const sell = before.wants_sell ? approval(formData.get("sell_status")) : null;
   const pctRaw = String(formData.get("commission_pct") ?? "").replace(",", ".").trim();
   const pct = pctRaw === "" ? null : Number(pctRaw);
   if (pct !== null && (!Number.isFinite(pct) || pct < 0 || pct > 100)) throw new Error("Commission must be between 0 and 100 %.");
@@ -45,13 +43,24 @@ export async function saveCompanyReview(formData: FormData) {
 
   // Categories
   const { data: cats } = await supabase.from("company_categories").select("role, category").eq("company_id", id);
+  const catStatus: { role: string; status: Approval }[] = [];
   for (const c of cats ?? []) {
     const status = approval(formData.get(`cat:${c.role}:${c.category}`)) ?? "applied";
+    catStatus.push({ role: c.role, status });
     const { error } = await supabase.from("company_categories").update({ status })
       .eq("company_id", id).eq("role", c.role).eq("category", c.category);
     if (error) throw new Error(error.message);
   }
 
+  // Buyer and seller access follow the categories (02.12.2026): one approved category = access approved,
+  // all categories rejected = rejected, otherwise in review
+  const roleStatus = (role: "buy" | "sell"): Approval => {
+    const list = catStatus.filter((c) => c.role === role).map((c) => c.status);
+    if (list.includes("approved")) return "approved";
+    return list.length > 0 && list.every((st) => st === "rejected") ? "rejected" : "applied";
+  };
+  const buy = before.wants_buy ? roleStatus("buy") : null;
+  const sell = before.wants_sell ? roleStatus("sell") : null;
   const active = buy === "approved" || sell === "approved";
   const rejected = !active && (buy ?? "rejected") === "rejected" && (sell ?? "rejected") === "rejected";
   const update: Record<string, unknown> = {
