@@ -37,11 +37,11 @@ export async function Overview() {
   for (const o of sold.filter((x) => x.status === "requested")) todos.push({ href: `/portal/sell/orders/${o.id}`, text: `Answer the request ${o.number} (${o.product.product_name}, ${o.quantity} packs)` });
   for (const o of sold.filter((x) => x.status === "accepted" && !hasInvoice(x))) todos.push({ href: `/portal/sell/orders/${o.id}`, text: `Upload the invoice or order confirmation for ${o.number}` });
   const drafts = requests.filter((r) => r.status === "draft").length;
-  if (drafts) todos.push({ href: "/portal/sourcing/upload?drafts=1", text: `Confirm ${drafts} product request(s) prepared by Bionostix` });
+  if (drafts) todos.push({ href: "/portal/sourcing/upload?drafts=1", text: `Confirm ${drafts} search request(s) prepared by Bionostix` });
   const draftOffers = listings.filter((l) => l.status === "draft").length;
-  if (draftOffers) todos.push({ href: "/portal/sell/upload?drafts=1", text: `Check and publish ${draftOffers} offer(s) prepared by Bionostix` });
+  if (draftOffers) todos.push({ href: "/portal/sell/upload?drafts=1", text: `Check and publish ${draftOffers} listing(s) prepared by Bionostix` });
   const expired = listings.filter((l) => l.status === "active" && l.valid_until < today).length;
-  if (expired) todos.push({ href: "/portal/sell", text: `${expired} offer(s) have expired – update the validity` });
+  if (expired) todos.push({ href: "/portal/sell", text: `${expired} listing(s) have expired – update the validity` });
 
   const openBought = bought.filter((o) => OPEN_STATUSES.includes(o.status));
   const openSold = sold.filter((o) => OPEN_STATUSES.includes(o.status));
@@ -51,24 +51,24 @@ export async function Overview() {
   const rep = account.company.contact_rep;
   const toAnswer = sold.filter((o) => o.status === "requested").length;
   const activeRequests = requests.filter((r) => ["open", "in_progress", "offered"].includes(r.status)).length;
-  // Start page in two columns (02.12.2026): product requests left, product offering right.
+  // Start page in two columns (02.12.2026): search requests left, product listings right.
   // The blue button is the action; below it the general list and the own entries.
   type Row = { href: string; label: string; text: string; value?: number };
   const columns: { title: string; action?: { href: string; label: string }; rows: Row[] }[] = [
     {
-      title: "Product requests",
-      action: buyer ? { href: "/portal/sourcing/upload?manual=1", label: "+ Add a product request" } : undefined,
+      title: "Product search",
+      action: buyer ? { href: "/portal/sourcing/upload?manual=1", label: "+ Add a search request" } : undefined,
       rows: [
-        ...(seller ? [{ href: "/portal/sourcing?tab=market", label: "Product requests from buyers", text: "What buyers are looking for in your categories. Make an offer.", value: marketRequests }] : []),
-        ...(buyer ? [{ href: "/portal/sourcing", label: "My product requests", text: withMatches > 0 ? `${withMatches} with matching offers` : "Your active requests and matching offers.", value: activeRequests }] : []),
+        ...(seller ? [{ href: "/portal/sourcing?tab=market", label: "Search requests from buyers", text: "What buyers are looking for in your categories. Create a listing for them.", value: marketRequests }] : []),
+        ...(buyer ? [{ href: "/portal/sourcing", label: "My search requests", text: withMatches > 0 ? `${withMatches} with matching listings` : "Your active requests and matching listings.", value: activeRequests }] : []),
       ],
     },
     {
-      title: "Product offering",
-      action: seller ? { href: "/portal/sell/upload?manual=1", label: "+ Add an offer" } : undefined,
+      title: "Product listings",
+      action: seller ? { href: "/portal/sell/upload?manual=1", label: "+ Add a listing" } : undefined,
       rows: [
-        ...(buyer ? [{ href: "/portal/catalog", label: "Product offering", text: "Offers from verified sellers that you may buy." }] : []),
-        ...(seller ? [{ href: "/portal/sell", label: "My offers", text: "Your offers and the requests you received.", value: listings.filter((l) => l.status === "active").length }] : []),
+        ...(buyer ? [{ href: "/portal/catalog", label: "Product listings", text: "Listings from verified sellers that you may buy." }] : []),
+        ...(seller ? [{ href: "/portal/sell", label: "My listings", text: "Your listings and the orders you received.", value: listings.filter((l) => l.status === "active").length }] : []),
       ],
     },
   ];
@@ -148,9 +148,9 @@ export async function Overview() {
             <p className="text-sm text-slate-600">
               {openBought.length} open order(s) ·{" "}
               <Link href="/portal/sourcing" className="text-brand-600 underline">
-                {requests.filter((r) => ["open", "in_progress", "offered"].includes(r.status)).length} product request(s)
+                {requests.filter((r) => ["open", "in_progress", "offered"].includes(r.status)).length} search request(s)
               </Link>
-              {withMatches > 0 && <>, {withMatches} with matching offers</>}
+              {withMatches > 0 && <>, {withMatches} with matching listings</>}
             </p>
             <OrderLines orders={openBought.slice(0, 5)} base="/portal/requests/" />
           </div>
@@ -161,7 +161,7 @@ export async function Overview() {
               <h2 className="font-bold">Selling</h2>
             </div>
             <p className="text-sm text-slate-600">
-              {listings.filter((l) => l.status === "active").length} active offer(s) · {openSold.length} open order(s)
+              {listings.filter((l) => l.status === "active").length} active listing(s) · {openSold.length} open order(s)
             </p>
             <OrderLines orders={openSold.slice(0, 5)} base="/portal/sell/orders/" />
           </div>

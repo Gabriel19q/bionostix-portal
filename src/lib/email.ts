@@ -126,14 +126,14 @@ export const emails = {
     subject: "Your access to the Bionostix Germany partner portal is active",
     text: `Your access for ${company} has been approved. You can now sign in and see current availability and prices.\n\nSign in: ${SITE}/login${footer}`,
   }),
-  // New offer matching a buyer's product request (02.12.2026). Never names the seller.
-  requestMatches: (items: { number: string; product: string; offer: string; kind: "exact" | "similar" }[]) => ({
+  // New offer matching a buyer's search request (02.12.2026). Never names the seller.
+  requestMatches: (items: { number: string; product: string; offer: string; kind: "exact" | "similar" | "direct" }[]) => ({
     subject: items.length === 1
-      ? `New offer for your product request ${items[0].number}: ${items[0].offer}`
-      : `${items.length} new offers for your product requests`,
-    text: `A verified seller published ${items.length === 1 ? "an offer" : "offers"} matching your product request${items.length === 1 ? "" : "s"}:\n\n` +
-      items.map((i) => `- ${i.number} ${i.product}: ${i.offer} (${i.kind === "exact" ? "exact match" : "similar offer"})`).join("\n") +
-      `\n\nView the offers and send a request: ${SITE}/portal/sourcing${footer}`,
+      ? `New listing for your search request ${items[0].number}: ${items[0].offer}`
+      : `${items.length} new listings for your search requests`,
+    text: `A verified seller published ${items.length === 1 ? "a listing" : "listings"} matching your search request${items.length === 1 ? "" : "s"}:\n\n` +
+      items.map((i) => `- ${i.number} ${i.product}: ${i.offer} (${i.kind === "direct" ? "made for your search request – you can confirm the order directly" : i.kind === "exact" ? "exact match" : "similar listing"})`).join("\n") +
+      `\n\nView the listings and order: ${SITE}/portal/sourcing${footer}`,
   }),
   accessRejected: (company: string) => ({
     subject: "Your application for the Bionostix Germany partner portal",
@@ -143,14 +143,14 @@ export const emails = {
     subject: "New product categories approved – Bionostix Germany partner portal",
     text: `For ${company} we approved: ${list}.\n\nSign in to use them: ${SITE}/portal${footer}`,
   }),
-  // New product requests of a buyer (02.12.2026): to Bionostix with the company, to sellers of the category anonymously
+  // New search requests of a buyer (02.12.2026): to Bionostix with the company, to sellers of the category anonymously
   newProductRequestsAdmin: (company: string, products: string[]) => ({
-    subject: `New product request(s) from ${company}: ${products.slice(0, 3).join(", ")}${products.length > 3 ? " …" : ""}`,
+    subject: `New search request(s) from ${company}: ${products.slice(0, 3).join(", ")}${products.length > 3 ? " …" : ""}`,
     text: `${company} is looking for:\n${products.map((p) => `- ${p}`).join("\n")}\n\nOpen them: ${SITE}/admin/sourcing${footer}`,
   }),
   newProductRequestsSeller: (products: string[]) => ({
     subject: `A buyer is looking for: ${products.slice(0, 3).join(", ")}${products.length > 3 ? " …" : ""}`,
-    text: `A verified buyer published new product request(s) in your categories:\n${products.map((p) => `- ${p}`).join("\n")}\n\nSee the details and make an offer: ${SITE}/portal/sourcing?tab=market${footer}`,
+    text: `A verified buyer published new search request(s) in your categories:\n${products.map((p) => `- ${p}`).join("\n")}\n\nSee the details and create a listing: ${SITE}/portal/sourcing?tab=market${footer}`,
   }),
   addressChanged: (company: string, address: string, id: string) => ({
     subject: `Address changed: ${company}`,
@@ -183,15 +183,15 @@ export const emails = {
       `\nPlease keep this email for your records.${footer}`,
   }),
   offersPrepared: (count: number) => ({
-    subject: `Bionostix prepared ${count} offer(s) for you – please check and publish`,
+    subject: `Bionostix prepared ${count} listing(s) for you – please check and publish`,
     text:
-      `Bionostix Germany uploaded your stock list for you and prepared ${count} offer(s). They are not visible to buyers yet.\n\n` +
+      `Bionostix Germany uploaded your stock list for you and prepared ${count} listing(s). They are not visible to buyers yet.\n\n` +
       `Please check them and publish: ${SITE}/portal/sell${footer}`,
   }),
   requestsPrepared: (count: number) => ({
-    subject: `Bionostix prepared ${count} product request(s) for you – please confirm`,
+    subject: `Bionostix prepared ${count} search request(s) for you – please confirm`,
     text:
-      `Bionostix Germany uploaded your list of wanted products and prepared ${count} product request(s).\n\n` +
+      `Bionostix Germany uploaded your list of wanted products and prepared ${count} search request(s).\n\n` +
       `Please check and confirm them: ${SITE}/portal/sourcing${footer}`,
   }),
   newsletterConfirm: (name: string, token: string) => ({

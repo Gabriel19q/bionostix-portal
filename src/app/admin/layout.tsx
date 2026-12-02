@@ -4,11 +4,11 @@ import { NavLink } from "@/components/nav-link";
 
 const tabs = [
   { href: "/admin/requests", label: "Orders" },
-  { href: "/admin/sourcing", label: "Product requests" },
+  { href: "/admin/sourcing", label: "Product search" },
   { href: "/admin", label: "Companies" },
-  { href: "/admin/catalog", label: "Product offering" },
+  { href: "/admin/catalog", label: "Product listings" },
   { href: "/admin/import", label: "Import stock for seller" },
-  { href: "/admin/import-requests", label: "Import product requests for buyer" },
+  { href: "/admin/import-requests", label: "Import search requests for buyer" },
   { href: "/admin/activity", label: "Activity" },
 ];
 

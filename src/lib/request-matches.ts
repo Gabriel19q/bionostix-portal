@@ -2,7 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { adminEmails, emails, sendEmail } from "@/lib/email";
 
-// E-mails buyers about new offers matching their open product requests (02.12.2026).
+// E-mails buyers about new offers matching their open search requests (02.12.2026).
 // The seller's session records the new matches (claim_new_request_matches returns only notice ids);
 // the buyer's addresses are looked up here with the service role key, so the seller never learns who the buyer is.
 // One e-mail per buyer company. Without the key nothing is sent and the notices stay open.
@@ -14,9 +14,9 @@ export async function notifyRequestMatches(noticeIds: string[]) {
     return;
   }
   const { data } = await admin.from("request_match_notices")
-    .select("id, kind, sourcing_requests(number, product, company_id), listings(product_name)")
+    .select("id, kind, request_id, sourcing_requests(number, product, company_id), listings(product_name, for_request_id)")
     .in("id", noticeIds).is("emailed_at", null);
-  type Row = { id: string; kind: "exact" | "similar"; sourcing_requests: { number: string; product: string; company_id: string } | null; listings: { product_name: string } | null };
+  type Row = { id: string; kind: "exact" | "similar"; request_id: string; sourcing_requests: { number: string; product: string; company_id: string } | null; listings: { product_name: string; for_request_id: string | null } | null };
   const byCompany = new Map<string, Row[]>();
   for (const r of (data ?? []) as unknown as Row[]) {
     if (!r.sourcing_requests || !r.listings) continue;
@@ -31,20 +31,20 @@ export async function notifyRequestMatches(noticeIds: string[]) {
     ]);
     await sendEmail({
       to: [...(people ?? []).map((p) => p.email as string), company?.contact_email ?? ""],
-      ...emails.requestMatches(rows.map((r) => ({ number: r.sourcing_requests!.number, product: r.sourcing_requests!.product, offer: r.listings!.product_name, kind: r.kind }))),
+      ...emails.requestMatches(rows.map((r) => ({ number: r.sourcing_requests!.number, product: r.sourcing_requests!.product, offer: r.listings!.product_name, kind: r.listings!.for_request_id === r.request_id ? "direct" as const : r.kind }))),
     });
     await admin.from("request_match_notices").update({ emailed_at: new Date().toISOString() }).in("id", rows.map((r) => r.id));
   }
 }
 
-// New product requests of a buyer (02.12.2026): Bionostix gets the company name, sellers approved for the category
+// New search requests of a buyer (02.12.2026): Bionostix gets the company name, sellers approved for the category
 // get an anonymous note with a link to "Requests from buyers". One e-mail per seller company.
 export async function notifyNewProductRequests(buyerCompanyId: string, buyerName: string, items: { category: string; product: string }[]) {
   if (items.length === 0) return;
   await sendEmail({ to: adminEmails(), ...emails.newProductRequestsAdmin(buyerName, items.map((i) => i.product)) });
   const admin = createAdminClient();
   if (!admin) {
-    console.info("[email skipped: no SUPABASE_SERVICE_ROLE_KEY] new product requests to sellers", items.length);
+    console.info("[email skipped: no SUPABASE_SERVICE_ROLE_KEY] new search requests to sellers", items.length);
     return;
   }
   const { data: cats } = await admin.from("company_categories")

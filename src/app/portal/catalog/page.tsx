@@ -6,7 +6,7 @@ import type { Category } from "@/lib/categories";
 import type { MarketOffer } from "@/lib/market";
 import { CatalogBrowser } from "./catalog-browser";
 
-// Product offering for buyers: all offers they may buy (the database applies country rules and country prices)
+// Product listings for buyers: all offers they may buy (the database applies country rules and country prices)
 export default async function ProductOfferingPage() {
   const { supabase, user, profile, account } = await getSession();
   if (!user) redirect("/login");
@@ -15,9 +15,9 @@ export default async function ProductOfferingPage() {
   if (!isApprovedBuyer(account)) {
     return (
       <div className="card mx-auto max-w-2xl space-y-2">
-        <h1 className="text-xl font-bold">Product offering</h1>
+        <h1 className="text-xl font-bold">Product listings</h1>
         <p className="text-sm text-slate-600">
-          The product offering is for approved buyers. {account.company.wants_buy
+          The product listings is for approved buyers. {account.company.wants_buy
             ? "Your buyer access is being reviewed. We will inform you by email."
             : <>Would you like to buy as well? Please contact us at {process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "info@bionostix-germany.de"}.</>}
         </p>
@@ -32,17 +32,17 @@ export default async function ProductOfferingPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Product offering</h1>
+          <h1 className="text-2xl font-bold">Product listings</h1>
           <p className="text-sm text-slate-600">
-            Offers from verified sellers that you may buy. Prices are per pack. Sellers are shown by
+            Listings from verified sellers that you may buy. Prices are per pack. Sellers are shown by
             number until the order is concluded.
           </p>
         </div>
-        <Link href="/portal/sourcing" className="btn-secondary">Can&apos;t find a product? Add a product request</Link>
+        <Link href="/portal/sourcing" className="btn-secondary">Can&apos;t find a product? Add a search request</Link>
       </div>
       {isApprovedSeller(account) && (
         <p className="notice-info">
-          Your own offers are not shown here. You find them under <Link href="/portal/sell" className="underline">My offers</Link>.
+          Your own listings are not shown here. You find them under <Link href="/portal/sell" className="underline">My listings</Link>.
         </p>
       )}
       <CatalogBrowser offers={offers} categories={approved} />

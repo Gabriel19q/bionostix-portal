@@ -1,4 +1,4 @@
-// Product requests (buyers' wanted lists): fields of the upload mask, shared by browser and server.
+// Search requests (buyers' wanted lists): fields of the upload mask, shared by browser and server.
 import type { Category } from "@/lib/categories";
 import { parseDate, parseNumber } from "@/lib/parse";
 import { matchCountry } from "@/lib/countries";
@@ -82,7 +82,7 @@ export function requestToDraft(r: Record<string, unknown>): Draft {
   return { id: s("id"), category: (r.category as Category) ?? "", values, country_prices: [] };
 }
 
-// One line with the order terms of a saved product request (buyer and admin views)
+// One line with the order terms of a saved search request (buyer and admin views)
 export function orderTerms(r: {
   order_type: string | null; delivery_schedule: string | null; needed_by: string | null; partial_deliveries: boolean | null;
   registration_planned: boolean | null; required_documents: string[] | null;

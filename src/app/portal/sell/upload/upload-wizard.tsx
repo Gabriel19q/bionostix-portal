@@ -23,17 +23,17 @@ const BULK_KEYS = ["category", "incoterm", "incoterm_place", "valid_until", "pac
   "moq", "accepts_price_proposals", "buyers", "ship", "documents_available", "unit", "brand"];
 
 export function UploadWizard({ approved, initial, sellerCompanyId, mode = "offers", buyerCompanyId, confirm }: {
-  confirm?: boolean; // the buyer confirms product requests prepared by Bionostix
+  confirm?: boolean; // the buyer confirms search requests prepared by Bionostix
   approved: Category[]; initial: Draft[] | null;
   sellerCompanyId?: string; // set when an admin prepares offers for a seller
-  mode?: "offers" | "requests"; // offers of a seller, or product requests (wanted list) of a buyer
-  buyerCompanyId?: string; // set when an admin prepares product requests for a buyer
+  mode?: "offers" | "requests"; // offers of a seller, or search requests (wanted list) of a buyer
+  buyerCompanyId?: string; // set when an admin prepares search requests for a buyer
 }) {
   const isRequests = mode === "requests";
   const fields = isRequests ? WANTED_FIELDS : FIELDS;
   const byKey = isRequests ? WANTED_BY_KEY : FIELD_BY_KEY;
   const bulkKeys = isRequests ? REQUEST_BULK_KEYS : BULK_KEYS;
-  const noun = isRequests ? "product request" : "offer";
+  const noun = isRequests ? "search request" : "listing";
   const router = useRouter();
   const [step, setStep] = useState<Step>(initial ? "mask" : "file");
   const [sheet, setSheet] = useState<Sheet | null>(null);
@@ -128,8 +128,8 @@ export function UploadWizard({ approved, initial, sellerCompanyId, mode = "offer
       <div className="card max-w-3xl space-y-5">
         <p className="text-sm text-slate-600">
           {isRequests
-            ? "Upload your list of wanted products as it is (Excel or CSV). The portal reads your columns, fills in the form and shows what is still missing. We then show you matching offers."
-            : "Upload your own stock list as it is (Excel or CSV). The portal reads your columns, fills in the offer form and shows what is still missing. Nothing is published before you confirm."}
+            ? "Upload your list of wanted products as it is (Excel or CSV). The portal reads your columns, fills in the form and shows what is still missing. We then show you matching listings."
+            : "Upload your own stock list as it is (Excel or CSV). The portal reads your columns, fills in the listing form and shows what is still missing. Nothing is published before you confirm."}
         </p>
         {approved.length > 1 && (
           <div className="max-w-sm">
@@ -372,15 +372,29 @@ export function UploadWizard({ approved, initial, sellerCompanyId, mode = "offer
         );
       })}
 
+      {!isRequests && drafts.length === 1 && drafts[0].values.for_request_id && (
+        // Listing made for one buyer's search request (02.12.2026): the seller decides whether all buyers see it too
+        <label className="card flex items-start gap-3 py-3 text-sm">
+          <input type="checkbox" className="mt-1" checked={drafts[0].values.public !== "No"}
+            onChange={(e) => setDrafts((ds) => [{ ...ds[0], values: { ...ds[0].values, public: e.target.checked ? "Yes" : "No" } }])} />
+          <span>
+            <strong>Also show this listing to all buyers</strong> under Product listings.
+            <span className="block text-slate-600">
+              If you leave this empty, only the buyer of this search request sees it. That buyer can confirm the order directly at
+              your price; the contract is then concluded without a further request.
+            </span>
+          </span>
+        </label>
+      )}
       <div className="flex flex-wrap items-center gap-3">
         {!initial && <button className="btn-secondary" onClick={() => setStep("file")}>Back</button>}
         <button className="btn-primary" disabled={busy || problemCount > 0 || drafts.length === 0} onClick={onSave}>
           {busy ? "Saving…"
-            : buyerCompanyId ? `Send ${drafts.length} product request(s) to the buyer`
-            : confirm ? `Confirm ${drafts.length} product request(s)`
-            : isRequests ? (drafts.length === 1 ? "Save product request" : `Save ${drafts.length} product requests`)
-            : sellerCompanyId ? `Send ${drafts.length} offer(s) to the seller`
-            : drafts.length === 1 ? "Save offer" : `Publish ${drafts.length} offers`}
+            : buyerCompanyId ? `Send ${drafts.length} search request(s) to the buyer`
+            : confirm ? `Confirm ${drafts.length} search request(s)`
+            : isRequests ? (drafts.length === 1 ? "Save search request" : `Save ${drafts.length} search requests`)
+            : sellerCompanyId ? `Send ${drafts.length} listing(s) to the seller`
+            : drafts.length === 1 ? "Save listing" : `Publish ${drafts.length} listings`}
         </button>
         {problemCount > 0 && <span className="text-sm text-slate-600">Please complete the {noun}s marked in red first.</span>}
       </div>

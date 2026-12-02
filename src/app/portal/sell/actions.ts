@@ -15,13 +15,13 @@ export async function saveListingsAction(drafts: Draft[]) {
   if (!isApprovedSeller(account)) return { ok: false as const, error: "Your seller access is not active." };
   const approved = (account?.categories ?? [])
     .filter((c) => c.role === "sell" && c.status === "approved").map((c) => c.category as Category);
-  if (!Array.isArray(drafts) || drafts.length === 0) return { ok: false as const, error: "No offers to save." };
+  if (!Array.isArray(drafts) || drafts.length === 0) return { ok: false as const, error: "No listings to save." };
   const bad = drafts.findIndex((d) => Object.keys(validateDraft(d, approved)).length > 0);
   if (bad >= 0) return { ok: false as const, error: `Row ${bad + 1} still has missing or invalid values.` };
 
   const { data, error } = await supabase.rpc("save_listings", { p: drafts.map(draftToPayload) });
   if (error) return { ok: false as const, error: error.message };
-  // Tell buyers about new offers matching their product requests (a failure never blocks the save)
+  // Tell buyers about new offers matching their search requests (a failure never blocks the save)
   const { data: notices } = await supabase.rpc("claim_new_request_matches");
   await notifyRequestMatches((notices ?? []) as string[]);
   revalidatePath("/portal/sell");
@@ -38,14 +38,14 @@ export async function endListingsAction(formData: FormData) {
   revalidatePath("/portal/sell");
 }
 
-// Admin help: prepares offers for a seller as drafts; the seller confirms them under "My offers".
+// Admin help: prepares offers for a seller as drafts; the seller confirms them under "My listings".
 export async function adminPrepareListingsAction(sellerCompanyId: string, drafts: Draft[]) {
   const { supabase, profile } = await getSession();
   if (profile?.role !== "admin") return { ok: false as const, error: "Admins only." };
   const { data: cats } = await supabase.from("company_categories").select("category")
     .eq("company_id", sellerCompanyId).eq("role", "sell").eq("status", "approved");
   const approved = (cats ?? []).map((c) => c.category as Category);
-  if (!Array.isArray(drafts) || drafts.length === 0) return { ok: false as const, error: "No offers to save." };
+  if (!Array.isArray(drafts) || drafts.length === 0) return { ok: false as const, error: "No listings to save." };
   const bad = drafts.findIndex((d) => Object.keys(validateDraft(d, approved)).length > 0);
   if (bad >= 0) return { ok: false as const, error: `Row ${bad + 1} still has missing or invalid values.` };
   const { data, error } = await supabase.rpc("admin_prepare_listings", { p_company: sellerCompanyId, p: drafts.map(draftToPayload) });
@@ -56,7 +56,7 @@ export async function adminPrepareListingsAction(sellerCompanyId: string, drafts
   return { ok: true as const, saved: data as number };
 }
 
-// Buyers: product requests (wanted list). Rules are checked again here and in the database.
+// Buyers: search requests (wanted list). Rules are checked again here and in the database.
 export async function saveProductRequestsAction(drafts: Draft[]) {
   const { supabase, account } = await getSession();
   const c = account?.company;
@@ -64,7 +64,7 @@ export async function saveProductRequestsAction(drafts: Draft[]) {
     return { ok: false as const, error: "Your buyer access is not active." };
   }
   const approved = (account?.categories ?? []).filter((k) => k.role === "buy" && k.status === "approved").map((k) => k.category as Category);
-  if (!Array.isArray(drafts) || drafts.length === 0) return { ok: false as const, error: "No product requests to save." };
+  if (!Array.isArray(drafts) || drafts.length === 0) return { ok: false as const, error: "No search requests to save." };
   const bad = drafts.findIndex((d) => Object.keys(validateDraft(d, approved, undefined, WANTED_FIELDS)).length > 0);
   if (bad >= 0) return { ok: false as const, error: `Row ${bad + 1} still has missing or invalid values.` };
   // New = without id, or a draft Bionostix prepared that the buyer now confirms (edits of open requests send nothing)
@@ -78,14 +78,14 @@ export async function saveProductRequestsAction(drafts: Draft[]) {
   return { ok: true as const, saved: data as number };
 }
 
-// Admin help: prepares product requests for a buyer as drafts; the buyer confirms them.
+// Admin help: prepares search requests for a buyer as drafts; the buyer confirms them.
 export async function adminPrepareProductRequestsAction(buyerCompanyId: string, drafts: Draft[]) {
   const { supabase, profile } = await getSession();
   if (profile?.role !== "admin") return { ok: false as const, error: "Admins only." };
   const { data: cats } = await supabase.from("company_categories").select("category")
     .eq("company_id", buyerCompanyId).eq("role", "buy").eq("status", "approved");
   const approved = (cats ?? []).map((c) => c.category as Category);
-  if (!Array.isArray(drafts) || drafts.length === 0) return { ok: false as const, error: "No product requests to save." };
+  if (!Array.isArray(drafts) || drafts.length === 0) return { ok: false as const, error: "No search requests to save." };
   const bad = drafts.findIndex((d) => Object.keys(validateDraft(d, approved, undefined, WANTED_FIELDS)).length > 0);
   if (bad >= 0) return { ok: false as const, error: `Row ${bad + 1} still has missing or invalid values.` };
   const { data, error } = await supabase.rpc("admin_prepare_product_requests", { p_company: buyerCompanyId, p: drafts.map(wantedToPayload) });

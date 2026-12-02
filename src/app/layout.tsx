@@ -53,17 +53,17 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                     <>
                       <span className="hidden items-center gap-3 md:flex">
                         <NavLink href="/portal" exact>Overview</NavLink>
-                        <NavLink href="/portal/catalog">Product offering</NavLink>
+                        <NavLink href="/portal/catalog">Product listings</NavLink>
                         <NavLink href="/portal/requests">My orders</NavLink>
-                        <NavLink href="/portal/sourcing">Product requests</NavLink>
-                        {seller && <NavLink href="/portal/sell">My offers</NavLink>}
+                        <NavLink href="/portal/sourcing">Product search</NavLink>
+                        {seller && <NavLink href="/portal/sell">My listings</NavLink>}
                       </span>
                       <MobileNav links={[
                         { href: "/portal", label: "Overview", exact: true },
-                        { href: "/portal/catalog", label: "Product offering" },
+                        { href: "/portal/catalog", label: "Product listings" },
                         { href: "/portal/requests", label: "My orders" },
-                        { href: "/portal/sourcing", label: "Product requests" },
-                        ...(seller ? [{ href: "/portal/sell", label: "My offers" }] : []),
+                        { href: "/portal/sourcing", label: "Product search" },
+                        ...(seller ? [{ href: "/portal/sell", label: "My listings" }] : []),
                       ]} />
                     </>
                   )}

@@ -16,7 +16,7 @@ const STATUS: Record<Row["status"], [string, string]> = {
   ended: ["Ended", "tag-neutral"],
 };
 
-// Product offering: every offer of every seller (admins see the seller's name; buyers never do)
+// Product listings: every offer of every seller (admins see the seller's name; buyers never do)
 export default async function ProductOfferingPage({ searchParams }: { searchParams: Promise<{ status?: string; q?: string }> }) {
   const { status = "active", q = "" } = await searchParams;
   const { supabase } = await getSession();
@@ -33,8 +33,8 @@ export default async function ProductOfferingPage({ searchParams }: { searchPara
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Product offering</h1>
-          <p className="text-sm text-slate-600">All offers of all sellers. Sellers manage their offers themselves.</p>
+          <h1 className="text-2xl font-bold">Product listings</h1>
+          <p className="text-sm text-slate-600">All listings of all sellers. Sellers manage their listings themselves.</p>
         </div>
         <form className="flex flex-wrap items-end gap-2">
           <input name="q" className="input w-56" placeholder="Product or ingredient" defaultValue={q} />
@@ -49,7 +49,7 @@ export default async function ProductOfferingPage({ searchParams }: { searchPara
       </div>
       {rows.length === 0 ? (
         <div className="card text-sm text-slate-600">
-          No offers here. Sellers add offers under “My offers”, or you import a list for them under{" "}
+          No listings here. Sellers add listings under “My listings”, or you import a list for them under{" "}
           <Link href="/admin/import" className="text-brand-600 underline">Import stock for seller</Link>.
         </div>
       ) : (

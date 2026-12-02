@@ -47,7 +47,7 @@ export const OFFER_GROUPS: FieldGroup[] = [
   { id: "delivery", title: "Delivery" },
   { id: "documents", title: "Documents" },
   { id: "details", title: "More details (optional)", folded: true },
-  { id: "restrictions", title: "Restrictions (optional)", folded: true, hint: "Leave as is if you may sell this offer to any buyer and ship it anywhere." },
+  { id: "restrictions", title: "Restrictions (optional)", folded: true, hint: "Leave as is if you may sell this product to any buyer and ship it anywhere." },
 ];
 const GROUP_OF: Record<string, string> = {
   quantity: "stock", moq: "stock", expiry: "stock",
@@ -94,10 +94,10 @@ export const FIELDS: FieldDef[] = [
   { key: "incoterm", label: "Incoterm (2020)", type: "select", options: INCOTERMS, need: all("R"), hints: ["incoterm", "incoterms", "lieferbedingung", "delivery terms"] },
   { key: "incoterm_place", label: "Incoterm place", type: "text", need: all("R"), hints: ["incoterm place", "place", "ort", "location", "lagerort", "warehouse", "lager"], help: "City of the warehouse, e.g. Hamburg" },
   { key: "lead_time_days", label: "Lead time (days)", type: "int", need: all("O"), hints: ["lead time", "lieferzeit", "dispatch"], help: "Days until the goods are ready, e.g. 7" },
-  { key: "valid_until", label: "Offer valid until", type: "date", need: all("R"), hints: ["valid until", "gültig bis", "gueltig bis", "offer valid", "validity"] },
-  { key: "buyers", label: "Sell only to buyers based in", type: "countryRule", need: all("O"), hints: ["buyers based in", "sell to", "verkauf an", "käuferland"], help: "Only if you may sell this offer to buyers from certain countries only." },
+  { key: "valid_until", label: "Listing valid until", type: "date", need: all("R"), hints: ["valid until", "gültig bis", "gueltig bis", "offer valid", "validity"] },
+  { key: "buyers", label: "Sell only to buyers based in", type: "countryRule", need: all("O"), hints: ["buyers based in", "sell to", "verkauf an", "käuferland"], help: "Only if you may sell this product to buyers from certain countries only." },
   { key: "ship", label: "Delivery allowed to", type: "countryRule", need: all("O"), hints: ["ship to", "destination", "zielland", "lieferland"], help: "Only if the goods may be delivered to certain countries only, e.g. EU distribution rights." },
-  { key: "documents_available", label: "Documents available on request", type: "documents", need: all("O"), hints: ["documents", "dokumente", "certificates", "zertifikate"], help: "Documents you can provide with this offer, e.g. CoA. Buyers may also ask for others; you confirm when answering." },
+  { key: "documents_available", label: "Documents available on request", type: "documents", need: all("O"), hints: ["documents", "dokumente", "certificates", "zertifikate"], help: "Documents you can provide with this listing, e.g. CoA. Buyers may also ask for others; you confirm when answering." },
 ];
 
 export const fieldMap = (fields: FieldDef[]) => Object.fromEntries(fields.map((f) => [f.key, f])) as Record<string, FieldDef>;
@@ -563,6 +563,9 @@ export function draftToPayload(d: Draft) {
     // One price per offer (decision 01.12.2026): no country prices, "registered in" no longer asked
     registered_in: [],
     country_prices: [],
+    // Listing made for one buyer's search request (02.12.2026): link and "all buyers may see it"
+    for_request_id: v("for_request_id") || null,
+    public: v("public") !== "No",
   };
 }
 
@@ -579,6 +582,9 @@ export function listingToDraft(l: Record<string, unknown>): Draft {
   values.ship = rule(s("ship_mode"), (l.ship_countries as string[]) ?? []);
   values.accepts_price_proposals = l.accepts_price_proposals === false ? "No" : "Yes";
   values.documents_available = ((l.documents_available as string[]) ?? []).join(", ");
+  values.for_request_id = s("for_request_id");
+  values.for_request_number = s("for_request_number");
+  values.public = l.public === false ? "No" : "Yes";
   return {
     id: s("id"),
     category: l.category as Category,

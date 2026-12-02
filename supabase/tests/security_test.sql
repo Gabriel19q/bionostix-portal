@@ -684,3 +684,42 @@ select pg_temp.expect(public.is_my_company_file('pending/test-user/wholesale_lic
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000f2');
 select pg_temp.expect(not public.is_my_company_file('pending/test-user/wholesale_licence__0__pharma__1-licence.pdf'), 'other company may not open the file');
 reset role;
+
+-- Listings made for one search request (02.12.2026): only that buyer, optionally public, direct confirmation ------------
+update public.companies set buy_status = 'approved' where name = 'Seller Co';
+update public.company_categories set status = 'approved' where role = 'buy' and company_id = (select id from public.companies where name = 'Seller Co');
+create temp table priv_req as select id, number from public.sourcing_requests
+  where company_id = (select id from buyer_co) and product = 'Paracetamol 500 mg tablets' and status = 'open' limit 1;
+create temp table closed_req as select id from public.sourcing_requests where company_id = (select id from buyer_co) and status = 'closed' limit 1;
+grant select on priv_req, closed_req to authenticated;
+create temp table ord3 (id uuid);
+grant all on ord3 to authenticated;
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000f3');
+select pg_temp.expect(public.save_listings(jsonb_build_array((select o from good_offer) || jsonb_build_object('product_name', 'Private for request',
+  'for_request_id', (select id from priv_req), 'public', false, 'price', 1.3))) = 1, 'seller makes a listing for one search request');
+select pg_temp.expect((select (l ->> 'public')::boolean = false and l ->> 'for_request_number' = (select number from priv_req)
+  from jsonb_array_elements(public.get_my_listings()) l where l ->> 'product_name' = 'Private for request'), 'seller sees the listing as private with the request number');
+select pg_temp.expect_error($$select public.save_listings(jsonb_build_array((select o from good_offer) || jsonb_build_object('for_request_id', (select id from closed_req))))$$, 'no listing for a closed search request');
+select pg_temp.expect(public.save_listings(jsonb_build_array((select o from good_offer) || jsonb_build_object('product_name', 'Public for request',
+  'for_request_id', (select id from priv_req), 'public', true, 'price', 1.25))) = 1, 'seller makes a public listing for a search request');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000f1');
+select pg_temp.expect(not exists (select 1 from jsonb_array_elements(public.get_market_catalog()) x where x ->> 'product_name' = 'Private for request'), 'other buyers do not see the private listing');
+select pg_temp.expect(exists (select 1 from jsonb_array_elements(public.get_market_catalog()) x where x ->> 'product_name' = 'Public for request'
+  and (x ->> 'direct_confirm')::boolean = false), 'other buyers see the public listing, without direct confirmation');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000f2');
+select pg_temp.expect((select (x ->> 'direct_confirm')::boolean and x ->> 'for_your_request' = (select number from priv_req)
+  from jsonb_array_elements(public.get_market_catalog()) x where x ->> 'product_name' = 'Private for request'), 'buyer of the request sees the private listing');
+select pg_temp.expect(exists (select 1 from jsonb_array_elements(public.get_my_request_matches()) m where m ->> 'request_id' = (select id::text from priv_req)
+  and m -> 'offer' ->> 'product_name' = 'Private for request' and m ->> 'kind' = 'exact'), 'listing for the request is an exact match');
+insert into ord3 select public.submit_order(jsonb_build_object('listing_id', (select (x ->> 'id') from jsonb_array_elements(public.get_market_catalog()) x
+  where x ->> 'product_name' = 'Private for request'), 'quantity', 50, 'delivery_country', 'Iraq', 'required_documents', '["CoA"]'::jsonb));
+select pg_temp.expect((public.get_my_order((select id from ord3)) ->> 'status') = 'accepted' and (public.get_my_order((select id from ord3)) ->> 'unit_price')::numeric = 1.3, 'buyer confirms directly: contract concluded at the listed price');
+select pg_temp.expect(not (public.get_my_order((select id from ord3)) -> 'product' ? 'for_your_request'), 'order copy holds no request link');
+select pg_temp.expect((public.get_my_order(public.submit_order(jsonb_build_object('listing_id', (select (x ->> 'id') from jsonb_array_elements(public.get_market_catalog()) x
+  where x ->> 'product_name' = 'Private for request'), 'quantity', 50, 'delivery_country', 'Iraq', 'proposed_price', 1.2))) ->> 'status') = 'requested', 'price proposal goes the normal way as a request');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000f3');
+select pg_temp.expect((public.get_my_order((select id from ord3)) -> 'buyer' ->> 'name') = 'Buyer Two', 'seller sees the buyer once the order is confirmed');
+reset role;
+select pg_temp.expect((select commission_pct is not null and commission_eur = round(50 * 1.3 * commission_pct / 100, 2) and accepted_at is not null
+  from public.market_orders where id = (select id from ord3)), 'commission fixed at direct confirmation');

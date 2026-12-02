@@ -17,7 +17,7 @@ export default async function UploadOffersPage({ searchParams }: { searchParams:
   let initial: Draft[] | null = null;
   let fromRequest: Record<string, string | number | null> | null = null;
   if (request) {
-    // "Make an offer" on a buyer's product request (02.12.2026): prefill the offer with the requested product
+    // "Create a listing for this" on a buyer's search request (02.12.2026): prefill the offer with the requested product
     const { data } = await supabase.rpc("get_market_product_requests");
     fromRequest = ((data ?? []) as Record<string, string | number | null>[]).find((r) => r.id === request) ?? null;
   }
@@ -27,6 +27,8 @@ export default async function UploadOffersPage({ searchParams }: { searchParams:
     for (const k of ["product_name", "active_ingredients", "dosage_form", "test_parameter", "method", "product_type", "size_variant", "units_per_pack", "unit", "quantity"]) {
       if (r[k] != null && r[k] !== "") v[k] = String(r[k]);
     }
+    v.for_request_id = String(r.id);
+    v.public = "Yes";
     initial = [{ category: r.category as Category, values: v, country_prices: [] }];
   } else if (edit) {
     const { data } = await supabase.rpc("get_my_listings");
@@ -47,18 +49,19 @@ export default async function UploadOffersPage({ searchParams }: { searchParams:
     <div className="space-y-6">
       <div>
         {fromRequest
-          ? <Link href="/portal/sourcing?tab=market" className="text-sm text-brand-600 underline">← Product requests</Link>
-          : <Link href="/portal/sell" className="text-sm text-brand-600 underline">← My offers</Link>}
-        <h1 className="mt-2 text-2xl font-bold">{fromRequest ? "Make an offer" : edit ? "Edit offer" : drafts ? "Offers prepared by Bionostix" : manual ? "Add an offer" : "Upload your list"}</h1>
+          ? <Link href="/portal/sourcing?tab=market" className="text-sm text-brand-600 underline">← Product search</Link>
+          : <Link href="/portal/sell" className="text-sm text-brand-600 underline">← My listings</Link>}
+        <h1 className="mt-2 text-2xl font-bold">{fromRequest ? "Create a listing for this" : edit ? "Edit listing" : drafts ? "Listings prepared by Bionostix" : manual ? "Add a listing" : "Upload your list"}</h1>
       </div>
       {fromRequest && (
         <div className="notice-info text-sm">
-          Offer for product request <strong>{fromRequest.number}</strong>: {fromRequest.product_name}
+          Listing for search request <strong>{fromRequest.number}</strong>: {fromRequest.product_name}
           {fromRequest.quantity ? ` · ${fromRequest.quantity} packs` : fromRequest.quantity_text ? ` · ${fromRequest.quantity_text}` : ""}
           {fromRequest.target_price ? ` · target ${eur(Number(fromRequest.target_price))} / pack` : ""}
           {` · to ${fromRequest.delivery_country}`}
           {fromRequest.needed_by ? ` · needed by ${displayDate(String(fromRequest.needed_by))}` : ""}.
-          {" "}We filled in the product. Please add your price, stock and delivery terms. The offer is shown to the buyer as a match and to all buyers in the product offering.
+          {" "}We filled in the product. Please add your price, stock and delivery terms. The buyer is informed by e-mail and can
+          confirm the order directly at your price. Until then the buyer stays anonymous.
         </div>
       )}
       <UploadWizard approved={approved} initial={initial} />

@@ -22,12 +22,17 @@ export default function TermsPage() {
         <h2 className="text-lg font-bold">How buying and selling works</h2>
         <ol className="list-decimal space-y-2 pl-5 text-sm">
           <li>
-            The portal is a marketplace for verified companies. Offers are made by sellers; Bionostix Germany checks the
+            The portal is a marketplace for verified companies. Listings are published by sellers; Bionostix Germany checks the
             companies and their licences but is not the seller.
           </li>
           <li>
-            Offers shown in the portal are a non-binding invitation. Sellers are shown by number until the order is
+            Listings shown in the portal are a non-binding invitation to order. Sellers are shown by number until the order is
             concluded; buyers are not named to the seller before acceptance.
+          </li>
+          <li>
+            Exception: a listing a seller creates for a buyer&apos;s search request is a binding offer to that buyer until its
+            “valid until” date, at the listed price and up to the listed quantity. When the buyer confirms it, the contract is
+            concluded at once.
           </li>
           <li>
             Your request is a binding offer to buy on the terms shown (or at the price you propose). You can withdraw it
@@ -47,7 +52,7 @@ export default function TermsPage() {
       <section id="confidentiality" className="space-y-2">
         <h2 className="text-lg font-bold">Confidentiality and non-circumvention – in short</h2>
         <p className="text-sm">
-          Part of these terms of use. Both buyers and sellers keep information about other members, their offers and
+          Part of these terms of use. Both buyers and sellers keep information about other members, their listings and
           their identities confidential, and do not use the platform to contact each other in order to do business
           around it.
         </p>

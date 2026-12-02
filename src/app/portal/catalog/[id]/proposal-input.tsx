@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { eur } from "@/lib/format";
 
-// Price proposal of the buyer. More than 15 % below the offer price shows a warning (decision 01.12.2026):
+// Price proposal of the buyer. More than 15 % below the listed price shows a warning (decision 01.12.2026):
 // Bionostix asks for realistic, market-standard proposals. The request can still be sent.
 export function ProposalInput({ offerPrice }: { offerPrice: number }) {
   const [value, setValue] = useState("");
@@ -17,7 +17,7 @@ export function ProposalInput({ offerPrice }: { offerPrice: number }) {
         aria-describedby="proposal-hint" />
       {tooLow ? (
         <p id="proposal-hint" className="field-error" role="status">
-          Please note: your proposal is more than 15 % below the offer price. You can still send it, but we value realistic
+          Please note: your proposal is more than 15 % below the listed price. You can still send it, but we value realistic
           price expectations in dealing with our partners and ask you to propose prices in line with the market.
         </p>
       ) : (

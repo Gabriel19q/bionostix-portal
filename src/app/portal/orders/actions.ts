@@ -41,18 +41,18 @@ async function loadOrder(id: string) {
 function friendly(message: string) {
   const known: Record<string, string> = {
     "not an approved buyer": "Your buyer access is not active.",
-    "offer not available": "This offer is no longer available.",
+    "offer not available": "This listing is no longer available.",
     "quantity missing": "Please enter the quantity.",
     "more than available": "The quantity is higher than the quantity available.",
     "below minimum order quantity": "The quantity is below the minimum order quantity.",
     "delivery country missing": "Please choose the delivery country.",
-    "cannot be shipped": "This offer cannot be shipped to the chosen country.",
+    "cannot be shipped": "This listing cannot be shipped to the chosen country.",
     "date must be in the future": "The date must be in the future.",
     "unknown document": "Please choose documents from the list.",
     "too many requests today": "You have sent many requests today. Please continue tomorrow.",
     "counter-offer must change": "A counter-offer must change the quantity or the price.",
     "does not accept price proposals": "The seller does not accept price proposals for this offer.",
-    "price proposal must be below": "Your price proposal must be above 0 and below the offer price.",
+    "price proposal must be below": "Your price proposal must be above 0 and below the listed price.",
     "invalid counter-offer": "Please enter a valid quantity and price.",
   };
   return Object.entries(known).find(([k]) => message.includes(k))?.[1] ?? "Something went wrong. Please try again.";
@@ -77,7 +77,10 @@ export async function submitOrderAction(formData: FormData) {
   });
   if (error) redirect(`/portal/catalog/${listingId}?error=${encodeURIComponent(friendly(error.message))}`);
   const order = await loadOrder(id as string);
-  if (order) {
+  if (order?.status === "accepted") {
+    // Listing made for the buyer's own search request: confirmed directly, contract concluded (02.12.2026)
+    await afterAccepted(order);
+  } else if (order) {
     await sendEmail({ to: await emailsOf(order.id, "seller"), ...orderEmails.requested(order.number, order.product.product_name, order.quantity, order.id, order.price_proposed ? eur(order.unit_price) : null) });
     await sendEmail({ to: adminEmails(), ...orderEmails.requestedAdmin(order.number, order.product.product_name, order.quantity, order.id) });
   }

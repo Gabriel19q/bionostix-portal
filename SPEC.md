@@ -124,7 +124,7 @@ Jede Etappe zuerst als Vorschau (Pull Request), Freigabe durch die Inhaber.
 - Portal-Reserveprojekt bei Vercel löschen; danach in Supabase (Authentication → URL Configuration) die Redirect URL `https://bionostix-portal.vercel.app/**` entfernen.
 
 ### Vom Anwalt zu klären
-Nutzungsbedingungen inkl. Vertraulichkeit/Nichtumgehung als Teil davon (Vertragsschluss, Bindung der Anfrage, Nichtumgehung mit angemessener Vertragsstrafe, Haftung für Endbestimmungsland, anwendbares Recht/Gerichtsstand), Verkäuferbedingungen mit Provision, eigenes Häkchen (Vorlage folgt von Jan; prüfen, ob Nichtumgehung und Provision so in AGB wirksam sind), Abo-Bedingungen, Datenschutz (Weitergabe der Käuferdaten nach Annahme, Newsletter), Nachweisliste je Bereich. § 52c-AMG-Registrierung ist beantragt.
+Nutzungsbedingungen inkl. Vertraulichkeit/Nichtumgehung als Teil davon (Vertragsschluss, Bindung der Anfrage, verbindliches Angebot für ein Gesuch mit direkter Bestätigung, Nichtumgehung mit angemessener Vertragsstrafe, Haftung für Endbestimmungsland, anwendbares Recht/Gerichtsstand), Verkäuferbedingungen mit Provision, eigenes Häkchen (Vorlage folgt von Jan; prüfen, ob Nichtumgehung und Provision so in AGB wirksam sind), Abo-Bedingungen, Datenschutz (Weitergabe der Käuferdaten nach Annahme, Newsletter), Nachweisliste je Bereich. § 52c-AMG-Registrierung ist beantragt.
 
 ---
 **Bisheriges Händlermodell (gilt bis zur Umstellung, wird durch den Marktplatz abgelöst):**
@@ -166,10 +166,21 @@ UI-Sprache: **Englisch**. Währung: **EUR**.
 ### Product requests für Verkäufer sichtbar (Entscheidung 02.12.2026)
 - Jeder freigegebene Verkäufer sieht unter „Product requests“ (Reiter „Requests from buyers“) alle offenen Gesuche anderer Firmen in den Kategorien, in denen er als Verkäufer freigegeben ist. Gilt für alle Gesuche, auch bestehende; der Käufer kann es nicht ausschalten.
 - Käufer bleibt anonym (kein Firmenname, keine Person). Sichtbar: Produkt, Menge, Zielpreis, Lieferland, Sitzland des Käufers, Termin, Bedingungen, Notiz. Nie sichtbar: Antwort von Bionostix, interne Notiz. Hinweis am Notizfeld: keine Firmen- oder Kontaktdaten eintragen.
-- „Make an offer“ öffnet das Angebotsformular vorausgefüllt mit dem Produkt. Das Angebot ist ein normales Angebot: der Käufer sieht es als Treffer unter seinem Gesuch, alle anderen Käufer im Product offering. Bestellt wird wie gewohnt (verbindliche Anfrage, Provision).
+- „Create a listing for this“ öffnet das Angebotsformular vorausgefüllt mit dem Produkt (Details siehe „Angebot für ein Gesuch“).
 - Datenbank: `get_market_product_requests`.
 - E-Mail an den Käufer bei neuem Treffer: Speichert ein Verkäufer Angebote, prüft `claim_new_request_matches`, welche offenen Gesuche anderer Firmen neu passen (genau oder ähnlich, nur wenn der Käufer das Angebot sehen darf). Jede Kombination Gesuch/Angebot wird nur einmal gemeldet (`request_match_notices`). Eine E-Mail je Käuferfirma, ohne Verkäufernamen, mit Link zu Product requests. Die Adressen schlägt der Server mit dem Service-Role-Key nach; der Verkäufer erfährt nichts über den Käufer.
-- Startseite in zwei Spalten: links „Product requests“ (Knopf „+ Add a product request“, darunter Gesuche von Käufern und eigene Gesuche), rechts „Product offering“ (Knopf „+ Add an offer“, darunter Product offering und eigene Angebote).
+- Startseite in zwei Spalten: links „Product search“ (Knopf „+ Add a search request“, darunter Gesuche von Käufern und eigene Gesuche), rechts „Product listings“ (Knopf „+ Add a listing“, darunter Product listings und eigene Angebote).
+
+### Bezeichnungen (Entscheidung 02.12.2026)
+Überall im Portal und in den E-Mails: „Product search“ (Bereich) mit „search requests“ (einzelne Gesuche, „+ Add a search request“, „My search requests“, „Search requests from buyers“) statt „Product requests“; „Product listings“ / „listings“ („My listings“, „+ Add a listing“, „Create a listing for this“) statt „Product offering“ / „offers“. „Counter-offer“ bei Bestellungen bleibt.
+
+### Angebot für ein Gesuch (Entscheidung 02.12.2026)
+- Der Verkäufer legt über „Create a listing for this“ ein Angebot für ein bestimmtes Gesuch an. Es ist mit dem Gesuch verknüpft (nur beim Anlegen, solange das Gesuch offen ist).
+- Häkchen „Also show this listing to all buyers“ (vorausgewählt): angehakt sehen es alle Käufer unter Product listings, sonst nur der Käufer des Gesuchs.
+- Der Käufer des Gesuchs bekommt eine E-Mail („made for your search request – you can confirm the order directly“) und sieht es als genauen Treffer, markiert mit „Made for your search request“.
+- Nur dieser Käufer kann direkt bestätigen („Confirm order“): Menge zwischen Mindestmenge und verfügbarer Menge, zum angegebenen Preis. Der Vertrag ist sofort geschlossen (Status Accepted, Provision wird festgehalten, beide Seiten sehen sich wie nach einer Annahme; E-Mails wie bei Annahme). Schlägt der Käufer einen niedrigeren Preis vor oder fordert Dokumente, die der Verkäufer nicht angibt, geht es den normalen Weg als Anfrage.
+- Rechtlich: Das Angebot ist für diesen Käufer bis „Listing valid until“ verbindlich (Nutzungsbedingungen, Punkt „Exception“; vom Anwalt zu prüfen). Andere Käufer bestellen ein öffentliches Angebot wie gewohnt per Anfrage.
+- Datenbank: `listings.for_request_id`, `listings.public`; Prüfung in `save_listings`, `listing_visible_to`, `submit_order`.
 
 ### E-Mails (Stand 02.12.2026)
 Jede E-Mail enthält einen Link direkt zur passenden Seite; wer nicht angemeldet ist, landet nach dem Login auf dieser Seite. Käufer und Verkäufer werden in E-Mails an die Gegenseite nie genannt (bis zur Annahme bzw. Rechnung).

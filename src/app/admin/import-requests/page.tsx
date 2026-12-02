@@ -23,13 +23,13 @@ export default async function ImportForBuyerPage({ searchParams }: { searchParam
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Import product requests for buyer</h1>
+        <h1 className="text-2xl font-bold">Import search requests for buyer</h1>
         <p className="text-sm text-slate-600">
-          Upload a buyer&apos;s list of wanted products for them. The product requests are not active yet: they wait under
-          the buyer&apos;s “Product requests” until the buyer has checked and confirmed them. The buyer gets an email.
+          Upload a buyer&apos;s list of wanted products for them. The search requests are not active yet: they wait under
+          the buyer&apos;s “Product search” until the buyer has checked and confirmed them. The buyer gets an email.
         </p>
       </div>
-      {done && <p className="notice-success">{done} product request(s) sent to the buyer for confirmation.</p>}
+      {done && <p className="notice-success">{done} search request(s) sent to the buyer for confirmation.</p>}
       <form className="card flex flex-wrap items-end gap-3">
         <div className="min-w-72">
           <label className="label" htmlFor="buyer">Buyer</label>

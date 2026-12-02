@@ -26,9 +26,16 @@ export default async function SendRequestPage({ params, searchParams }: {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <Link href="/portal/catalog" className="text-sm text-brand-600 underline">← Product offering</Link>
-        <h1 className="mt-2 text-2xl font-bold">Send a request</h1>
+        <Link href="/portal/catalog" className="text-sm text-brand-600 underline">← Product listings</Link>
+        <h1 className="mt-2 text-2xl font-bold">{o.direct_confirm ? "Confirm order" : "Send a request"}</h1>
       </div>
+      {o.direct_confirm && (
+        <div className="notice-info text-sm">
+          This listing was made for your search request <strong>{o.for_your_request}</strong>. You can confirm the order directly
+          at the listed price: the contract is concluded at once, without waiting for the seller. If you propose a lower price
+          or ask for documents the seller does not list, it is sent as a request instead.
+        </div>
+      )}
       {error && <div className="notice-error">{error}</div>}
       <div className="card space-y-1 text-sm">
         <p className="text-lg font-bold">{offerHeading(o)}</p>
@@ -75,13 +82,21 @@ export default async function SendRequestPage({ params, searchParams }: {
         </div>
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" required className="mt-1" />
-          <span>
-            I understand that this request is <strong>binding</strong>: when the seller accepts it, a contract is concluded directly
-            between my company and the seller according to the{" "}
-            <Link href="/terms" target="_blank" className="text-brand-600 underline">terms and conditions</Link>. I can withdraw it until the seller accepts.
-          </span>
+          {o.direct_confirm ? (
+            <span>
+              I understand that this order is <strong>binding</strong>: at the listed price, a contract is concluded at once
+              directly between my company and the seller according to the{" "}
+              <Link href="/terms" target="_blank" className="text-brand-600 underline">terms and conditions</Link>.
+            </span>
+          ) : (
+            <span>
+              I understand that this request is <strong>binding</strong>: when the seller accepts it, a contract is concluded directly
+              between my company and the seller according to the{" "}
+              <Link href="/terms" target="_blank" className="text-brand-600 underline">terms and conditions</Link>. I can withdraw it until the seller accepts.
+            </span>
+          )}
         </label>
-        <SubmitButton pendingText="Sending…">Send binding request</SubmitButton>
+        <SubmitButton pendingText="Sending…">{o.direct_confirm ? "Confirm binding order" : "Send binding request"}</SubmitButton>
       </form>
     </div>
   );

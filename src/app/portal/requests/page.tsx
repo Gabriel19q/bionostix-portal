@@ -19,7 +19,7 @@ export default async function MyOrdersPage() {
         <p className="text-sm text-slate-600">Your binding requests to sellers and the orders concluded from them.</p>
       </div>
       <OrderList orders={orders} side="buyer"
-        empty={{ title: "No orders yet", text: "Find products from verified sellers and send a request.", action: { href: "/portal/catalog", label: "Browse product offering" } }} />
+        empty={{ title: "No orders yet", text: "Find products from verified sellers and send a request.", action: { href: "/portal/catalog", label: "Browse product listings" } }} />
     </div>
   );
 }

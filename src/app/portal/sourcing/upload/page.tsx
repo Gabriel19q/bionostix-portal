@@ -33,9 +33,9 @@ export default async function UploadRequestsPage({ searchParams }: { searchParam
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/portal/sourcing" className="text-sm text-brand-600 underline">← Product requests</Link>
+        <Link href="/portal/sourcing" className="text-sm text-brand-600 underline">← Product search</Link>
         <h1 className="mt-2 text-2xl font-bold">
-          {edit ? "Edit product request" : drafts ? "Product requests prepared by Bionostix" : manual ? "Add a product request" : "Upload your list of wanted products"}
+          {edit ? "Edit search request" : drafts ? "Search requests prepared by Bionostix" : manual ? "Add a search request" : "Upload your list of wanted products"}
         </h1>
       </div>
       <UploadWizard mode="requests" approved={approved} initial={initial} confirm={!!drafts} />

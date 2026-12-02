@@ -88,12 +88,12 @@ export function CatalogBrowser({ offers, categories }: { offers: MarketOffer[]; 
       </aside>
 
       <div className="space-y-3">
-        <p className="text-sm text-slate-600">{list.length} offer(s)</p>
+        <p className="text-sm text-slate-600">{list.length} listing(s)</p>
         {list.length === 0 && (
           <div className="card space-y-2 text-sm">
-            <p className="font-bold">No offers found.</p>
+            <p className="font-bold">No listings found.</p>
             <p className="text-slate-600">Tips: search only the active ingredient (e.g. “Paracetamol”), check the spelling, or reset the filters.</p>
-            <p>Not on offer yet? <Link href="/portal/sourcing/upload?manual=1" className="text-brand-600 underline">Add a product request</Link> – we show you matching offers as soon as they come in.</p>
+            <p>Not listed yet? <Link href="/portal/sourcing/upload?manual=1" className="text-brand-600 underline">Add a search request</Link> – we show you matching listings as soon as they come in.</p>
           </div>
         )}
         {list.map((o) => {
@@ -102,6 +102,7 @@ export function CatalogBrowser({ offers, categories }: { offers: MarketOffer[]; 
             <div key={o.id} className="card space-y-3">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0 flex-1">
+                  {o.for_your_request && <span className="tag-success mb-1 inline-block">Made for your search request {o.for_your_request}</span>}
                   <h2 className="text-lg font-bold">{offerHeading(o)}</h2>
                   <p className="text-sm text-slate-700">{offerSpec(o)}</p>
                   {o.brand && <p className="text-sm text-slate-600">Manufacturer: {o.brand}</p>}
@@ -122,11 +123,11 @@ export function CatalogBrowser({ offers, categories }: { offers: MarketOffer[]; 
                 {(o.documents_available ?? []).length > 0 && (
                   <div className="sm:col-span-2"><dt className="text-xs font-bold text-slate-600">Documents on request</dt><dd>{o.documents_available!.join(", ")}</dd></div>
                 )}
-                <div><dt className="text-xs font-bold text-slate-600">Offer valid until</dt><dd>{displayDate(o.valid_until)}</dd></div>
+                <div><dt className="text-xs font-bold text-slate-600">Listing valid until</dt><dd>{displayDate(o.valid_until)}</dd></div>
               </dl>
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
                 <span className="text-xs text-slate-600">Seller {o.seller_code} · {o.seller_country} · Verified by Bionostix</span>
-                <Link href={`/portal/catalog/${o.id}`} className="btn-primary">Send request</Link>
+                <Link href={`/portal/catalog/${o.id}`} className="btn-primary">{o.direct_confirm ? "Confirm order" : "Send request"}</Link>
               </div>
             </div>
           );

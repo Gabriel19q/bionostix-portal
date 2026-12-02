@@ -17,10 +17,10 @@ export default async function IncomingOrdersPage() {
       <div>
         <h1 className="text-2xl font-bold">Incoming orders</h1>
         <p className="text-sm text-slate-600">
-          Binding requests from verified buyers for your offers. Buyers stay anonymous until you accept.
+          Binding requests from verified buyers for your listings. Buyers stay anonymous until you accept.
         </p>
       </div>
-      <OrderList orders={orders} side="seller" empty={{ title: "No requests yet", text: "Buyers find your offers under Product offering. Requests appear here." }} />
+      <OrderList orders={orders} side="seller" empty={{ title: "No requests yet", text: "Buyers find your listings under Product listings. Requests appear here." }} />
     </div>
   );
 }

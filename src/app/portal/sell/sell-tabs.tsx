@@ -10,7 +10,7 @@ export function SellTabs({ active, waiting = 0 }: { active: "offers" | "orders";
   );
   return (
     <nav aria-label="Selling" className="flex gap-1 border-b border-slate-200">
-      {tab("/portal/sell", "My offers", active === "offers")}
+      {tab("/portal/sell", "My listings", active === "offers")}
       {tab("/portal/sell/orders", <>Incoming orders{waiting > 0 && <span className="rounded-full bg-brand-600 px-2 text-xs text-white">{waiting}</span>}</>, active === "orders")}
     </nav>
   );

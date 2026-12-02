@@ -12,6 +12,7 @@ type Listing = {
   dosage_form: string | null; units_per_pack: number; unit: string; quantity: number; price: number;
   expiry_date: string | null; min_shelf_life_months: number | null; valid_until: string; status: "active" | "ended" | "draft";
   accepts_price_proposals: boolean;
+  for_request_number: string | null; public: boolean;
 };
 
 export default async function MyOffersPage() {
@@ -20,7 +21,7 @@ export default async function MyOffersPage() {
   if (!isApprovedSeller(account)) {
     return (
       <div className="card mx-auto max-w-2xl space-y-2">
-        <h1 className="text-xl font-bold">My offers</h1>
+        <h1 className="text-xl font-bold">My listings</h1>
         <p className="text-sm text-slate-600">Your seller access is not active yet. We will inform you by email once it is approved.</p>
       </div>
     );
@@ -36,33 +37,33 @@ export default async function MyOffersPage() {
       <SellTabs active="offers" waiting={waiting} />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">My offers</h1>
+          <h1 className="text-2xl font-bold">My listings</h1>
           <p className="text-sm text-slate-600">
             Seller {account?.company.seller_code} · approved for {approved.map((c) => CATEGORY_LABEL[c.category]).join(", ")}
           </p>
         </div>
         <div className="flex gap-2">
-          <Link href="/portal/sell/upload?manual=1" className="btn-secondary">Add one offer</Link>
+          <Link href="/portal/sell/upload?manual=1" className="btn-secondary">Add one listing</Link>
           <Link href="/portal/sell/upload" className="btn-primary">+ Upload your list</Link>
         </div>
       </div>
       {listings.some((l) => l.status === "draft") && (
         <div className="notice-attention flex flex-wrap items-center justify-between gap-3">
           <span>
-            Bionostix prepared {listings.filter((l) => l.status === "draft").length} offer(s) from your list. They are not
+            Bionostix prepared {listings.filter((l) => l.status === "draft").length} listing(s) from your list. They are not
             visible to buyers until you check and publish them.
           </span>
           <Link href="/portal/sell/upload?drafts=1" className="btn-primary">Check and publish</Link>
         </div>
       )}
       <p className="notice-info">
-        Buyers see your offers without your company name, as “Seller {account?.company.seller_code}”. You are responsible
-        for the information in your offers.
+        Buyers see your listings without your company name, as “Seller {account?.company.seller_code}”. You are responsible
+        for the information in your listings.
       </p>
 
       {listings.length === 0 ? (
-        <div className="card"><EmptyState icon="box" title="No offers yet"
-          text="Upload your own stock list (Excel or CSV) as it is: the portal fills in the offer form and shows what is still missing."
+        <div className="card"><EmptyState icon="box" title="No listings yet"
+          text="Upload your own stock list (Excel or CSV) as it is: the portal fills in the listing form and shows what is still missing."
           action={{ href: "/portal/sell/upload", label: "+ Upload your list" }} /></div>
       ) : (
         <form action={endListingsAction} className="card overflow-x-auto p-0">
@@ -90,6 +91,11 @@ export default async function MyOffersPage() {
                     </td>
                     <td className="p-3">
                       <div className="font-bold">{l.product_name}</div>
+                      {l.for_request_number && (
+                        <div className="text-xs text-brand-700">
+                          For search request {l.for_request_number}{l.public ? " · also shown to all buyers" : " · only this buyer sees it"}
+                        </div>
+                      )}
                       <div className="text-xs text-slate-500">
                         {l.brand}{l.active_ingredients ? ` · ${l.active_ingredients}` : ""} · {l.units_per_pack} {l.unit}
                       </div>
@@ -116,7 +122,7 @@ export default async function MyOffersPage() {
             </tbody>
           </table>
           <div className="border-t border-slate-100 p-3">
-            <button className="btn-secondary">End selected offers</button>
+            <button className="btn-secondary">End selected listings</button>
           </div>
         </form>
       )}

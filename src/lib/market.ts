@@ -9,6 +9,8 @@ export type MarketOffer = {
   ean: string | null; packaging_language: string; quantity: number; moq: number | null; price: number;
   expiry_date: string | null; min_shelf_life_months: number | null; incoterm: string; incoterm_place: string;
   lead_time_days: number | null; valid_until: string; documents_available: string[] | null; accepts_price_proposals: boolean;
+  for_your_request?: string | null; // number of the buyer's search request this listing was made for
+  direct_confirm?: boolean; // the buyer of that request confirms the order directly
   seller_code: string; seller_country: string; updated_at: string;
 };
 

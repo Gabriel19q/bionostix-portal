@@ -25,11 +25,11 @@ export default async function ImportForSellerPage({ searchParams }: { searchPara
       <div>
         <h1 className="text-2xl font-bold">Import stock for seller</h1>
         <p className="text-sm text-slate-600">
-          Upload a seller&apos;s list for them. The offers are not published: they wait under the seller&apos;s “My offers”
+          Upload a seller&apos;s list for them. The listings are not published: they wait under the seller&apos;s “My listings”
           until the seller has checked and published them. The seller gets an email.
         </p>
       </div>
-      {done && <p className="notice-success">{done} offer(s) sent to the seller for confirmation.</p>}
+      {done && <p className="notice-success">{done} listing(s) sent to the seller for confirmation.</p>}
       <form className="card flex flex-wrap items-end gap-3">
         <div className="min-w-72">
           <label className="label" htmlFor="seller">Seller</label>

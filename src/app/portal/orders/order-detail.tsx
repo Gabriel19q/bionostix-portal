@@ -28,7 +28,9 @@ export async function OrderDetail({ id, side, sent, error }: { id: string; side:
 
   return (
     <div className="space-y-6">
-      {sent && <div className="notice-success">Your binding request was sent. The seller will accept, decline or make a counter-offer. We inform you by email.</div>}
+      {sent && (o.status === "accepted"
+        ? <div className="notice-success">Your order is confirmed: the contract with the seller is concluded. The seller now sends the invoice. We inform you by email.</div>
+        : <div className="notice-success">Your binding request was sent. The seller will accept, decline or make a counter-offer. We inform you by email.</div>)}
       {error && <div className="notice-error">{error}</div>}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -78,7 +80,7 @@ export async function OrderDetail({ id, side, sent, error }: { id: string; side:
           </p>
           {o.price_proposed && (
             <p className="text-sm"><strong>Price proposal from the buyer: {eur(o.unit_price)} per pack</strong>
-              {o.offer_price ? ` (your offer price: ${eur(o.offer_price)})` : ""}{o.final_destination ? ` · final destination ${o.final_destination}` : ""}</p>
+              {o.offer_price ? ` (your listing price: ${eur(o.offer_price)})` : ""}{o.final_destination ? ` · final destination ${o.final_destination}` : ""}</p>
           )}
           <form action={respondOrderAction}>
             <input type="hidden" name="id" value={o.id} /><input type="hidden" name="action" value="accept" />
@@ -95,7 +97,7 @@ export async function OrderDetail({ id, side, sent, error }: { id: string; side:
               <div className="md:col-span-3"><label className="label" htmlFor="c-note">Message to the buyer (optional)</label>
                 <input id="c-note" name="note" className="input" maxLength={1000} placeholder="e.g. Only 800 packs left at this expiry" /></div>
               <label className="flex items-center gap-2 text-sm md:col-span-3">
-                <input type="checkbox" name="update_listing" /> Also update my offer in the catalog with this quantity and price
+                <input type="checkbox" name="update_listing" /> Also update my listing with this quantity and price
               </label>
               <div className="md:col-span-3"><SubmitButton pendingText="Sending…" className="btn-secondary">Send counter-offer</SubmitButton></div>
             </form>
@@ -135,7 +137,7 @@ export async function OrderDetail({ id, side, sent, error }: { id: string; side:
                 <span className="text-slate-600">{productLine(p)}</span></dd></div>
             <div><dt className="text-xs font-bold text-slate-600">Quantity</dt><dd>{o.quantity} packs</dd></div>
             <div><dt className="text-xs font-bold text-slate-600">Price per pack</dt>
-              <dd>{eur(o.unit_price)}{o.price_proposed && o.offer_price ? <span className="block text-xs text-slate-500">price proposal · offer price {eur(o.offer_price)}</span> : null}</dd></div>
+              <dd>{eur(o.unit_price)}{o.price_proposed && o.offer_price ? <span className="block text-xs text-slate-500">price proposal · listed price {eur(o.offer_price)}</span> : null}</dd></div>
             <div><dt className="text-xs font-bold text-slate-600">Total</dt><dd className="font-bold">{eur(o.total)}</dd></div>
             <div><dt className="text-xs font-bold text-slate-600">Delivery terms</dt><dd>{p.incoterm} {p.incoterm_place}</dd></div>
             <div><dt className="text-xs font-bold text-slate-600">Expiry</dt>
