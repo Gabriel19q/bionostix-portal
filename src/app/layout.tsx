@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import Image from "next/image";
 import Link from "next/link";
-import { IMPRINT_URL, WEBSITE_URL } from "@/content/company";
+import { IMPRINT_URL, PRIVACY_URL, WEBSITE_URL } from "@/content/company";
 import "./globals.css";
 import { getSession, isApprovedSeller } from "@/lib/session";
 import { MobileNav } from "@/components/mobile-nav";
@@ -88,10 +88,11 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <footer className="border-t border-slate-200 bg-white">
           <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-6 py-4 text-xs text-slate-500">
             <span>Bionostix Germany · The European trading arm of the Bionostix Group</span>
-            <span className="flex gap-4">
+            <span className="flex flex-wrap gap-x-4 gap-y-1">
               <span>For licensed pharmaceutical wholesalers and importers only.</span>
               <Link href="/terms" className="underline hover:text-brand-600">Terms &amp; conditions</Link>
               <a href={IMPRINT_URL} className="underline hover:text-brand-600">Legal notice</a>
+              <a href={PRIVACY_URL} className="underline hover:text-brand-600">Privacy</a>
             </span>
           </div>
         </footer>

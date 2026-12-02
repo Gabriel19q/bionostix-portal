@@ -6,6 +6,7 @@
 // Public company website; the portal logo leads back to it
 export const WEBSITE_URL = "https://www.bionostix-germany.de";
 export const IMPRINT_URL = `${WEBSITE_URL}/impressum`;
+export const PRIVACY_URL = `${WEBSITE_URL}/en/privacy`;
 
 export const COMPANY = {
   name: "Bionostix Germany", // trading name (Geschäftsbezeichnung)
