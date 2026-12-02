@@ -171,6 +171,16 @@ UI-Sprache: **Englisch**. Währung: **EUR**.
 - E-Mail an den Käufer bei neuem Treffer: Speichert ein Verkäufer Angebote, prüft `claim_new_request_matches`, welche offenen Gesuche anderer Firmen neu passen (genau oder ähnlich, nur wenn der Käufer das Angebot sehen darf). Jede Kombination Gesuch/Angebot wird nur einmal gemeldet (`request_match_notices`). Eine E-Mail je Käuferfirma, ohne Verkäufernamen, mit Link zu Product requests. Die Adressen schlägt der Server mit dem Service-Role-Key nach; der Verkäufer erfährt nichts über den Käufer.
 - Startseite in zwei Spalten: links „Product requests“ (Knopf „+ Add a product request“, darunter Gesuche von Käufern und eigene Gesuche), rechts „Product offering“ (Knopf „+ Add an offer“, darunter Product offering und eigene Angebote).
 
+### E-Mails (Stand 02.12.2026)
+Jede E-Mail enthält einen Link direkt zur passenden Seite; wer nicht angemeldet ist, landet nach dem Login auf dieser Seite. Käufer und Verkäufer werden in E-Mails an die Gegenseite nie genannt (bis zur Annahme bzw. Rechnung).
+- Registrierung: Bionostix (neuer Antrag), Antragsteller (Kopie der Zustimmungen, ggf. Newsletter-Bestätigung).
+- Freigabe: Firma bei erster Freigabe, bei Ablehnung und wenn später weitere Kategorien freigegeben werden.
+- Firma: Bionostix bei neuer Lizenz und bei Adressänderung.
+- Product requests: neues Gesuch (auch bestätigter Entwurf) → Bionostix (mit Firmenname) und alle Verkäufer der Kategorie (anonym). Neues passendes Angebot → Käufer (einmal je Treffer). Antwort von Bionostix → Käufer, wenn „Notify“ angehakt. Von Bionostix vorbereitete Gesuche/Angebote → Kunde.
+- Bestellungen: neue verbindliche Anfrage → Verkäufer und Bionostix; zurückgezogen → Verkäufer; abgelehnt / Gegenvorschlag → Käufer; Gegenvorschlag abgelehnt → Verkäufer; angenommen → Käufer, Verkäufer und Bionostix (mit Provision); Status (bezahlt, versandt, abgeschlossen) → Käufer; neues Dokument → jeweils die Gegenseite.
+- Keine E-Mail: Angebote bearbeiten/beenden, Gesuche bearbeiten/schließen, Login.
+- Später: Erinnerungen (Anfrage seit X Tagen unbeantwortet, Lizenz läuft ab, Angebot läuft ab).
+
 ## Datenmodell (Kurzform)
 companies, profiles, customer_groups, manufacturers, products, offers (= Angebotsposition: Charge, Verfall, Menge, EK, Aufschlag-Override, Incoterm, Stand), requests, request_items, request_item_costs (EK-Snapshot, nur Admin), request_status_history, documents.
 Verkäufer (Vertragspartner) je Produkt: `products.seller` = bionostix_germany | sanicura | manufacturer, vorerst überall Sanicura (bis zur eigenen Großhandelserlaubnis). Kunde sieht ihn im Katalog. Eine Bestellung mit Produkten verschiedener Verkäufer wird beim Absenden automatisch in eine Anfrage je Verkäufer aufgeteilt (`requests.seller`), jede mit eigener PI.

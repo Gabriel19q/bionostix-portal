@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
 import { emails, sendEmail } from "@/lib/email";
+import { CATEGORY_LABEL, type Category } from "@/lib/categories";
 
 async function requireAdmin() {
   const session = await getSession();
@@ -42,11 +43,13 @@ export async function saveCompanyReview(formData: FormData) {
   }
 
   // Categories
-  const { data: cats } = await supabase.from("company_categories").select("role, category").eq("company_id", id);
+  const { data: cats } = await supabase.from("company_categories").select("role, category, status").eq("company_id", id);
   const catStatus: { role: string; status: Approval }[] = [];
+  const newlyApproved: string[] = [];
   for (const c of cats ?? []) {
     const status = approval(formData.get(`cat:${c.role}:${c.category}`)) ?? "applied";
     catStatus.push({ role: c.role, status });
+    if (status === "approved" && c.status !== "approved") newlyApproved.push(`${c.role === "buy" ? "Buy" : "Sell"}: ${CATEGORY_LABEL[c.category as Category]}`);
     const { error } = await supabase.from("company_categories").update({ status })
       .eq("company_id", id).eq("role", c.role).eq("category", c.category);
     if (error) throw new Error(error.message);
@@ -82,10 +85,16 @@ export async function saveCompanyReview(formData: FormData) {
   const { error } = await supabase.from("companies").update(update).eq("id", id);
   if (error) throw new Error(error.message);
 
-  // First approval: tell the company their access is active
-  if (active && before.status === "applied") {
+  // Tell the company: first approval, rejection, or further categories approved later
+  const firstApproval = active && before.status === "applied";
+  const rejectedNow = update.status === "rejected" && before.status === "applied";
+  const moreCategories = !firstApproval && before.status === "approved" && newlyApproved.length > 0;
+  if (firstApproval || rejectedNow || moreCategories) {
     const { data: people } = await supabase.from("profiles").select("email").eq("company_id", id);
-    await sendEmail({ to: (people ?? []).map((p) => p.email), ...emails.accessApproved(before.name) });
+    const to = (people ?? []).map((p) => p.email);
+    if (firstApproval) await sendEmail({ to, ...emails.accessApproved(before.name) });
+    if (rejectedNow) await sendEmail({ to, ...emails.accessRejected(before.name) });
+    if (moreCategories) await sendEmail({ to, ...emails.categoriesApproved(before.name, newlyApproved.join(", ")) });
   }
   revalidatePath("/admin");
   // Show "Saved" at this company and keep it in view

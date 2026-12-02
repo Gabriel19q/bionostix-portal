@@ -7,7 +7,7 @@ import { emails, sendEmail } from "@/lib/email";
 import { draftToPayload, validateDraft, type Draft } from "@/lib/listing";
 import { WANTED_FIELDS, wantedToPayload } from "@/lib/wanted";
 import type { Category } from "@/lib/categories";
-import { notifyRequestMatches } from "@/lib/request-matches";
+import { notifyNewProductRequests, notifyRequestMatches } from "@/lib/request-matches";
 
 // Saves offers from the upload mask. Rules are checked again here and in the database.
 export async function saveListingsAction(drafts: Draft[]) {
@@ -67,8 +67,13 @@ export async function saveProductRequestsAction(drafts: Draft[]) {
   if (!Array.isArray(drafts) || drafts.length === 0) return { ok: false as const, error: "No product requests to save." };
   const bad = drafts.findIndex((d) => Object.keys(validateDraft(d, approved, undefined, WANTED_FIELDS)).length > 0);
   if (bad >= 0) return { ok: false as const, error: `Row ${bad + 1} still has missing or invalid values.` };
+  // New = without id, or a draft Bionostix prepared that the buyer now confirms (edits of open requests send nothing)
+  const { data: before } = drafts.some((d) => d.id) ? await supabase.rpc("get_my_product_requests") : { data: [] };
+  const wasDraft = new Set(((before ?? []) as { id: string; status: string }[]).filter((r) => r.status === "draft").map((r) => r.id));
+  const fresh = drafts.filter((d) => !d.id || wasDraft.has(d.id));
   const { data, error } = await supabase.rpc("save_product_requests", { p: drafts.map(wantedToPayload) });
   if (error) return { ok: false as const, error: error.message };
+  await notifyNewProductRequests(c.id, c.name, fresh.map((d) => ({ category: d.category, product: d.values.product_name ?? "" })));
   revalidatePath("/portal/sourcing");
   return { ok: true as const, saved: data as number };
 }

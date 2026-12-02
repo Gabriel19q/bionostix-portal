@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/session";
-import { adminEmails, sendEmail } from "@/lib/email";
+import { adminEmails, emails, sendEmail } from "@/lib/email";
 
 const text = (v: FormDataEntryValue | null, max: number) => String(v ?? "").trim().slice(0, max);
 
@@ -17,6 +17,8 @@ export async function updateAddressAction(formData: FormData) {
   ].filter(Boolean).join(", ");
   const { error } = await supabase.rpc("update_my_company_address", { p_address: address });
   if (error) redirect(`/portal/company?tab=address&error=${encodeURIComponent("Please fill in the address.")}`);
+  const { account } = await getSession();
+  if (account?.company) await sendEmail({ to: adminEmails(), ...emails.addressChanged(account.company.name, address) });
   revalidatePath("/portal/company");
   redirect("/portal/company?tab=address&saved=1");
 }
@@ -25,10 +27,6 @@ export async function updateAddressAction(formData: FormData) {
 export async function licenceUploadedAction(fileName: string) {
   const { account } = await getSession();
   if (!account?.company) return;
-  await sendEmail({
-    to: adminEmails(),
-    subject: `New licence uploaded: ${account.company.name}`,
-    text: `${account.company.name} uploaded a new licence (${fileName.slice(0, 120)}).\n\nPlease check it and enter the new validity date under Admin → Companies.`,
-  });
+  await sendEmail({ to: adminEmails(), ...emails.licenceUploaded(account.company.name, fileName.slice(0, 120)) });
   revalidatePath("/portal/company");
 }

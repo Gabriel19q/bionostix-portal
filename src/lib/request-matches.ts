@@ -1,6 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { emails, sendEmail } from "@/lib/email";
+import { adminEmails, emails, sendEmail } from "@/lib/email";
 
 // E-mails buyers about new offers matching their open product requests (02.12.2026).
 // The seller's session records the new matches (claim_new_request_matches returns only notice ids);
@@ -34,5 +34,33 @@ export async function notifyRequestMatches(noticeIds: string[]) {
       ...emails.requestMatches(rows.map((r) => ({ number: r.sourcing_requests!.number, product: r.sourcing_requests!.product, offer: r.listings!.product_name, kind: r.kind }))),
     });
     await admin.from("request_match_notices").update({ emailed_at: new Date().toISOString() }).in("id", rows.map((r) => r.id));
+  }
+}
+
+// New product requests of a buyer (02.12.2026): Bionostix gets the company name, sellers approved for the category
+// get an anonymous note with a link to "Requests from buyers". One e-mail per seller company.
+export async function notifyNewProductRequests(buyerCompanyId: string, buyerName: string, items: { category: string; product: string }[]) {
+  if (items.length === 0) return;
+  await sendEmail({ to: adminEmails(), ...emails.newProductRequestsAdmin(buyerName, items.map((i) => i.product)) });
+  const admin = createAdminClient();
+  if (!admin) {
+    console.info("[email skipped: no SUPABASE_SERVICE_ROLE_KEY] new product requests to sellers", items.length);
+    return;
+  }
+  const { data: cats } = await admin.from("company_categories")
+    .select("company_id, category, companies!inner(status, sell_status, contact_email)")
+    .eq("role", "sell").eq("status", "approved").in("category", [...new Set(items.map((i) => i.category))])
+    .eq("companies.status", "approved").eq("companies.sell_status", "approved").neq("company_id", buyerCompanyId);
+  type Cat = { company_id: string; category: string; companies: { contact_email: string | null } | null };
+  const bySeller = new Map<string, { contact: string; categories: Set<string> }>();
+  for (const c of (cats ?? []) as unknown as Cat[]) {
+    const s = bySeller.get(c.company_id) ?? { contact: c.companies?.contact_email ?? "", categories: new Set<string>() };
+    s.categories.add(c.category);
+    bySeller.set(c.company_id, s);
+  }
+  for (const [sellerId, s] of bySeller) {
+    const products = items.filter((i) => s.categories.has(i.category)).map((i) => i.product);
+    const { data: people } = await admin.from("profiles").select("email").eq("company_id", sellerId);
+    await sendEmail({ to: [...(people ?? []).map((p) => p.email as string), s.contact], ...emails.newProductRequestsSeller(products) });
   }
 }

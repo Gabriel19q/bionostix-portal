@@ -79,6 +79,7 @@ export async function submitOrderAction(formData: FormData) {
   const order = await loadOrder(id as string);
   if (order) {
     await sendEmail({ to: await emailsOf(order.id, "seller"), ...orderEmails.requested(order.number, order.product.product_name, order.quantity, order.id, order.price_proposed ? eur(order.unit_price) : null) });
+    await sendEmail({ to: adminEmails(), ...orderEmails.requestedAdmin(order.number, order.product.product_name, order.quantity) });
   }
   await logActivity(supabase, "submit_request", "/portal/catalog", { number: order?.number });
   revalidatePath("/portal/requests");

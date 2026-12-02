@@ -62,6 +62,10 @@ export const orderEmails = {
     subject: `Order ${n} concluded – buyer details available`,
     text: `The order ${n} (${product}) is concluded. You can now see the buyer's company details and licences in the portal.\n\nPlease issue your invoice or order confirmation to this company and upload it there: ${orderLink("seller", id)}${footer}`,
   }),
+  requestedAdmin: (n: string, product: string, qty: number) => ({
+    subject: `New binding request ${n}: ${qty} × ${product}`,
+    text: `A buyer sent the binding request ${n} for ${qty} packs of ${product}. The seller has been notified.\n\n${SITE}/admin/requests${footer}`,
+  }),
   acceptedAdmin: (n: string, product: string, total: string, commission: string) => ({
     subject: `Order ${n} concluded – commission ${commission}`,
     text: `Order ${n} (${product}) was concluded. Order value ${total}, commission ${commission}.\n\n${SITE}/admin/requests${footer}`,
@@ -127,6 +131,31 @@ export const emails = {
     text: `A verified seller published ${items.length === 1 ? "an offer" : "offers"} matching your product request${items.length === 1 ? "" : "s"}:\n\n` +
       items.map((i) => `- ${i.number} ${i.product}: ${i.offer} (${i.kind === "exact" ? "exact match" : "similar offer"})`).join("\n") +
       `\n\nView the offers and send a request: ${SITE}/portal/sourcing${footer}`,
+  }),
+  accessRejected: (company: string) => ({
+    subject: "Your application for the Bionostix Germany partner portal",
+    text: `Thank you for your interest. Unfortunately we cannot approve the access for ${company} at this time.\n\nIf you have questions or can provide further documents, please reply to this email.${footer}`,
+  }),
+  categoriesApproved: (company: string, list: string) => ({
+    subject: "New product categories approved – Bionostix Germany partner portal",
+    text: `For ${company} we approved: ${list}.\n\nSign in to use them: ${SITE}/portal${footer}`,
+  }),
+  // New product requests of a buyer (02.12.2026): to Bionostix with the company, to sellers of the category anonymously
+  newProductRequestsAdmin: (company: string, products: string[]) => ({
+    subject: `New product request(s) from ${company}: ${products.slice(0, 3).join(", ")}${products.length > 3 ? " …" : ""}`,
+    text: `${company} is looking for:\n${products.map((p) => `- ${p}`).join("\n")}\n\nOpen them: ${SITE}/admin/sourcing${footer}`,
+  }),
+  newProductRequestsSeller: (products: string[]) => ({
+    subject: `A buyer is looking for: ${products.slice(0, 3).join(", ")}${products.length > 3 ? " …" : ""}`,
+    text: `A verified buyer published new product request(s) in your categories:\n${products.map((p) => `- ${p}`).join("\n")}\n\nSee the details and make an offer: ${SITE}/portal/sourcing?tab=market${footer}`,
+  }),
+  addressChanged: (company: string, address: string) => ({
+    subject: `Address changed: ${company}`,
+    text: `${company} changed its company address to:\n${address}\n\nReview it: ${SITE}/admin${footer}`,
+  }),
+  licenceUploaded: (company: string, fileName: string) => ({
+    subject: `New licence uploaded: ${company}`,
+    text: `${company} uploaded a new licence (${fileName}).\n\nPlease check it and enter the new validity date: ${SITE}/admin${footer}`,
   }),
   newSourcing: (number: string, company: string, product: string) => ({
     subject: `New sourcing request ${number} from ${company}`,
