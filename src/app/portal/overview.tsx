@@ -50,7 +50,8 @@ export async function Overview() {
   const toAnswer = sold.filter((o) => o.status === "requested").length;
   const tiles: { href: string; title: string; text: string; link: string; main?: boolean }[] = [
     ...(buyer ? [{ href: "/portal/sourcing/upload?manual=1", title: "Send a product request", text: "Tell sellers what you are looking for and get matching offers.", link: "Start request", main: true }] : []),
-    ...(!buyer && seller ? [{ href: "/portal/sell/upload?manual=1", title: "Add an offer", text: "Put a product online or upload your stock list.", link: "Add offer", main: true }] : []),
+    // Buyer and seller: both main actions (02.12.2026)
+    ...(seller ? [{ href: "/portal/sell/upload?manual=1", title: "Add an offer", text: "Put a product online or upload your stock list.", link: "Add offer", main: true }] : []),
     ...(buyer ? [{ href: "/portal/catalog", title: "Product offering", text: "Offers from verified sellers that you may buy.", link: "View offers" }] : []),
     ...(buyer ? [{ href: "/portal/requests", title: "My orders", text: "Your requests, counter-offers and concluded orders.", link: "View orders" }] : []),
     ...(seller ? [{ href: "/portal/sell", title: "My offers", text: "Your offers and the requests you received.", link: "Manage offers" }] : []),
