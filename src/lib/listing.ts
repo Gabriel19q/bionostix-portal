@@ -24,6 +24,12 @@ export const INCOTERMS = ["EXW", "FCA", "CPT", "CIP", "DAP", "DPU", "DDP", "FAS"
 export const DOCUMENTS = ["CoA", "CPP", "FSC", "GMP certificate", "Registration dossier", "Stability data",
   "Declaration of conformity / CE certificate", "ISO 13485 certificate", "Certificate of origin", "Other"];
 
+// Sales terms (decision 03.12.2026): optional; empty = standard terms of sale of the portal (annex to the terms of use)
+export const PAYMENT_TERMS = ["100 % prepayment", "50 % prepayment, 50 % before shipment", "30 % prepayment, 70 % before shipment",
+  "Net 14 days", "Net 30 days", "Net 60 days", "Letter of credit", "Cash against documents", "Other"];
+export const STANDARD_TERMS_SUMMARY = "100 % prepayment within 7 days of invoice, partial deliveries only with the buyer’s consent, " +
+  "claims for defects 12 months, retention of title until full payment";
+
 export type FieldType = "country" | "packaging" | "ingredients" | "text" | "int" | "money" | "select" | "bool" | "expiry" | "date" | "countryRule" | "countries" | "documents";
 
 export type FieldDef = {
@@ -47,6 +53,7 @@ export const OFFER_GROUPS: FieldGroup[] = [
   { id: "delivery", title: "Delivery" },
   { id: "documents", title: "Documents" },
   { id: "details", title: "More details (optional)", folded: true },
+  { id: "terms", title: "Sales terms (optional)", folded: true, hint: `Leave empty to use the standard terms of sale: ${STANDARD_TERMS_SUMMARY}.` },
   { id: "restrictions", title: "Restrictions (optional)", folded: true, hint: "Leave as is if you may sell this product to any buyer and ship it anywhere." },
 ];
 const GROUP_OF: Record<string, string> = {
@@ -55,6 +62,7 @@ const GROUP_OF: Record<string, string> = {
   incoterm: "delivery", incoterm_place: "delivery", lead_time_days: "delivery", valid_until: "delivery",
   item_no: "details", national_code: "details", ean: "details", documents_available: "documents",
   buyers: "restrictions", ship: "restrictions",
+  payment_terms: "terms", payment_terms_other: "terms", partial_deliveries: "terms", warranty_months: "terms", other_terms: "terms",
 };
 export const groupOf = (key: string) => GROUP_OF[key] ?? "product";
 
@@ -95,6 +103,11 @@ export const FIELDS: FieldDef[] = [
   { key: "incoterm_place", label: "Incoterm place", type: "text", need: all("R"), hints: ["incoterm place", "place", "ort", "location", "lagerort", "warehouse", "lager"], help: "City of the warehouse, e.g. Hamburg" },
   { key: "lead_time_days", label: "Lead time (days)", type: "int", need: all("O"), hints: ["lead time", "lieferzeit", "dispatch"], help: "Days until the goods are ready, e.g. 7" },
   { key: "valid_until", label: "Listing valid until", type: "date", need: all("R"), hints: ["valid until", "gültig bis", "gueltig bis", "offer valid", "validity"] },
+  { key: "payment_terms", label: "Payment terms", type: "select", options: PAYMENT_TERMS, need: all("O"), hints: ["payment terms", "payment", "zahlungsbedingung", "zahlungsziel", "zahlung"], help: "Empty = 100 % prepayment within 7 days of invoice" },
+  { key: "payment_terms_other", label: "Payment terms – other", type: "text", need: all("O"), hints: [] },
+  { key: "partial_deliveries", label: "Partial deliveries allowed", type: "bool", need: all("O"), hints: ["partial deliveries", "partial delivery", "teillieferung"], help: "Empty = only with the buyer’s consent" },
+  { key: "warranty_months", label: "Claims for defects (months)", type: "int", need: all("O"), hints: ["claims for defects", "warranty", "gewährleistung", "gewaehrleistung"], help: "Empty = 12 months from delivery" },
+  { key: "other_terms", label: "Other sales terms", type: "text", need: all("O"), hints: ["other sales terms", "other terms", "sales terms"], help: "Short, in English. No company name or contact details: buyers see this before the order." },
   { key: "buyers", label: "Sell only to buyers based in", type: "countryRule", need: all("O"), hints: ["buyers based in", "sell to", "verkauf an", "käuferland"], help: "Only if you may sell this product to buyers from certain countries only." },
   { key: "ship", label: "Delivery allowed to", type: "countryRule", need: all("O"), hints: ["ship to", "destination", "zielland", "lieferland"], help: "Only if the goods may be delivered to certain countries only, e.g. EU distribution rights." },
   { key: "documents_available", label: "Documents available on request", type: "documents", need: all("O"), hints: ["documents", "dokumente", "certificates", "zertifikate"], help: "Documents you can provide with this listing, e.g. CoA. Buyers may also ask for others; you confirm when answering." },
@@ -460,6 +473,7 @@ export function validateDraft(d: Draft, approved: Category[], today = new Date()
       case "int": {
         const n = Number(value);
         if (!Number.isInteger(n) || n < (f.key === "quantity" || f.key === "lead_time_days" ? 0 : 1)) e[f.key] = "Whole number";
+        else if (f.key === "warranty_months" && n > 60) e[f.key] = "At most 60 months";
         break;
       }
       case "money": {
@@ -560,6 +574,11 @@ export function draftToPayload(d: Draft) {
     ship_countries: ship.countries,
     documents_available: parseDocuments(v("documents_available")).docs,
     accepts_price_proposals: v("accepts_price_proposals") !== "No",
+    payment_terms: v("payment_terms") || null,
+    payment_terms_other: v("payment_terms") === "Other" ? v("payment_terms_other") || null : null,
+    partial_deliveries: v("partial_deliveries") ? v("partial_deliveries") === "Yes" : null,
+    warranty_months: n("warranty_months"),
+    other_terms: v("other_terms").slice(0, 1000) || null,
     // One price per offer (decision 01.12.2026): no country prices, "registered in" no longer asked
     registered_in: [],
     country_prices: [],
@@ -581,6 +600,7 @@ export function listingToDraft(l: Record<string, unknown>): Draft {
   values.buyers = rule(s("buyers_mode"), (l.buyers_countries as string[]) ?? []);
   values.ship = rule(s("ship_mode"), (l.ship_countries as string[]) ?? []);
   values.accepts_price_proposals = l.accepts_price_proposals === false ? "No" : "Yes";
+  values.partial_deliveries = l.partial_deliveries === null || l.partial_deliveries === undefined ? "" : l.partial_deliveries ? "Yes" : "No";
   values.documents_available = ((l.documents_available as string[]) ?? []).join(", ");
   values.for_request_id = s("for_request_id");
   values.for_request_number = s("for_request_number");

@@ -9,6 +9,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { submitOrderAction } from "../../orders/actions";
 import { ProposalInput } from "./proposal-input";
 import { DeliveryFields } from "./delivery-fields";
+import { SalesTermsList } from "@/components/sales-terms";
 
 // Binding request to one offer (SPEC.md "Anfrage und Vertrag", step 1)
 export default async function SendRequestPage({ params, searchParams }: {
@@ -46,6 +47,10 @@ export default async function SendRequestPage({ params, searchParams }: {
           {" "}· expiry {o.expiry_date ? displayDate(o.expiry_date) : `min. ${o.min_shelf_life_months} months`} · Seller {o.seller_code}
         </p>
       </div>
+      <div className="card space-y-2">
+        <h2 className="font-bold">Sales terms</h2>
+        <SalesTermsList terms={o} />
+      </div>
       <form action={submitOrderAction} className="card space-y-4">
         <input type="hidden" name="listing_id" value={o.id} />
         <div className="grid gap-4 md:grid-cols-2">
@@ -66,7 +71,7 @@ export default async function SendRequestPage({ params, searchParams }: {
         <div>
           <label className="label" htmlFor="comment">Comment for the seller (optional)</label>
           <textarea id="comment" name="comment" className="input min-h-20" maxLength={2000}
-            placeholder="e.g. further requirements" />
+            placeholder={o.direct_confirm ? "e.g. delivery address details" : "e.g. other payment terms you propose, further requirements"} />
         </div>
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" required className="mt-1" />

@@ -77,11 +77,12 @@ export const TERMS_OF_USE: LegalDoc = {
       "to that buyer until its “valid until” date, at the listed price and up to the listed quantity. When the buyer " +
       "confirms it in the portal, the member contract is concluded at once. If the buyer proposes a different price or " +
       "asks for documents the seller does not list, this is a request under the second paragraph.",
-      "The content of a member contract follows from the listing, the request and any accepted counter-offer. Incoterms " +
-      "refer to Incoterms® 2020. Delivery dates, payment terms and other details are agreed directly between buyer and " +
-      "seller; general terms of either side only apply if both agree to them. The seller issues the invoice.",
-      "Each member accepts the rules of this section, of section 6 and of sections 11 and 12 also in relation to the " +
-      "other members.",
+      "The content of a member contract follows from the listing (including the sales terms stated in it), the request " +
+      "and any accepted counter-offer. Incoterms refer to Incoterms® 2020. Where these do not regulate a point, the " +
+      "standard terms of sale in the annex to these terms apply between buyer and seller. Further general terms of either " +
+      "side only apply if both agree to them in text form. The seller issues the invoice.",
+      "Each member accepts the rules of this section, of section 6, of sections 11 and 12 and of the annex also in " +
+      "relation to the other members.",
     ] },
     { title: "6. Anonymity and disclosure", paras: [
       "Until a member contract is concluded, the seller is shown to buyers only by its seller number and country, and the " +
@@ -230,6 +231,53 @@ export const TERMS_OF_USE: LegalDoc = {
       "unaffected.",
       "If a provision of these terms is or becomes invalid, the remaining provisions stay valid.",
     ] },
+    { id: "standard-terms-of-sale", title: "Annex: Standard terms of sale for member contracts", paras: [
+      "1. Scope. These standard terms of sale apply to every member contract between buyer and seller, so far as the " +
+      "listing (including its sales terms), the request and any accepted counter-offer do not provide otherwise. " +
+      "Bionostix is not a party to member contracts.",
+      "2. Prices. Prices are net prices per pack in euros, plus value added tax where applicable, for delivery according to " +
+      "the Incoterm stated in the listing. The seller invoices the buyer after the member contract is concluded.",
+      "3. Payment. Unless the listing states other payment terms, the buyer pays 100 % of the invoice amount in advance " +
+      "within 7 days of receipt of the invoice, by bank transfer without deduction. Each side bears its own bank charges. " +
+      "The seller need not ship before the payment due before shipment has been received. If the buyer is in default, " +
+      "statutory default interest applies (§ 288 (2) BGB); after a reasonable period set in text form has expired without " +
+      "result, the seller may withdraw from the contract.",
+      "4. Delivery. The seller delivers within the lead time stated in the listing; with prepayment, the lead time begins " +
+      "when the payment is received, otherwise when the contract is concluded. If no lead time is stated, the seller " +
+      "delivers within 14 days. Delivery, costs and passing of risk follow the Incoterm stated. Partial deliveries are only " +
+      "permitted if the listing allows them or the buyer agrees. If the seller is in default, the buyer may withdraw from " +
+      "the contract after a reasonable period set in text form has expired without result; payments already made are " +
+      "refunded without delay.",
+      "5. Shelf life and documents. At delivery, the goods have at least the expiry date or the minimum remaining shelf " +
+      "life stated in the listing. The seller provides the documents stated in the listing and requested in the order, " +
+      "at the latest with the delivery.",
+      "6. Retention of title. The goods remain the property of the seller until the purchase price has been paid in full. " +
+      "The buyer may resell the goods in the ordinary course of business; it hereby assigns to the seller, as security, " +
+      "its claims from the resale up to the amount of the outstanding purchase price. The buyer may collect these claims " +
+      "as long as it meets its payment obligations.",
+      "7. Inspection and defects. The buyer inspects the goods without delay after delivery and notifies the seller of " +
+      "defects in text form, of obvious defects within 5 business days of delivery and of hidden defects within 5 business " +
+      "days of their discovery (§ 377 HGB). In the case of a defect, the seller first remedies it by replacement or, " +
+      "where appropriate, by repair, at its choice. If the remedy fails or is refused, the buyer may reduce the price or " +
+      "withdraw from the contract and claim damages under section 8. Claims for defects expire 12 months after delivery, " +
+      "or after the period stated in the listing. This limitation does not apply in cases of intent, fraudulent " +
+      "concealment of a defect, a guarantee, or injury to life, body or health.",
+      "8. Liability. Buyer and seller are liable to each other without limitation for intent and gross negligence, for " +
+      "injury to life, body or health, under a guarantee and under the Product Liability Act. For slight negligence, they " +
+      "are liable only for breaches of essential contractual obligations, limited to the damage typical for this kind of " +
+      "contract and foreseeable at the time of conclusion.",
+      "9. Force majeure. Neither side is liable for delays or failure to perform caused by events outside its control, " +
+      "in particular natural disasters, war, epidemics, official measures, export bans or industrial action at third " +
+      "parties, for as long as the event lasts. The affected side informs the other without delay. If the event lasts " +
+      "longer than 60 days, either side may withdraw from the contract for the part not yet performed; payments already " +
+      "made for that part are refunded.",
+      "10. Compliance. The buyer uses, distributes and exports the goods only in accordance with the applicable law, in " +
+      "particular the rules on medicinal products, medical devices, sanctions and export control (terms of use, sections " +
+      "8 and 9), and only to the delivery country and final destination stated in the order.",
+      "11. Law and jurisdiction. The law of the Federal Republic of Germany applies, excluding the UN Convention on " +
+      "Contracts for the International Sale of Goods (CISG), unless buyer and seller agree otherwise. Each side may sue " +
+      "the other at the other side’s general place of jurisdiction.",
+    ] },
   ],
 };
 
@@ -253,7 +301,9 @@ export const BUYER_TERMS: LegalDoc = {
       "import, distribution and export rules of these countries.",
       "Buyers inspect delivered goods without delay and notify the seller of defects in accordance with § 377 of the " +
       "German Commercial Code (HGB), where applicable. Claims for defects are directed against the seller.",
-      "Buyers pay the seller in accordance with the member contract. Bionostix is not involved in payments between " +
+      "Buyers pay the seller in accordance with the member contract; if the listing states no payment terms, the buyer pays " +
+      "100 % in advance within 7 days of the invoice (standard terms of sale, annex to the terms of use). In a request, " +
+      "buyers may propose other terms in the comment; they apply only if the seller accepts them. Bionostix is not involved in payments between " +
       "members.",
     ] },
     { title: "2. Search requests", paras: [
@@ -322,7 +372,7 @@ export const SELLER_TERMS: LegalDoc = {
       "The seller keeps these terms and the agreed rate confidential (terms of use, section 11) and does not disclose them " +
       "to buyers.",
     ] },
-    { title: "2. Goods and listings", paras: [
+    { title: "2. Goods, listings and sales terms", paras: [
       "The seller only lists goods it may lawfully sell and that are available in the listed quantity, at the listed " +
       "location and until the “valid until” date. It removes or corrects listings without delay when goods are sold " +
       "elsewhere or information changes.",
@@ -336,6 +386,11 @@ export const SELLER_TERMS: LegalDoc = {
       "distributors (Article 14 MDR / IVDR) and supply goods not intended for lay persons only to the professional circles " +
       "permitted by law. Sellers outside the European Economic Area provide the buyer with the information the importer " +
       "needs, in particular the EU declaration of conformity, the authorised representative and the UDI.",
+      "The seller states sales terms that deviate from the standard terms of sale (annex to the terms of use), in " +
+      "particular payment terms, partial deliveries, the period for claims for defects and other terms, in the fields of " +
+      "the listing provided for this. Otherwise, the standard terms of sale apply to its member contracts.",
+      "Sales terms are written in English and must not contain the seller’s name, contact details or references to " +
+      "general terms that are not shown in full in the listing.",
     ] },
     { title: "3. Customers", paras: [
       "Bionostix verifies buyers before approval. The seller nevertheless remains responsible for the checks of its " +

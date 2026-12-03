@@ -450,6 +450,14 @@ select pg_temp.expect_error($$select public.save_listings(jsonb_build_array((sel
 select pg_temp.expect_error($$select public.save_listings(jsonb_build_array((select o from good_offer) || '{"buyers_mode":"only","buyers_countries":[]}'))$$, 'only-rule without countries');
 select pg_temp.expect(public.save_listings(jsonb_build_array((select o from good_offer) || jsonb_build_object('id', public.get_my_listings() -> 0 ->> 'id', 'quantity', 500))) = 1, 'seller updates own offer');
 select pg_temp.expect((public.get_my_listings() -> 0 ->> 'quantity')::int = 500 and jsonb_array_length(public.get_my_listings()) = 1, 'update did not duplicate');
+-- Sales terms per listing (03.12.2026)
+select pg_temp.expect_error($$select public.save_listings(jsonb_build_array((select o from good_offer) || '{"payment_terms":"Pay whenever"}'))$$, 'unknown payment terms refused');
+select pg_temp.expect_error($$select public.save_listings(jsonb_build_array((select o from good_offer) || '{"payment_terms":"Other"}'))$$, 'payment terms Other without description');
+select pg_temp.expect_error($$select public.save_listings(jsonb_build_array((select o from good_offer) || '{"warranty_months":0}'))$$, 'claims for defects at least 1 month');
+select pg_temp.expect_error($$select public.save_listings(jsonb_build_array((select o from good_offer) || '{"warranty_months":61}'))$$, 'claims for defects at most 60 months');
+select pg_temp.expect(public.save_listings(jsonb_build_array((select o from good_offer) || jsonb_build_object('id', public.get_my_listings() -> 0 ->> 'id', 'quantity', 500,
+  'payment_terms', 'Net 30 days', 'partial_deliveries', false, 'warranty_months', 24, 'other_terms', 'Delivery on EUR pallets'))) = 1, 'seller saves sales terms');
+select pg_temp.expect(public.get_my_listings() -> 0 ->> 'payment_terms' = 'Net 30 days' and (public.get_my_listings() -> 0 ->> 'warranty_months')::int = 24, 'sales terms stored');
 select pg_temp.expect((select count(*) from public.listings) = 0, 'listings table invisible to sellers');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000f2');
 select pg_temp.expect(jsonb_array_length(public.get_my_listings()) = 0, 'buyer sees no seller offers here');
@@ -534,6 +542,7 @@ select pg_temp.expect(not exists (select 1 from jsonb_array_elements(public.get_
 select pg_temp.expect(not exists (select 1 from jsonb_array_elements(public.get_market_catalog()) x where x ? 'seller_company_id' or x ? 'buyers_countries' or x ? 'ship_countries'), 'no seller id or country lists for buyers');
 select pg_temp.expect((select (x ->> 'price')::numeric from jsonb_array_elements(public.get_market_catalog()) x where x ->> 'product_name' = 'Paracetamol 500 mg tablets' limit 1) = 1.2, 'one price per offer (country prices no longer applied)');
 select pg_temp.expect((select x ->> 'seller_code' from jsonb_array_elements(public.get_market_catalog()) x limit 1) ~ '^#[0-9]{5}$', 'seller shown only by number');
+select pg_temp.expect((select x ->> 'payment_terms' from jsonb_array_elements(public.get_market_catalog()) x where x ->> 'product_name' = 'Paracetamol 500 mg tablets' and x ->> 'warranty_months' = '24' limit 1) = 'Net 30 days', 'buyer sees the sales terms of an offer');
 select pg_temp.expect(public.save_product_requests(jsonb_build_array((select o from buyer_req),
   (select o from buyer_req) || '{"product_name":"Paracetamol 1000","active_ingredients":"Paracetamol 1000 mg"}')) = 2, 'buyer saves product requests');
 select pg_temp.expect((select count(*) from jsonb_array_elements(public.get_my_request_matches()) x where x ->> 'kind' = 'exact') >= 1, 'exact match found');
@@ -608,6 +617,7 @@ select pg_temp.expect_error($$select public.submit_order((select o from order_re
 select pg_temp.expect_error($$select public.submit_order((select o from order_req) || '{"required_documents":["Secret file"]}')$$, 'unknown document in request refused');
 insert into ord select public.submit_order((select o from order_req));
 select pg_temp.expect((select count(*) from ord) = 1, 'buyer sends a binding request');
+select pg_temp.expect((public.get_my_order((select id from ord)) -> 'product' ->> 'payment_terms') = 'Net 30 days', 'sales terms stored in the order with the offer');
 select pg_temp.expect((public.get_my_order((select id from ord)) ->> 'unit_price')::numeric = 1.2 and (public.get_my_order((select id from ord)) ->> 'price_proposed')::boolean = false, 'order uses the offer price');
 select pg_temp.expect_error($$select public.submit_order((select o from order_req) || '{"proposed_price":1.5}')$$, 'price proposal must be below the offer price');
 insert into ord2 select public.submit_order((select o from order_req) || '{"proposed_price":1.0}');

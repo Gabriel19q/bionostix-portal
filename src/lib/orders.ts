@@ -42,6 +42,7 @@ export type OrderProduct = {
   dosage_form: string | null; test_parameter: string | null; product_type: string | null; size_variant: string | null;
   units_per_pack: number | null; unit: string | null; expiry_date: string | null; min_shelf_life_months: number | null;
   incoterm: string; incoterm_place: string; packaging_language: string | null;
+  payment_terms?: string | null; partial_deliveries?: boolean | null; warranty_months?: number | null; other_terms?: string | null;
 };
 
 export type OrderDoc = { id: string; kind: string; file_name: string; storage_path: string; mine: boolean; created_at: string };

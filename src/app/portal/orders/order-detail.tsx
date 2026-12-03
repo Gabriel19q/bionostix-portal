@@ -9,6 +9,7 @@ import { EVENT_LABEL, ORDER_DOC_KIND, ORDER_STATUS, productLine, type Order } fr
 import { SubmitButton } from "@/components/submit-button";
 import { answerCounterAction, respondOrderAction, setProgressAction, withdrawOrderAction } from "./actions";
 import { OrderUpload } from "./order-upload";
+import { SalesTermsList } from "@/components/sales-terms";
 
 const DEAL = ["accepted", "paid", "shipped", "completed"];
 
@@ -151,6 +152,8 @@ export async function OrderDetail({ id, side, sent, error }: { id: string; side:
             {o.tracking && <div><dt className="text-xs font-bold text-slate-600">Tracking</dt><dd>{o.tracking}</dd></div>}
             {o.comment && <div className="sm:col-span-2"><dt className="text-xs font-bold text-slate-600">Comment from the buyer</dt><dd className="whitespace-pre-line">{o.comment}</dd></div>}
           </dl>
+          <h3 className="pt-2 font-bold">Sales terms</h3>
+          <SalesTermsList terms={p} />
         </div>
 
         <div className="card space-y-2 text-sm">
