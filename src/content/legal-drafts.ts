@@ -41,8 +41,12 @@ export const TERMS_OF_USE: LegalDoc = {
     { title: "4. Listings, requests and conclusion of contract", paras: [
       "Listings are a non-binding invitation to order. A buyer’s request for a listing is a binding offer to buy on the terms " +
       "shown, or at the price proposed by the buyer. The buyer can withdraw it until the seller answers.",
-      "The contract is concluded directly between buyer and seller when the seller accepts the request, or when the buyer " +
-      "accepts a counter-offer of the seller.",
+      "The seller answers the request in the portal by accepting it, declining it or making a counter-offer (for example a " +
+      "different quantity or price). If the seller accepts, the contract is concluded directly between buyer and seller.",
+      "A counter-offer rejects the buyer’s request and is a new binding offer of the seller to the buyer, on the terms of the " +
+      "request as changed by the counter-offer. The seller is bound by it until the buyer answers it in the portal. The " +
+      "contract is only concluded when the buyer accepts the counter-offer in the portal; if the buyer declines it, the " +
+      "request ends without a contract.",
       "Exception: a listing a seller creates for a buyer’s search request is a binding offer to that buyer until its " +
       "“valid until” date, at the listed price and up to the listed quantity. When the buyer confirms it in the portal, " +
       "the contract is concluded at once.",
@@ -67,8 +71,8 @@ export const TERMS_OF_USE: LegalDoc = {
       "business outside the portal (section 10).",
     ] },
     { title: "8. Fees", paras: [
-      "Buyers pay a subscription fee under the subscription terms. Sellers pay a commission on contracts concluded through the " +
-      "portal under the seller terms; the rate is agreed individually with each seller. There are no other fees.",
+      "Buyers pay a subscription fee under the subscription terms. Any further fees are agreed separately between Bionostix " +
+      "and the member concerned and are confidential.",
     ] },
     { id: "confidentiality", title: "9. Confidentiality", paras: [
       "Members treat as strictly confidential all information they receive through the portal about other members and their " +
@@ -89,10 +93,10 @@ export const TERMS_OF_USE: LegalDoc = {
       "affiliated with the members.",
       "This does not apply if the member proves that it already had a business relationship with the other member before, and " +
       "informs Bionostix in writing within 14 days of the first contact through the portal.",
-      "For each culpable breach, the breaching member pays Bionostix a contractual penalty, the amount of which Bionostix " +
-      "determines at its reasonable discretion, taking into account in particular the value of the circumvented business; " +
-      "the amount can be reviewed by the competent court. Further claims for damages, in particular for lost commission, " +
-      "remain unaffected; the contractual penalty is credited against them.",
+      "For each culpable breach, the breaching member pays Bionostix a contractual penalty of EUR 10,000. Each circumvented " +
+      "contract or transaction counts as a separate breach; the defence of a continuing breach is excluded.",
+      "Bionostix may claim a higher damage, in particular lost revenue from the circumvented business; the contractual penalty " +
+      "is credited against it. The member may prove that Bionostix suffered no damage or a substantially lower damage.",
     ] },
     { title: "11. Availability and changes of the portal", paras: [
       "Bionostix aims for high availability but does not owe uninterrupted access. Bionostix may develop the portal further " +
@@ -184,8 +188,7 @@ export const SUBSCRIPTION_TERMS: LegalDoc = {
   sections: [
     { title: "1. Subscription fee", paras: [
       "Access to the buying functions of the portal costs EUR 9.99 per period of 30 days, plus VAT where applicable " +
-      "(German companies 19 %; EU companies with a VAT ID under the reverse charge procedure). Sellers do not pay a " +
-      "subscription; companies that also buy do.",
+      "(German companies 19 %; EU companies with a VAT ID under the reverse charge procedure).",
     ] },
     { title: "2. Free period", paras: [
       "The first three months are free of charge. They begin when the first buying category is approved. The subscription " +

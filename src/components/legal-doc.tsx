@@ -24,7 +24,6 @@ export function LegalDocPage({ doc }: { doc: LegalDoc }) {
       ))}
       <p className="flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-200 pt-4 text-sm">
         <Link href="/terms" className="text-brand-600 underline">Terms of use</Link>
-        <Link href="/commission-agreement" className="text-brand-600 underline">Seller terms</Link>
         <Link href="/subscription-terms" className="text-brand-600 underline">Subscription terms</Link>
         <a href={PRIVACY_URL} className="text-brand-600 underline">Privacy</a>
         <a href={IMPRINT_URL} className="text-brand-600 underline">Legal notice</a>
