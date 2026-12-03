@@ -349,7 +349,7 @@ export function ApplicationForm({ defaultName = "", withAccount = false }: { def
             <input type="checkbox" className="mt-1" checked={newsletter} onChange={(e) => setNewsletter(e.target.checked)} />
             <span>
               Yes, I would like to receive news and offers from Bionostix Germany by email. I can unsubscribe at any time.
-              See our <a href="https://www.bionostix-germany.de/en/privacy" target="_blank" rel="noreferrer" className="text-brand-600 underline">privacy policy</a>.
+              See our <a href="/privacy" target="_blank" className="text-brand-600 underline">privacy policy</a>.
             </span>
           </label>
           <p className="text-xs text-slate-500">You receive a copy of the accepted agreements by email.</p>

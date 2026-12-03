@@ -455,3 +455,109 @@ export const SELLER_TERMS: LegalDoc = {
     ] },
   ],
 };
+
+// Privacy policy of the partner portal (draft 03.12.2026). Filled from the actual setup: Netlify (hosting, functions in
+// US East), Vercel (temporary reserve), Supabase (database, sign-in, files; region Frankfurt), IONOS (e-mail),
+// Mollie (subscription payments, once active), only the sign-in cookie, no analytics, fonts from our own server,
+// activity log deleted after 12 months (migration 20261108000010).
+export const PRIVACY_POLICY: LegalDoc = {
+  title: "Privacy policy",
+  intro: "This privacy policy explains how personal data is processed in the Bionostix Germany partner portal " +
+    "(portal.bionostix-germany.de). The portal is a closed business-to-business marketplace; the personal data processed " +
+    "is mainly that of the contact persons and users of member companies.",
+  sections: [
+    { title: "1. Controller", paras: [
+      `The controller under the General Data Protection Regulation (GDPR) is ${OPERATOR}, ${EMAIL}. ` +
+      "A data protection officer is not required and has not been appointed.",
+    ] },
+    { title: "2. Hosting and server logs", paras: [
+      "The portal is hosted by Netlify, Inc., USA; the server functions run in data centres in the USA. As a temporary " +
+      "reserve, a copy of the portal also runs at Vercel Inc., USA. When pages are called, the hosting provider processes " +
+      "the IP address, date and time, the page called, the referring page and information on browser and operating system " +
+      "in order to deliver the pages and protect the service against attacks. Legal basis: Art. 6 (1) (f) GDPR " +
+      "(legitimate interest in secure operation).",
+    ] },
+    { title: "3. Database, sign-in and files", paras: [
+      "Company data, user accounts, listings, requests, orders and uploaded documents are stored with Supabase, Inc. in a " +
+      "data centre in Frankfurt am Main, Germany. Supabase also provides the sign-in (e-mail address and password; " +
+      "passwords are stored only in encrypted form). Supabase acts as our processor.",
+    ] },
+    { title: "4. Registration and verification", paras: [
+      "When a company applies, we process the company name, sites and addresses, VAT ID, the name, e-mail address and " +
+      "telephone number of the contact person, the product categories, and the documents uploaded (e.g. wholesale or " +
+      "manufacturing licences, GDP certificates, registration numbers such as the EUDAMED SRN). We use this data to " +
+      "verify the company, to decide on approval and to run the membership.",
+      "Legal basis: Art. 6 (1) (b) GDPR (contract with the member company and steps prior to it) and Art. 6 (1) (f) GDPR " +
+      "(legitimate interest in admitting only licensed companies and in communicating with the persons acting for " +
+      "them). Where the law requires us or our members to check business partners (e.g. under good distribution " +
+      "practice or sanctions law), also Art. 6 (1) (c) GDPR.",
+      "Providing this data is required for membership; without it, we cannot approve the company.",
+    ] },
+    { title: "5. Using the marketplace", paras: [
+      "Listings, search requests, requests, counter-offers, orders, documents and status messages are stored to provide " +
+      "the marketplace. Before a contract between members is concluded, the other side sees neither the company name nor " +
+      "the contact details (sellers appear with a seller number, buyers with their country and verification details).",
+      "When a member contract is concluded, we pass the company name, address, VAT ID and the contact person’s name, " +
+      "e-mail address and telephone number to the other side, and the seller receives the buyer’s licences, so that the " +
+      "contract can be performed. Legal basis: Art. 6 (1) (b) and (f) GDPR.",
+      "We inform members by e-mail about new requests, answers and status changes. E-mails to the other side of an order " +
+      "are sent by the portal without disclosing the e-mail address before the contract is concluded.",
+    ] },
+    { title: "6. Records of consents and activity", paras: [
+      "We store when which user accepted which version of the terms of use, buyer terms or seller terms, to prove the " +
+      "conclusion of the contract (Art. 6 (1) (b) and (f) GDPR).",
+      "To keep the portal secure and to support members, we log sign-ins and important actions (e.g. saving listings, " +
+      "sending requests) with time and user. These entries are deleted automatically after 12 months (Art. 6 (1) (f) GDPR).",
+    ] },
+    { title: "7. E-mails", paras: [
+      "The portal sends e-mails through the mail server of IONOS SE, Montabaur, Germany, which acts as our processor. " +
+      "E-mails you send to us are processed to answer them (Art. 6 (1) (b) or (f) GDPR).",
+    ] },
+    { title: "8. Newsletter", paras: [
+      "If you subscribe to our newsletter at registration, we send you an e-mail with a confirmation link (double " +
+      "opt-in). Only after confirmation do we send the newsletter. We store the time of subscription and confirmation as " +
+      "proof. Legal basis: your consent (Art. 6 (1) (a) GDPR). You can withdraw it at any time with effect for the future, " +
+      "via the link in every newsletter or by e-mail to us.",
+    ] },
+    { title: "9. Subscription payments", paras: [
+      "Buyer subscriptions are paid through the payment service provider Mollie B.V., Amsterdam, Netherlands. Card data is " +
+      "entered directly with Mollie; we do not receive the full card number, only the information needed for the payment " +
+      "status and invoicing. Legal basis: Art. 6 (1) (b) GDPR. Mollie processes data also under its own responsibility " +
+      "(e.g. for fraud prevention and anti-money-laundering checks).",
+    ] },
+    { title: "10. Cookies", paras: [
+      "The portal only uses cookies that are technically necessary for signing in and keeping you signed in. They are " +
+      "deleted when you sign out or when the session expires. Their use is permitted without consent (§ 25 (2) TDDDG; " +
+      "Art. 6 (1) (f) GDPR). We do not use analytics, tracking or advertising cookies, and fonts are loaded from our own " +
+      "server.",
+    ] },
+    { title: "11. Recipients", paras: [
+      "Data is received by the processors named above, by the other member of a concluded contract (section 5), by our " +
+      "tax adviser for invoices and accounting, and by authorities and courts where we are legally obliged to disclose it.",
+    ] },
+    { title: "12. Transfers outside the EU", paras: [
+      "Netlify and Vercel are based in the USA and may process data there. The transfer is based on the EU-US Data " +
+      "Privacy Framework where the provider is certified under it, and otherwise on the EU standard contractual clauses " +
+      "(Art. 46 (2) (c) GDPR), which are part of the providers’ data processing agreements.",
+    ] },
+    { title: "13. Storage period", paras: [
+      "We store data for the duration of the membership and delete it after its end, unless we must keep it under " +
+      "commercial or tax law (in particular contracts, business letters, invoices and accounting records, for up to 10 " +
+      "years under § 257 HGB and § 147 AO) or need it to establish, exercise or defend legal claims. Data of applicants " +
+      "who are not approved is deleted at the latest 6 months after the decision.",
+    ] },
+    { title: "14. Your rights", paras: [
+      "You have the right to access your data (Art. 15 GDPR), to rectification (Art. 16), erasure (Art. 17), restriction " +
+      "of processing (Art. 18) and data portability (Art. 20). You can object at any time, on grounds relating to your " +
+      "particular situation, to processing based on Art. 6 (1) (f) GDPR (Art. 21). You can withdraw a consent at any time " +
+      `with effect for the future. To exercise your rights, write to ${EMAIL}.`,
+      "You have the right to lodge a complaint with a supervisory authority. The authority responsible for us is the " +
+      "Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden-Württemberg, Lautenschlagerstraße 20, " +
+      "70173 Stuttgart, Germany.",
+      "We do not use automated decision-making within the meaning of Art. 22 GDPR; every approval is decided by a person.",
+    ] },
+    { title: "15. Changes", paras: [
+      "We update this privacy policy when the portal or the law changes. The current version is always available here.",
+    ] },
+  ],
+};
