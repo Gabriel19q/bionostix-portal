@@ -99,6 +99,12 @@ export const orderEmails = {
   }),
 };
 
+// Next step for a newly approved seller: accept the seller terms with the agreed rate, with direct links
+const sellerTermsStep = (pct: number) =>
+  `As agreed, your commission is ${pct} % of the net order value. Before you can publish listings, please sign in and ` +
+  `accept the seller terms together with this commission (one click): ${SITE}/portal/sell\n\n` +
+  `Read the seller terms: ${SITE}/commission-agreement`;
+
 export const emails = {
   newRequest: (number: string, company: string, lines: number, id: string) => ({
     subject: `New order request ${number} from ${company}`,
@@ -125,14 +131,19 @@ export const emails = {
   accessApproved: (company: string, commissionPct: number | null = null) => ({
     subject: "Your access to the Bionostix Germany partner portal is active",
     text: `Your access for ${company} has been approved. You can now sign in and see current availability and prices.` +
-      (commissionPct !== null ? `\n\nAs agreed, your commission is ${commissionPct} % of the net order value. Please confirm it once after signing in; you can then publish listings.` : "") +
-      `\n\nSign in: ${SITE}/portal${footer}`,
+      (commissionPct !== null ? `\n\n${sellerTermsStep(commissionPct)}` : `\n\nSign in: ${SITE}/portal`) + footer,
+  }),
+  // Selling approved later for a company that was already active (e.g. buyer first)
+  sellerApproved: (company: string, commissionPct: number) => ({
+    subject: "Selling approved – please accept the seller terms – Bionostix Germany partner portal",
+    text: `Selling through the partner portal has been approved for ${company}.\n\n${sellerTermsStep(commissionPct)}${footer}`,
   }),
   // Commission changed by Bionostix for an active seller (02.12.2026): confirm again before publishing
   commissionChanged: (company: string, pct: number) => ({
     subject: "Please confirm your new commission – Bionostix Germany partner portal",
     text: `As agreed, the commission for ${company} is now ${pct} % of the net order value for contracts concluded through the portal.\n\n` +
-      `Please confirm it once after signing in; until then you cannot publish new listings: ${SITE}/portal/sell${footer}`,
+      `Please confirm it once after signing in; until then you cannot publish new listings: ${SITE}/portal/sell\n` +
+      `Seller terms: ${SITE}/commission-agreement${footer}`,
   }),
   // New offer matching a buyer's search request (02.12.2026). Never names the seller.
   requestMatches: (items: { number: string; product: string; offer: string; kind: "exact" | "similar" | "direct" }[]) => ({

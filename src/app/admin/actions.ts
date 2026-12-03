@@ -92,13 +92,17 @@ export async function saveCompanyReview(formData: FormData) {
   // Tell the company: first approval, rejection, or further categories approved later
   const firstApproval = active && before.status === "applied";
   const rejectedNow = update.status === "rejected" && before.status === "applied";
-  const moreCategories = !firstApproval && before.status === "approved" && newlyApproved.length > 0;
-  if (firstApproval || rejectedNow || moreCategories) {
+  // Selling approved later for an already active company (e.g. approved as buyer first): ask for the seller terms
+  const sellerApprovedNow = !firstApproval && before.status === "approved" && sell === "approved"
+    && before.sell_status !== "approved" && pct !== null;
+  const moreCategories = !firstApproval && !sellerApprovedNow && before.status === "approved" && newlyApproved.length > 0;
+  if (firstApproval || rejectedNow || moreCategories || sellerApprovedNow) {
     const { data: people } = await supabase.from("profiles").select("email").eq("company_id", id);
     const to = (people ?? []).map((p) => p.email);
     if (firstApproval) await sendEmail({ to, ...emails.accessApproved(before.name, sell === "approved" ? pct : null) });
     if (rejectedNow) await sendEmail({ to, ...emails.accessRejected(before.name) });
     if (moreCategories) await sendEmail({ to, ...emails.categoriesApproved(before.name, newlyApproved.join(", ")) });
+    if (sellerApprovedNow) await sendEmail({ to, ...emails.sellerApproved(before.name, pct!) });
   }
   // Rate changed for an active seller: the seller has to confirm it again before publishing new listings
   const rateChanged = !firstApproval && sell === "approved" && before.sell_status === "approved"
