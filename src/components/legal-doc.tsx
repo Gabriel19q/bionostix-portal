@@ -3,7 +3,7 @@ import { COMPANY, IMPRINT_URL, PRIVACY_URL } from "@/content/company";
 import { LEGAL_VERSION } from "@/lib/legal";
 import type { LegalDoc } from "@/content/legal-drafts";
 
-// Renders one of the legal texts (terms of use, seller terms, subscription terms) with the "draft" notice
+// Renders one of the legal texts (terms of use, buyer terms, seller terms, privacy policy)
 export function LegalDocPage({ doc }: { doc: LegalDoc }) {
   return (
     <div className="card mx-auto max-w-3xl space-y-6">
@@ -11,10 +11,9 @@ export function LegalDocPage({ doc }: { doc: LegalDoc }) {
         <h1 className="text-2xl font-bold">{doc.title}</h1>
         <p className="text-sm text-slate-600">{COMPANY.name} · B2B partner portal · Version {LEGAL_VERSION}</p>
       </div>
-      <div className="notice-attention text-sm">
-        Draft under legal review. The final text will be published here; you will be asked to accept it at your next
-        sign-in. Questions: <a href={`mailto:${COMPANY.email}`} className="text-brand-600 underline">{COMPANY.email}</a>
-      </div>
+      <p className="text-sm text-slate-600">
+        Questions: <a href={`mailto:${COMPANY.email}`} className="text-brand-600 underline">{COMPANY.email}</a>
+      </p>
       <p className="text-sm">{doc.intro}</p>
       {doc.sections.map((s) => (
         <section key={s.title} id={s.id} className="scroll-mt-6 space-y-2">

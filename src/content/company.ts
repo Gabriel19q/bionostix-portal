@@ -6,7 +6,7 @@
 // Public company website; the portal logo leads back to it
 export const WEBSITE_URL = "https://www.bionostix-germany.de";
 export const IMPRINT_URL = `${WEBSITE_URL}/impressum`;
-// The portal has its own privacy policy (draft 03.12.2026); the website keeps its own for the website.
+// The portal has its own privacy policy (since 03.12.2026); the website keeps its own for the website.
 export const PRIVACY_URL = "/privacy";
 
 export const COMPANY = {

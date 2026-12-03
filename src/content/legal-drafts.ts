@@ -1,6 +1,6 @@
-// Draft legal texts of the partner portal (version draft-2026-12-03). Not yet in force: the pages show them with a
-// "draft" notice. When a text is final, change it here and change LEGAL_VERSION in src/lib/legal.ts (users then accept
-// the new version).
+// Legal texts of the partner portal, in force since 03.12.2026 (version 2026-12-03, decision Jan: without lawyer review,
+// no draft notice). When a text changes, change it here and change LEGAL_VERSION in src/lib/legal.ts (users then accept
+// the new version; terms of use, section 18).
 // Structure (decided 03.12.2026, SPEC.md "Rechtstexte"):
 // - Terms of use: every member, accepted at registration (incl. confidentiality and non-circumvention).
 // - Buyer terms (incl. subscription): buyers, accepted at registration.
@@ -456,7 +456,7 @@ export const SELLER_TERMS: LegalDoc = {
   ],
 };
 
-// Privacy policy of the partner portal (draft 03.12.2026). Filled from the actual setup: Netlify (hosting, functions in
+// Privacy policy of the partner portal (since 03.12.2026). Filled from the actual setup: Netlify (hosting, functions in
 // US East; the Vercel reserve is left out because it is being deleted), Supabase (database, sign-in, files; region Frankfurt), IONOS (e-mail),
 // Mollie (subscription payments, once active), only the sign-in cookie, no analytics, fonts from our own server,
 // activity log deleted after 12 months (migration 20261108000010).
