@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { after } from "next/server";
+import { purgeRejectedApplicants } from "@/lib/purge-rejected";
 import { docLink } from "@/lib/doc-link";
 import { getSession } from "@/lib/session";
 import { CATEGORIES, CATEGORY_LABEL, DOC_KIND_LABEL, type Category, type DocKind } from "@/lib/categories";
@@ -76,6 +78,8 @@ function ApprovalSelect({ name, value, id }: { name: string; value: Approval | n
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ saved?: string; open?: string; settings?: string; error?: string; q?: string; status?: string; role?: string }> }) {
   const { saved, open, settings, error, q, status: statusFilter, role: roleFilter } = await searchParams;
   const { supabase } = await getSession();
+  // Delete rejected applicants older than 6 months (privacy policy), in the background after the page is sent
+  after(() => purgeRejectedApplicants().catch((e) => console.error("[purge]", e)));
 
   const [{ data: companies }, { data: sites }, { data: cats }, { data: consents }, { data: docs }, { data: users },
     { data: requestCompanies }, { data: setting }, { data: repSetting }, { data: admins }] = await Promise.all([

@@ -780,3 +780,10 @@ select pg_temp.expect((public.get_my_account() -> 'company' ->> 'eudamed_srn') =
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000f3');
 select pg_temp.expect((public.get_my_order((select id from ord4)) ->> 'importer_srn') is null, 'seller does not see the SRN before the contract (buyer anonymous)');
 reset role;
+
+-- Rejected applicants: rejection time recorded for the deletion after 6 months (03.12.2026)
+insert into public.companies (name, country, status) values ('Rejected Co', 'Germany', 'applied');
+update public.companies set status = 'rejected' where name = 'Rejected Co';
+select pg_temp.expect((select rejected_at is not null from public.companies where name = 'Rejected Co'), 'rejection time recorded');
+update public.companies set status = 'applied' where name = 'Rejected Co';
+select pg_temp.expect((select rejected_at is null from public.companies where name = 'Rejected Co'), 'rejection time cleared when no longer rejected');
