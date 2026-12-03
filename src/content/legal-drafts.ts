@@ -457,7 +457,7 @@ export const SELLER_TERMS: LegalDoc = {
 };
 
 // Privacy policy of the partner portal (draft 03.12.2026). Filled from the actual setup: Netlify (hosting, functions in
-// US East), Vercel (temporary reserve), Supabase (database, sign-in, files; region Frankfurt), IONOS (e-mail),
+// US East; the Vercel reserve is left out because it is being deleted), Supabase (database, sign-in, files; region Frankfurt), IONOS (e-mail),
 // Mollie (subscription payments, once active), only the sign-in cookie, no analytics, fonts from our own server,
 // activity log deleted after 12 months (migration 20261108000010).
 export const PRIVACY_POLICY: LegalDoc = {
@@ -471,8 +471,7 @@ export const PRIVACY_POLICY: LegalDoc = {
       "A data protection officer is not required and has not been appointed.",
     ] },
     { title: "2. Hosting and server logs", paras: [
-      "The portal is hosted by Netlify, Inc., USA; the server functions run in data centres in the USA. As a temporary " +
-      "reserve, a copy of the portal also runs at Vercel Inc., USA. When pages are called, the hosting provider processes " +
+      "The portal is hosted by Netlify, Inc., USA; the server functions run in data centres in the USA. When pages are called, the hosting provider processes " +
       "the IP address, date and time, the page called, the referring page and information on browser and operating system " +
       "in order to deliver the pages and protect the service against attacks. Legal basis: Art. 6 (1) (f) GDPR " +
       "(legitimate interest in secure operation).",
@@ -536,9 +535,9 @@ export const PRIVACY_POLICY: LegalDoc = {
       "tax adviser for invoices and accounting, and by authorities and courts where we are legally obliged to disclose it.",
     ] },
     { title: "12. Transfers outside the EU", paras: [
-      "Netlify and Vercel are based in the USA and may process data there. The transfer is based on the EU-US Data " +
-      "Privacy Framework where the provider is certified under it, and otherwise on the EU standard contractual clauses " +
-      "(Art. 46 (2) (c) GDPR), which are part of the providers’ data processing agreements.",
+      "Netlify is based in the USA and processes data there. The transfer is based on the EU-US Data Privacy Framework " +
+      "where the provider is certified under it, and otherwise on the EU standard contractual clauses (Art. 46 (2) (c) " +
+      "GDPR), which are part of the provider’s data processing agreement.",
     ] },
     { title: "13. Storage period", paras: [
       "We store data for the duration of the membership and delete it after its end, unless we must keep it under " +
