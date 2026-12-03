@@ -356,11 +356,10 @@ export const SELLER_TERMS: LegalDoc = {
       "third parties, within 24 months after a buyer was first shown to them through the portal, with that buyer or its " +
       "affiliated companies outside the portal, on goods of the product categories of the portal (follow-up business). " +
       "Terms of use, section 12, second paragraph, applies accordingly.",
-      "The commission becomes due when the member contract is concluded. It remains owed if buyer and seller later cancel " +
-      "or do not perform the contract, unless the seller proves that the contract was not performed for reasons for which " +
-      "the seller is not responsible and that it received no payment. If the quantity is reduced by agreement before " +
-      "delivery, the commission is calculated on the reduced quantity, provided that the seller reports this in the " +
-      "portal without delay.",
+      "The commission is earned and becomes due when the member contract is concluded. It remains owed in full if the " +
+      "buyer does not pay, if buyer and seller later change, cancel or do not perform the contract, or if the quantity is " +
+      "reduced. The seller enforces its claims against the buyer itself; the risk of the buyer’s non-payment lies with " +
+      "the seller.",
       "The commission is a net amount plus value added tax where applicable (reverse charge procedure for sellers in " +
       "another EU member state with a valid VAT ID).",
     ] },
