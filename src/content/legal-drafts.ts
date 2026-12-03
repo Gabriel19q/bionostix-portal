@@ -24,7 +24,7 @@ export const TERMS_OF_USE: LegalDoc = {
       `The partner portal (“portal”) is operated by ${OPERATOR} (“Bionostix”, “we”).`,
       "The portal is a closed business-to-business marketplace for licensed pharmaceutical wholesalers, importers, " +
       "manufacturers, laboratories and comparable companies in the fields of medicinal products, in-vitro diagnostics, " +
-      "medical devices, food supplements and health products. It is open only to companies acting in their commercial or " +
+      "medical devices, food supplements and other medical products. It is open only to companies acting in their commercial or " +
       "professional capacity (§ 14 BGB), not to consumers.",
       "The contract between Bionostix and a member consists of: (a) any individual agreement in text form, (b) the seller " +
       "terms for sellers and the buyer terms for buyers, (c) these terms of use. In case of contradictions, they apply in " +
