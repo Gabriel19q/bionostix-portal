@@ -71,6 +71,7 @@ export function ApplicationForm({ defaultName = "", withAccount = false }: { def
     [wantsBuy, wantsSell, buyCats, sellCats, sites],
   );
   const sellsIvd = wantsSell && sellCats.includes("ivd");
+  const buysIvd = wantsBuy && buyCats.includes("ivd");
   const inEu = EU_COUNTRIES.includes(country);
 
   async function onSubmit(e: React.FormEvent) {
@@ -90,7 +91,7 @@ export function ApplicationForm({ defaultName = "", withAccount = false }: { def
       buy_categories: wantsBuy ? buyCats : [],
       sell_categories: wantsSell ? sellCats : [],
       sites,
-      eudamed_srn: sellsIvd && inEu ? srn : null,
+      eudamed_srn: (sellsIvd || buysIvd) && inEu ? srn : null,
       ivdr_confirmed: sellsIvd ? ivdr : false,
       version: LEGAL_VERSION,
       consents: { terms, confidentiality, commission: wantsSell && commission, newsletter },
@@ -284,17 +285,16 @@ export function ApplicationForm({ defaultName = "", withAccount = false }: { def
           </div>
         </section>
 
-        {/* Seller profile */}
-        {sellsIvd && (
+        {/* IVD: optional SRN for buyers and sellers, IVDR confirmation for sellers */}
+        {(sellsIvd || buysIvd) && (inEu || sellsIvd) && (
           <section className="space-y-4">
             <h2 className="font-bold">IVD</h2>
-            {sellsIvd && (
-              <>
-                {inEu && <div>
+            {inEu && <div>
                   <label className="label" htmlFor="srn">EUDAMED registration number (SRN)</label>
                   <input id="srn" className="input" value={srn} onChange={(e) => setSrn(e.target.value)} placeholder="e.g. DE-MF-000012345" />
-                  <p className="mt-1 text-xs text-slate-500">Only if you are a manufacturer, importer or authorised representative of IVDs.</p>
+                  <p className="mt-1 text-xs text-slate-500">Optional, if you have one (manufacturers, importers, authorised representatives). Needed when you order IVDs from outside the EEA.</p>
                 </div>}
+            {sellsIvd && (
                 <label className="flex items-start gap-2 text-sm">
                   <input type="checkbox" className="mt-1" checked={ivdr} onChange={(e) => setIvdr(e.target.checked)} required />
                   <span>
@@ -303,7 +303,6 @@ export function ApplicationForm({ defaultName = "", withAccount = false }: { def
                     keeping storage and transport conditions. <span className="text-danger">*</span>
                   </span>
                 </label>
-              </>
             )}
           </section>
         )}

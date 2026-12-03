@@ -19,7 +19,8 @@ Pharmaceuticals, IVD, Food supplements, Medical products (bis 02.12.2026 „Heal
 - Nachweise (Upload, Drag & Drop oder Dateiauswahl):
   - Alle: Handelsregisterauszug oder Gewerbeanmeldung, USt-IdNr.
   - Pharma: Verkäufer Großhandels- oder Herstellungserlaubnis (Pflicht), GDP-Zertifikat (freiwillig); Käufer Großhandelserlaubnis bzw. Importlizenz (Pflicht).
-  - IVD: Verkäufer Häkchen „Händlerpflichten nach IVDR erfüllt“ (Pflicht), EUDAMED-SRN falls Hersteller/Importeur, ISO 13485 (freiwillig); Käufer: kein zusätzlicher Nachweis (Importregeln im Zielland sind Sache des Käufers; deutsche Verkäufer müssen bei IVD keine Abnahmeberechtigung prüfen, Abgabebeschränkung der MPAV seit 20.02.2025 aufgehoben).
+  - IVD (Stand 03.12.2026): Verkäufer Häkchen „Händlerpflichten nach Art. 14 IVDR erfüllt“ (Pflicht), ISO 13485 (freiwillig; reine Händler brauchen es nicht). EUDAMED-SRN freiwillig für Käufer und Verkäufer mit IVD (in der EU). Käufer: kein Häkchen, kein zusätzlicher Nachweis (Entscheidung Jan 03.12.2026). Rechtslage: Händler brauchen keine Erlaubnis, kein ISO-Zertifikat, keine Registrierung (weder national noch EUDAMED). Die MPAV-Änderung vom 20.02.2025 hat nur die Sonderregel für Selbsttests auf Krankheitserreger aufgehoben; § 4 MPAV (Produkte nicht für Laien nur an Fachkreise) gilt weiter – unsere Käufer sind Fachhändler/Labore, daher kein eigener Nachweis.
+  - IVD-Import (03.12.2026): Bestellt jemand ein IVD-Listing eines Verkäufers außerhalb des EWR mit Lieferland im EWR, ist die EUDAMED-SRN des Importeurs in der Bestellmaske Pflicht (Art. 13, 28 IVDR). Geprüft in `submit_order`; gespeichert an der Bestellung, für den Verkäufer erst nach Vertragsschluss sichtbar; wird in die Firma übernommen, wenn dort noch keine steht. Herkunft = Land der Verkäuferfirma.
   - Nahrungsergänzung: Registrierung als Lebensmittelunternehmen (freiwillig).
   - Gesundheitsprodukte: keine zusätzlichen Nachweise.
   - (Vom Anwalt bzw. der Behörde zu bestätigen.)
@@ -118,7 +119,7 @@ Jede Etappe zuerst als Vorschau (Pull Request), Freigabe durch die Inhaber.
 - **Registrierung: Nachweise und Anforderungen je Rolle und Bereich festlegen** (welche Dokumente Pflicht/freiwillig sind, Bezeichnungen). Die Liste der eingereichten Dokumente auf der Seite „Application is being reviewed“ bleibt; ein Nachreichen dort gibt es nicht mehr.
 - **Dokumente je Angebot** („Documents available on request“): Excel „Bionostix-Dokumente-je-Bereich.xlsx“ durchgehen (x je Bereich), danach zeigt das Portal je Bereich nur die passenden.
 - Screenshot-PDF Etappe 1 durchsehen und Änderungswünsche sammeln.
-- **IVD bei der Anmeldung prüfen:** Was soll das Häkchen „Händlerpflichten nach IVDR“ genau bestätigen, und welche Dokumente müssen IVD-Käufer und IVD-Verkäufer vorlegen (EUDAMED, ISO 13485 usw.)?
+- IVD bei der Anmeldung: geklärt 03.12.2026 (siehe Nachweise IVD). Offen für den Anwalt: Sprache der Gebrauchsanweisung bei Profi-IVD, Medizinprodukteberater (§ 83 MPDG).
 - Erledigt 25.11.2026: Netlify `SUPABASE_SERVICE_ROLE_KEY`, `SMTP_USER`, `SMTP_PASS` eingetragen, `EMAIL_FROM` gelöscht; Supabase Custom SMTP mit info@ eingerichtet. E-Mail-Versand noch testen.
 - **Testen** nach der Übergabe-Seite (Testanleitung), Testfirmen mit „TEST“ im Namen; danach Testdaten löschen lassen.
 - **Mollie-Konto** für Bionostix Germany anlegen (für Etappe 3); Test-Schlüssel dann selbst in Netlify eintragen (Claude sagt, wo).

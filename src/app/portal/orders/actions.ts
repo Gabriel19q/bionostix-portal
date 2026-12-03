@@ -54,6 +54,7 @@ function friendly(message: string) {
     "does not accept price proposals": "The seller does not accept price proposals for this offer.",
     "price proposal must be below": "Your price proposal must be above 0 and below the listed price.",
     "invalid counter-offer": "Please enter a valid quantity and price.",
+    "importer srn required": "This IVD comes from outside the EEA: please enter the EUDAMED SRN of the importer.",
   };
   return Object.entries(known).find(([k]) => message.includes(k))?.[1] ?? "Something went wrong. Please try again.";
 }
@@ -73,6 +74,7 @@ export async function submitOrderAction(formData: FormData) {
       needed_by: /^\d{4}-\d{2}-\d{2}$/.test(neededBy) ? neededBy : null,
       required_documents: formData.getAll("required_documents").map(String),
       comment: text(formData.get("comment"), 2000),
+      importer_srn: text(formData.get("importer_srn"), 40),
     },
   });
   if (error) redirect(`/portal/catalog/${listingId}?error=${encodeURIComponent(friendly(error.message))}`);

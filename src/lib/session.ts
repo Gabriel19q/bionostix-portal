@@ -28,7 +28,7 @@ export type MyAccount = {
   company: {
     id: string; name: string; status: MyCompany["status"]; wants_buy: boolean; wants_sell: boolean;
     buy_status: "applied" | "approved" | "rejected" | null; sell_status: "applied" | "approved" | "rejected" | null;
-    seller_code: string | null; company_no: string | null; seller_description: string | null; commission_pct: number | null; commission_confirmed?: boolean | null;
+    seller_code: string | null; company_no: string | null; seller_description: string | null; commission_pct: number | null; commission_confirmed?: boolean | null; eudamed_srn?: string | null;
     contact_name: string | null; address?: string | null; vat_id?: string | null; contact_email?: string | null;
     contact_phone?: string | null; country?: string; member_since?: string | null;
     contact_rep?: { name?: string; email?: string; phone?: string } | null;

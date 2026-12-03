@@ -47,3 +47,6 @@ export const EU_COUNTRIES = [
   "Germany", "Greece", "Hungary", "Ireland", "Italy", "Latvia", "Lithuania", "Luxembourg", "Malta", "Netherlands",
   "Poland", "Portugal", "Romania", "Slovakia", "Slovenia", "Spain", "Sweden",
 ];
+
+// European Economic Area: EU plus Iceland, Liechtenstein, Norway (the IVDR applies here; same list as is_eea_country in the database)
+export const EEA_COUNTRIES = [...EU_COUNTRIES, "Iceland", "Liechtenstein", "Norway"];

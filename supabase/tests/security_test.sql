@@ -741,3 +741,28 @@ select pg_temp.expect_error($$select public.save_listings(jsonb_build_array((sel
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000f2');
 select pg_temp.expect_error($$select public.confirm_my_commission(2)$$, 'buyer cannot confirm a commission');
 reset role;
+
+-- EUDAMED SRN for IVD imports (03.12.2026): IVD from a seller outside the EEA delivered into the EEA needs the importer's SRN
+update public.companies set country = 'Egypt' where name = 'Seller Two';
+insert into public.company_categories (company_id, role, category, status)
+select id, 'buy', 'ivd', 'approved' from public.companies where name = 'Buyer Two';
+insert into public.listings (seller_company_id, category, product_name, brand, units_per_pack, unit,
+  packaging_language, quantity, price, expiry_date, incoterm, incoterm_place, valid_until)
+select id, 'ivd', 'Import IVD test', 'X', 25, 'tests', 'English', 100, 3, current_date + 400,
+  'EXW', 'Cairo', current_date + 30 from public.companies where name = 'Seller Two';
+create temp table ivd_req as select jsonb_build_object('listing_id', (select id from public.listings where product_name = 'Import IVD test'),
+  'quantity', 10) as o;
+grant select on ivd_req to authenticated;
+create temp table ord4 (id uuid);
+grant all on ord4 to authenticated;
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000f2');
+select pg_temp.expect_error($$select public.submit_order((select o from ivd_req) || '{"delivery_country":"Germany"}')$$, 'IVD import into the EEA needs the importer SRN');
+select pg_temp.expect((public.get_my_order(public.submit_order((select o from ivd_req) || '{"delivery_country":"Iraq","importer_srn":"XX"}')) ->> 'importer_srn') is null,
+  'no SRN needed or stored for delivery outside the EEA');
+insert into ord4 select public.submit_order((select o from ivd_req) || '{"delivery_country":"Germany","importer_srn":"DE-IM-000012345"}');
+select pg_temp.expect((public.get_my_order((select id from ord4)) ->> 'importer_srn') = 'DE-IM-000012345', 'buyer sees the importer SRN of the order');
+select pg_temp.expect((public.get_my_account() -> 'company' ->> 'eudamed_srn') = 'DE-IM-000012345', 'SRN copied to the buyer company');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000f3');
+select pg_temp.expect((public.get_my_order((select id from ord4)) ->> 'importer_srn') is null, 'seller does not see the SRN before the contract (buyer anonymous)');
+reset role;

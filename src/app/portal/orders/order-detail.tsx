@@ -145,6 +145,7 @@ export async function OrderDetail({ id, side, sent, error }: { id: string; side:
             <div><dt className="text-xs font-bold text-slate-600">Packaging</dt><dd>{p.packaging_language ?? "–"}</dd></div>
             <div><dt className="text-xs font-bold text-slate-600">Delivery country</dt><dd>{o.delivery_country}</dd></div>
             <div><dt className="text-xs font-bold text-slate-600">Final destination</dt><dd>{o.final_destination ?? "Not specified"}</dd></div>
+            {o.importer_srn && <div><dt className="text-xs font-bold text-slate-600">Importer (EUDAMED SRN)</dt><dd>{o.importer_srn}</dd></div>}
             <div><dt className="text-xs font-bold text-slate-600">Needed by</dt><dd>{o.needed_by ? displayDate(o.needed_by) : "–"}</dd></div>
             <div><dt className="text-xs font-bold text-slate-600">Required documents</dt><dd>{o.required_documents.join(", ") || "–"}</dd></div>
             {o.tracking && <div><dt className="text-xs font-bold text-slate-600">Tracking</dt><dd>{o.tracking}</dd></div>}

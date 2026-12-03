@@ -2,12 +2,13 @@ import { RequiredDocs } from "./required-docs";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getSession, isApprovedBuyer } from "@/lib/session";
-import { COUNTRIES, matchCountry } from "@/lib/countries";
+import { EEA_COUNTRIES, matchCountry } from "@/lib/countries";
 import { displayDate, eur } from "@/lib/format";
 import { offerHeading, offerSpec, type MarketOffer } from "@/lib/market";
 import { SubmitButton } from "@/components/submit-button";
 import { submitOrderAction } from "../../orders/actions";
 import { ProposalInput } from "./proposal-input";
+import { DeliveryFields } from "./delivery-fields";
 
 // Binding request to one offer (SPEC.md "Anfrage und Vertrag", step 1)
 export default async function SendRequestPage({ params, searchParams }: {
@@ -58,21 +59,8 @@ export default async function SendRequestPage({ params, searchParams }: {
             <label className="label" htmlFor="needed_by">Latest delivery date</label>
             <input id="needed_by" name="needed_by" type="date" className="input" min={tomorrow} />
           </div>
-          <div>
-            <label className="label" htmlFor="delivery_country">Delivery country <span className="text-danger">*</span></label>
-            <select id="delivery_country" name="delivery_country" className="input" required defaultValue={home}>
-              <option value="">Please choose</option>
-              {COUNTRIES.map((c) => <option key={c}>{c}</option>)}
-            </select>
-          </div>
-          <div>
-            <label className="label" htmlFor="final_destination">Final destination (end market)</label>
-            <select id="final_destination" name="final_destination" className="input" defaultValue="">
-              <option value="">Not specified</option>
-              {COUNTRIES.map((c) => <option key={c}>{c}</option>)}
-            </select>
-            <p className="mt-1 text-xs text-slate-500">Optional: the country where the goods will finally be sold</p>
-          </div>
+          <DeliveryFields home={home} companySrn={account?.company.eudamed_srn ?? ""}
+            ivdFromOutsideEea={o.category === "ivd" && !EEA_COUNTRIES.includes(o.seller_country)} />
         </div>
         <RequiredDocs offered={o.documents_available ?? []} />
         <div>
