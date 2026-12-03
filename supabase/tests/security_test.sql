@@ -351,11 +351,11 @@ insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000f2', 'buyer2@example.test');
 set role authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000f1');
-select pg_temp.expect_error($$select public.apply_for_access_v2('{"name":"Seller Co","contact_name":"S","phone":"+49 711 123456","wants_sell":true,"version":"t1","sites":[{"country":"Germany"}],"sell_categories":["pharma"],"seller_description":"EU wholesaler with broad portfolio","consents":{"terms":true,"confidentiality":true}}'::jsonb)$$, 'seller without commission consent');
+select pg_temp.expect_error($$select public.apply_for_access_v2('{"name":"Seller Co","contact_name":"S","phone":"+49 711 123456","wants_buy":true,"version":"t1","sites":[{"country":"Germany"}],"buy_categories":["pharma"],"consents":{"terms":true,"confidentiality":true}}'::jsonb)$$, 'buyer without accepting the buyer terms');
 select pg_temp.expect_error($$select public.apply_for_access_v2('{"name":"Seller Co","contact_name":"S","phone":"+49 711 123456","wants_sell":true,"version":"t1","sites":[{"country":"Germany"}],"sell_categories":["ivd"],"seller_description":"EU wholesaler with broad portfolio","consents":{"terms":true,"confidentiality":true,"commission":true}}'::jsonb)$$, 'IVD seller without IVDR confirmation');
 select pg_temp.expect_error($$select public.apply_for_access_v2('{"name":"Seller Co","contact_name":"S","phone":"+49 711 123456","wants_sell":true,"version":"t1","sites":[],"sell_categories":["pharma"],"seller_description":"EU wholesaler with broad portfolio","consents":{"terms":true,"confidentiality":true,"commission":true}}'::jsonb)$$, 'no site');
 select pg_temp.expect_error($$select public.apply_for_access_v2('{"name":"Seller Co","contact_name":"S","phone":"+49 711 123456","wants_sell":true,"version":"t1","sites":[{"country":"Germany"}],"sell_categories":["weapons"],"seller_description":"EU wholesaler with broad portfolio","consents":{"terms":true,"confidentiality":true,"commission":true}}'::jsonb)$$, 'unknown category');
-select public.apply_for_access_v2('{"name":"Seller Co","contact_name":"S","phone":"+49 711 123456","wants_buy":true,"wants_sell":true,"version":"t1","sites":[{"country":"Germany","address":"A 1"},{"country":"Austria"}],"buy_categories":["pharma"],"sell_categories":["pharma","ivd","supplements"],"ivdr_confirmed":true,"seller_description":"EU wholesaler with broad portfolio","consents":{"terms":true,"confidentiality":true,"commission":true,"newsletter":true}}'::jsonb);
+select public.apply_for_access_v2('{"name":"Seller Co","contact_name":"S","phone":"+49 711 123456","wants_buy":true,"wants_sell":true,"version":"t1","sites":[{"country":"Germany","address":"A 1"},{"country":"Austria"}],"buy_categories":["pharma"],"sell_categories":["pharma","ivd","supplements"],"ivdr_confirmed":true,"seller_description":"EU wholesaler with broad portfolio","consents":{"terms":true,"confidentiality":true,"buyer_terms":true,"newsletter":true}}'::jsonb);
 select pg_temp.expect((public.get_my_account() -> 'company' ->> 'seller_code') ~ '^#[0-9]{5}$', 'seller gets anonymous number #12345');
 select pg_temp.expect((public.get_my_account() -> 'company' ->> 'company_no') = (public.get_my_account() -> 'company' ->> 'seller_code'), 'seller: company number = seller number');
 select pg_temp.expect(jsonb_array_length(public.get_my_account() -> 'sites') = 2, 'two sites stored');
@@ -373,7 +373,7 @@ select public.add_company_document_v2('company/' || public.my_company_id() || '/
   ((public.get_my_account() -> 'sites' -> 0 ->> 'id'))::uuid, 'pharma');
 select pg_temp.expect(jsonb_array_length(public.get_my_account() -> 'documents') = 1, 'document registered');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000f2');
-select public.apply_for_access_v2('{"name":"Buyer Two","contact_name":"B","phone":"+964 770 1234567","wants_buy":true,"version":"t1","sites":[{"country":"Iraq"}],"buy_categories":["pharma","supplements"],"consents":{"terms":true,"confidentiality":true}}'::jsonb);
+select public.apply_for_access_v2('{"name":"Buyer Two","contact_name":"B","phone":"+964 770 1234567","wants_buy":true,"version":"t1","sites":[{"country":"Iraq"}],"buy_categories":["pharma","supplements"],"consents":{"terms":true,"confidentiality":true,"buyer_terms":true}}'::jsonb);
 select pg_temp.expect((public.get_my_account() -> 'company' ->> 'seller_code') is null, 'buyer has no seller code');
 select pg_temp.expect((public.get_my_account() -> 'company' ->> 'company_no') ~ '^#[0-9]{5}$', 'buyer has a company number #12345');
 select pg_temp.expect(public.get_my_account() ->> 'newsletter' is null, 'no newsletter consent without tick');
@@ -385,7 +385,8 @@ set role authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000f2');
 select pg_temp.expect_error($$select public.add_company_document_v2('company/' || public.my_company_id() || '/y.pdf','y.pdf','import_licence',(select id from other_site))$$, 'site of another company');
 reset role;
-select pg_temp.expect((select count(*) from public.consents where kind = 'commission') = 1, 'commission consent only for seller');
+select pg_temp.expect((select count(*) from public.consents where kind = 'commission') = 0, 'seller terms are not accepted at registration');
+select pg_temp.expect((select count(*) from public.consents where kind = 'buyer_terms') = 2, 'buyer terms accepted by both buyers at registration');
 select pg_temp.expect((select count(*) from public.consents where kind = 'newsletter' and confirmed_at is not null) = 1, 'newsletter consent confirmed once');
 set role anon;
 select pg_temp.expect_error($$select public.get_my_account()$$, 'anon cannot call get_my_account');
@@ -431,8 +432,10 @@ select pg_temp.as_user('00000000-0000-0000-0000-0000000000f2');
 select pg_temp.expect_error($$select public.save_listings(jsonb_build_array((select o from good_offer)))$$, 'buyer cannot list offers');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000f1');
 select pg_temp.expect_error($$select public.save_listings(jsonb_build_array((select o from good_offer)))$$, 'no publishing before the commission is confirmed');
-select pg_temp.expect_error($$select public.confirm_my_commission(2.0)$$, 'only the rate entered by Bionostix can be confirmed');
-select public.confirm_my_commission(2.5);
+select pg_temp.expect_error($$select public.confirm_my_commission(2.5)$$, 'old confirmation function no longer callable');
+select pg_temp.expect_error($$select public.accept_seller_terms(2.0, 't1')$$, 'only the rate entered by Bionostix can be confirmed');
+select pg_temp.expect_error($$select public.accept_seller_terms(2.5, '')$$, 'seller terms need a version');
+select public.accept_seller_terms(2.5, 't1');
 select pg_temp.expect((public.get_my_account() -> 'company' ->> 'commission_confirmed')::boolean, 'seller confirmed the commission');
 select pg_temp.expect(public.save_listings(jsonb_build_array((select o from good_offer))) = 1, 'approved seller saves an offer');
 select pg_temp.expect(jsonb_array_length(public.get_my_listings()) = 1, 'seller sees own offer');
@@ -471,7 +474,7 @@ select pg_temp.expect((select status from public.listings limit 1) = 'ended', 'o
 
 -- Registration on one page: application in metadata, files in pending/<user>/ --------
 insert into auth.users (id, email, raw_user_meta_data) values ('00000000-0000-0000-0000-0000000000f4', 'onepage@example.test',
-  '{"full_name":"One Page","application":{"name":"One Page Co","contact_name":"O","phone":"+49 711 777777","wants_buy":true,"wants_sell":true,"version":"t1","sites":[{"country":"Germany"},{"country":"Iraq"}],"buy_categories":["pharma"],"sell_categories":["supplements"],"consents":{"terms":true,"confidentiality":true,"commission":true}}}');
+  '{"full_name":"One Page","application":{"name":"One Page Co","contact_name":"O","phone":"+49 711 777777","wants_buy":true,"wants_sell":true,"version":"t1","sites":[{"country":"Germany"},{"country":"Iraq"}],"buy_categories":["pharma"],"sell_categories":["supplements"],"consents":{"terms":true,"confidentiality":true,"buyer_terms":true}}}');
 insert into auth.users (id, email, email_confirmed_at) values ('00000000-0000-0000-0000-0000000000f5', 'old@example.test', now());
 set role anon;
 insert into storage.objects (bucket_id, name) values ('documents', 'pending/00000000-0000-0000-0000-0000000000f4/wholesale_licence__1__pharma__1700000000-licence.pdf');
@@ -733,13 +736,14 @@ set role anon;
 select pg_temp.expect_error($$select public.get_standard_commission()$$, 'standard rate not readable without login');
 reset role;
 select pg_temp.expect((select count(*) from public.consents where kind = 'commission_rate' and version = '2.50 %') = 1, 'confirmed rate stored as consent');
+select pg_temp.expect((select count(*) from public.consents where kind = 'commission' and version = 't1') = 1, 'seller terms accepted after approval');
 update public.companies set commission_pct = 2 where name = 'Seller Co';
 set role authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000f1');
 select pg_temp.expect(not (public.get_my_account() -> 'company' ->> 'commission_confirmed')::boolean, 'changed rate needs a new confirmation');
 select pg_temp.expect_error($$select public.save_listings(jsonb_build_array((select o from good_offer)))$$, 'no publishing until the new rate is confirmed');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000f2');
-select pg_temp.expect_error($$select public.confirm_my_commission(2)$$, 'buyer cannot confirm a commission');
+select pg_temp.expect_error($$select public.accept_seller_terms(2, 't1')$$, 'buyer cannot accept seller terms or confirm a commission');
 reset role;
 
 -- EUDAMED SRN for IVD imports (03.12.2026): IVD from a seller outside the EEA delivered into the EEA needs the importer's SRN

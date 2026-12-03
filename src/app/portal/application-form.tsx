@@ -63,7 +63,7 @@ export function ApplicationForm({ defaultName = "", withAccount = false }: { def
   const [files, setFiles] = useState<Record<string, File | null>>({});
   const [terms, setTerms] = useState(false);
   const [confidentiality, setConfidentiality] = useState(false);
-  const [commission, setCommission] = useState(false);
+  const [buyerTerms, setBuyerTerms] = useState(false);
   const [newsletter, setNewsletter] = useState(false);
 
   const slots = useMemo(
@@ -94,7 +94,7 @@ export function ApplicationForm({ defaultName = "", withAccount = false }: { def
       eudamed_srn: (sellsIvd || buysIvd) && inEu ? srn : null,
       ivdr_confirmed: sellsIvd ? ivdr : false,
       version: LEGAL_VERSION,
-      consents: { terms, confidentiality, commission: wantsSell && commission, newsletter },
+      consents: { terms, confidentiality, buyer_terms: wantsBuy && buyerTerms, newsletter },
     };
     try {
       if (withAccount) {
@@ -330,15 +330,20 @@ export function ApplicationForm({ defaultName = "", withAccount = false }: { def
               the confidentiality and non-circumvention agreement. <span className="text-danger">*</span>
             </span>
           </label>
-          {wantsSell && (
+          {wantsBuy && (
             <label className="flex items-start gap-2">
-              <input type="checkbox" className="mt-1" required checked={commission} onChange={(e) => setCommission(e.target.checked)} />
+              <input type="checkbox" className="mt-1" required checked={buyerTerms} onChange={(e) => setBuyerTerms(e.target.checked)} />
               <span>
-                I accept the <Link href="/commission-agreement" target="_blank" className="text-brand-600 underline">seller
-                terms</Link>. The commission on contracts concluded through the portal is agreed individually with
-                Bionostix Germany before your seller access is activated. <span className="text-danger">*</span>
+                I accept the <Link href="/buyer-terms" target="_blank" className="text-brand-600 underline">buyer terms</Link>,
+                including the subscription. <span className="text-danger">*</span>
               </span>
             </label>
+          )}
+          {wantsSell && (
+            <p className="text-xs text-slate-600">
+              Selling: after verifying your company, Bionostix Germany agrees the seller terms with you. You accept them in the
+              portal at your first sign-in after approval, before you publish listings.
+            </p>
           )}
           <label className="flex items-start gap-2">
             <input type="checkbox" className="mt-1" checked={newsletter} onChange={(e) => setNewsletter(e.target.checked)} />

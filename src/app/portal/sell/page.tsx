@@ -49,7 +49,8 @@ export default async function MyOffersPage({ searchParams }: { searchParams: Pro
           <Link href="/portal/sell/upload" className="btn-primary">+ Upload your list</Link>
         </div>
       </div>
-      {commission === "confirmed" && <p className="notice-success">Thank you, your commission is confirmed. You can now publish listings.</p>}
+      {commission === "confirmed" && <p className="notice-success">Thank you, you accepted the seller terms and confirmed your commission. You can now publish listings.</p>}
+      {commission === "terms" && <p className="notice-error">Please tick the box to accept the seller terms.</p>}
       {commission === "changed" && <p className="notice-error">The commission has changed in the meantime. Please check and confirm it again.</p>}
       <CommissionNotice pct={account?.company.commission_pct} confirmed={account?.company.commission_confirmed} />
       {listings.some((l) => l.status === "draft") && (

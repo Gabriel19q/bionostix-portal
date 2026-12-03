@@ -20,7 +20,7 @@ export async function sendApplicationEmails(supabase: SupabaseClient, email: str
   const acceptedAt = new Date().toLocaleString("en-GB", { timeZone: "Europe/Berlin", dateStyle: "long", timeStyle: "short" });
 
   await sendEmail({ to: adminEmails(), ...emails.newApplication(c.name, account?.sites?.[0]?.country ?? "", roles, c.id) });
-  await sendEmail({ to: [email], ...emails.agreementsAccepted(name, LEGAL_VERSION, `${acceptedAt} (Berlin time)`, c.wants_sell) });
+  await sendEmail({ to: [email], ...emails.agreementsAccepted(name, LEGAL_VERSION, `${acceptedAt} (Berlin time)`, c.wants_buy, c.wants_sell) });
   const { data: token } = await supabase.rpc("get_newsletter_token");
   if (typeof token === "string" && token) {
     await sendEmail({ to: [email], ...emails.newsletterConfirm(name, token) });

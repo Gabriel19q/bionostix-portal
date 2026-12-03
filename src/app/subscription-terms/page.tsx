@@ -1,10 +1,6 @@
-import type { Metadata } from "next";
-import { LegalDocPage } from "@/components/legal-doc";
-import { SUBSCRIPTION_TERMS } from "@/content/legal-drafts";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Subscription terms · Bionostix Germany" };
-
-// Draft text (02.12.2026). The subscription itself starts with stage 3 (SPEC.md, Abo für Käufer).
+// The subscription terms are part of the buyer terms since 03.12.2026.
 export default function SubscriptionTermsPage() {
-  return <LegalDocPage doc={SUBSCRIPTION_TERMS} />;
+  redirect("/buyer-terms");
 }

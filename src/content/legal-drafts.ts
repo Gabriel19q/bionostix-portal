@@ -1,219 +1,403 @@
-// Draft legal texts of the partner portal (02.12.2026), written as a basis for the lawyer (SPEC.md, "Vom Anwalt zu klären").
-// Not yet in force: the pages show them with a "draft" notice. When the lawyer's final text arrives, replace the
-// sections here and change LEGAL_VERSION in src/lib/legal.ts (users then accept the new version).
-// Commission rates are never part of these texts: each seller's rate is agreed individually (SPEC.md, Provision individuell).
+// Draft legal texts of the partner portal (version draft-2026-12-03). Not yet in force: the pages show them with a
+// "draft" notice. When a text is final, change it here and change LEGAL_VERSION in src/lib/legal.ts (users then accept
+// the new version).
+// Structure (decided 03.12.2026, SPEC.md "Rechtstexte"):
+// - Terms of use: every member, accepted at registration (incl. confidentiality and non-circumvention).
+// - Buyer terms (incl. subscription): buyers, accepted at registration.
+// - Seller terms: sellers, accepted at the first sign-in after approval together with the commission rate agreed
+//   individually. The seller terms page is not linked publicly; the terms of use never mention seller fees.
 import { COMPANY } from "@/content/company";
 
 export type LegalSection = { id?: string; title: string; paras: string[] };
 export type LegalDoc = { title: string; intro: string; sections: LegalSection[] };
 
 const OPERATOR = `${COMPANY.owner}, trading as “${COMPANY.name}”, ${COMPANY.street}, ${COMPANY.city}, ${COMPANY.country}`;
+const EMAIL = COMPANY.email;
 
 export const TERMS_OF_USE: LegalDoc = {
   title: "Terms of use",
-  intro: "These terms apply to every company using the Bionostix Germany partner portal, as buyer, seller or both. " +
-    "They include the confidentiality and non-circumvention agreement (sections 9 and 10).",
+  intro: "These terms of use apply to every company that uses the Bionostix Germany partner portal, as buyer, seller or " +
+    "both. They include the confidentiality and non-circumvention agreement (sections 11 and 12). Buyers additionally " +
+    "accept the buyer terms; sellers additionally conclude the seller terms with Bionostix.",
   sections: [
-    { title: "1. Operator and scope", paras: [
-      `The partner portal (“portal”) is operated by ${OPERATOR} (“Bionostix”).`,
-      "The portal is a business-to-business marketplace for licensed pharmaceutical wholesalers, importers, manufacturers and " +
-      "comparable companies in the fields of pharmaceuticals, in-vitro diagnostics, food supplements and health products. " +
-      "It is not open to consumers. Each company using the portal is a “member”.",
-      "Sellers additionally accept the seller terms, buyers the subscription terms. Terms of members that differ from these " +
-      "terms do not apply, even if Bionostix does not object to them.",
+    { title: "1. Operator, scope and contract documents", paras: [
+      `The partner portal (“portal”) is operated by ${OPERATOR} (“Bionostix”, “we”).`,
+      "The portal is a closed business-to-business marketplace for licensed pharmaceutical wholesalers, importers, " +
+      "manufacturers, laboratories and comparable companies in the fields of medicinal products, in-vitro diagnostics, " +
+      "medical devices, food supplements and health products. It is open only to companies acting in their commercial or " +
+      "professional capacity (§ 14 BGB), not to consumers.",
+      "The contract between Bionostix and a member consists of: (a) any individual agreement in text form, (b) the seller " +
+      "terms for sellers and the buyer terms for buyers, (c) these terms of use. In case of contradictions, they apply in " +
+      "this order. General terms of a member do not apply, even if Bionostix does not object to them or accepts a service " +
+      "without reservation.",
+      "These terms are written in English. Translations are for information only; the English version is binding.",
     ] },
-    { title: "2. Registration and verification", paras: [
-      "Members register with true and complete information about the company, its sites and its licences, and keep this " +
-      "information up to date, in particular expiry dates of licences.",
-      "Bionostix checks each company and approves roles (buying, selling), product categories and sites separately. There is " +
-      "no right to approval. Bionostix may ask for further documents and may suspend access if documents expire, information " +
-      "turns out to be false or these terms are breached.",
-      "Access data must be kept secret. Each member is responsible for the actions of its users.",
+    { title: "2. Definitions", paras: [
+      "“Member”: a company approved by Bionostix for the portal. “Buyer” / “seller”: a member approved for buying / " +
+      "selling in at least one product category. “User”: a person a member allows to use the portal on its behalf.",
+      "“Listing”: an offer of goods published by a seller. “Search request”: a description of goods a buyer wants to buy. " +
+      "“Request”: a buyer’s order for a listing. “Counter-offer”: a seller’s answer to a request that changes it. " +
+      "“Member contract”: a contract on goods between a buyer and a seller concluded through the portal.",
+      "“Affiliated company”: a company affiliated with a member within the meaning of §§ 15 et seq. of the German Stock " +
+      "Corporation Act (AktG).",
     ] },
-    { title: "3. Role of Bionostix", paras: [
-      "Bionostix provides the portal and checks members and their licences. Bionostix is not the seller or buyer of the " +
-      "goods and does not become a party to contracts concluded between members.",
-      "Sellers are solely responsible for their listings, the products, their quality, regulatory status and documents, and " +
-      "for delivery. Buyers are solely responsible for payment and for the lawful import, storage, distribution and use of " +
-      "the products in the delivery country and the final destination.",
-      "Bionostix does not handle payments between members.",
+    { title: "3. Registration, verification and access", paras: [
+      "Applicants register with true, complete and current information about the company, its sites, its licences and " +
+      "the persons acting for it, and upload the requested documents. Members keep this information up to date and " +
+      "inform Bionostix without delay if a licence is revoked, suspended, restricted or expires.",
+      "Bionostix checks each applicant and approves roles (buying, selling), product categories and sites separately. " +
+      "There is no right to approval. Bionostix may ask for further documents at any time, also after approval.",
+      "Each member is responsible for the actions of its users and keeps access data secret. Declarations made in the " +
+      "portal with a member’s access data are attributed to the member. A member informs Bionostix without delay if it " +
+      "suspects misuse of its access.",
     ] },
-    { title: "4. Listings, requests and conclusion of contract", paras: [
-      "Listings are a non-binding invitation to order. A buyer’s request for a listing is a binding offer to buy on the terms " +
-      "shown, or at the price proposed by the buyer. The buyer can withdraw it until the seller answers.",
-      "The seller answers the request in the portal by accepting it, declining it or making a counter-offer (for example a " +
-      "different quantity or price). If the seller accepts, the contract is concluded directly between buyer and seller.",
-      "A counter-offer rejects the buyer’s request and is a new binding offer of the seller to the buyer, on the terms of the " +
-      "request as changed by the counter-offer. The seller is bound by it until the buyer answers it in the portal. The " +
-      "contract is only concluded when the buyer accepts the counter-offer in the portal; if the buyer declines it, the " +
+    { title: "4. Role of Bionostix", paras: [
+      "Bionostix provides the portal, verifies members and brings buyers and sellers together. Bionostix is not the seller " +
+      "or buyer of goods, does not become a party to member contracts and does not represent either side.",
+      "Bionostix does not handle payments between members and does not check goods, their quality, documents or " +
+      "delivery. Sellers are responsible for their listings and goods, buyers for payment and for the lawful import, " +
+      "storage, distribution and use of the goods.",
+      "The verification of members by Bionostix is a service to the members. It does not replace the checks each member " +
+      "must carry out itself by law, in particular the qualification of customers and suppliers under good distribution " +
+      "practice (GDP) and the checks of distributors and importers under the IVDR and MDR.",
+    ] },
+    { title: "5. Listings, requests and conclusion of member contracts", paras: [
+      "Listings are not offers in the legal sense but an invitation to the buyer to make an offer.",
+      "A request is a binding offer of the buyer to buy the goods on the terms shown in the listing, in the quantity, at " +
+      "the price (or the lower price proposed by the buyer) and with the further details entered in the request. The " +
+      "buyer can withdraw a request in the portal as long as the seller has not answered it.",
+      "The seller answers a request in the portal by accepting it, declining it or making a counter-offer (in particular a " +
+      "different quantity or price). If the seller accepts, the member contract is concluded directly between buyer and " +
+      "seller.",
+      "A counter-offer rejects the buyer’s request and is a new binding offer of the seller on the terms of the request as " +
+      "changed by the counter-offer. The seller is bound by it until the buyer answers it in the portal. The member " +
+      "contract is concluded only when the buyer accepts the counter-offer in the portal. If the buyer declines it, the " +
       "request ends without a contract.",
-      "Exception: a listing a seller creates for a buyer’s search request is a binding offer to that buyer until its " +
-      "“valid until” date, at the listed price and up to the listed quantity. When the buyer confirms it in the portal, " +
-      "the contract is concluded at once.",
-      "Details of delivery, payment and documents are agreed between buyer and seller. The seller issues the invoice.",
+      "A listing a seller creates for a buyer’s search request is, in deviation from the first paragraph, a binding offer " +
+      "to that buyer until its “valid until” date, at the listed price and up to the listed quantity. When the buyer " +
+      "confirms it in the portal, the member contract is concluded at once. If the buyer proposes a different price or " +
+      "asks for documents the seller does not list, this is a request under the second paragraph.",
+      "The content of a member contract follows from the listing, the request and any accepted counter-offer. Incoterms " +
+      "refer to Incoterms® 2020. Delivery dates, payment terms and other details are agreed directly between buyer and " +
+      "seller; general terms of either side only apply if both agree to them. The seller issues the invoice.",
+      "Each member accepts the rules of this section, of section 6 and of sections 11 and 12 also in relation to the " +
+      "other members.",
     ] },
-    { title: "5. Anonymity and disclosure", paras: [
-      "Until a contract is concluded, the seller is shown to buyers only by its seller number and country, and the buyer is " +
-      "shown to the seller only by its country and verification details. Once the contract is concluded, both sides see each " +
-      "other’s company details and the buyer’s licences.",
+    { title: "6. Anonymity and disclosure", paras: [
+      "Until a member contract is concluded, the seller is shown to buyers only by its seller number and country, and the " +
+      "buyer is shown to the seller only by its country and verification details. Once the contract is concluded, buyer " +
+      "and seller see each other’s company and contact details, and the seller sees the buyer’s licences.",
+      "Search requests are shown to approved sellers of the category without the buyer’s name. Members do not add company " +
+      "names, contact details or other information identifying themselves to listings, search requests, requests or " +
+      "messages before a member contract is concluded.",
     ] },
-    { title: "6. Search requests", paras: [
-      "Buyers can publish search requests. Approved sellers of the category see them without the buyer’s company name, " +
-      "including quantity, target price, delivery country and the buyer’s country. Buyers must not add their company name or " +
-      "contact details to search requests.",
+    { title: "7. Content rules, checks and measures", paras: [
+      "Members may only publish content in the portal that is true, complete and lawful. Prohibited in particular are: " +
+      "goods that may not be traded lawfully, including falsified, stolen or illegally imported goods; medicinal products " +
+      "without the required authorisation and medical devices or in-vitro diagnostics without the required conformity " +
+      "assessment, where these are required for the intended trade; goods subject to sanctions or embargoes; misleading " +
+      "information on products, quantities, expiry dates or documents; contact details and other information violating " +
+      "section 6.",
+      "Bionostix may check content at random or on notice, ask for evidence, and refuse, correct the presentation of, " +
+      "hide or remove content, or restrict a member’s access, if there are concrete indications that content or conduct " +
+      "violates the law or these terms. Bionostix chooses the mildest effective measure and takes into account the " +
+      "legitimate interests of the member concerned.",
+      "Bionostix informs the member concerned of a measure and its reasons in text form, unless this is prohibited by law " +
+      "or by an authority. The member may object to a measure by email; Bionostix reviews the objection and informs the " +
+      "member of the result.",
+      `Anyone can report content they consider illegal to ${EMAIL}, stating the content concerned, the reasons and their ` +
+      `contact details. This address is also the point of contact for members and for authorities.`,
     ] },
-    { title: "7. Obligations of all members", paras: [
-      "Members comply with all laws applying to them, in particular on medicinal products, medical and in-vitro diagnostic " +
-      "devices, good distribution practice, customs, export control and sanctions.",
-      "Members only offer and buy products they may lawfully trade, and give true information on products, quantities, " +
-      "delivery countries and final destinations.",
-      "Members do not misuse the portal, in particular not to collect data about other members or to contact them for " +
-      "business outside the portal (section 10).",
+    { title: "8. Obligations of all members", paras: [
+      "Members comply with all laws that apply to them and to their transactions, in particular on medicinal products " +
+      "(including the German Medicinal Products Act (AMG) and good distribution practice), medical devices and in-vitro " +
+      "diagnostics (in particular Regulations (EU) 2017/745 and 2017/746, the German Medical Devices Implementation Act " +
+      "(MPDG) and the Medical Devices Dispensing Ordinance (MPAV)), food law, customs, export control and sanctions.",
+      "Members only buy and sell goods that they may lawfully trade, hold the licences required for this, and give true " +
+      "information on products, quantities, delivery countries and final destinations.",
+      "Members do not misuse the portal. In particular, they do not collect or extract data of other members, do not use " +
+      "automated tools to access the portal without permission, do not interfere with its operation, and do not use the " +
+      "portal to contact other members for business outside the portal (section 12).",
+      "Members inform Bionostix without delay of recalls, safety notices or official measures concerning goods traded " +
+      "through the portal, so far as they affect other members.",
     ] },
-    { title: "8. Fees", paras: [
-      "Buyers pay a subscription fee under the subscription terms. Any further fees are agreed separately between Bionostix " +
-      "and the member concerned and are confidential.",
+    { title: "9. Sanctions and export control", paras: [
+      "Each member confirms that neither it, its owners or managers, nor its affiliated companies are listed on a sanctions " +
+      "list of the European Union, the United Nations or the Federal Republic of Germany, or are owned or controlled by " +
+      "listed persons. A member informs Bionostix without delay if this changes.",
+      "Members do not use the portal for transactions that violate embargoes, sanctions or export control rules, including " +
+      "the rules of the final destination.",
+      "Bionostix may check members against sanctions lists and suspend access, hide content or refuse transactions if " +
+      "there are indications of a violation.",
     ] },
-    { id: "confidentiality", title: "9. Confidentiality", paras: [
-      "Members treat as strictly confidential all information they receive through the portal about other members and their " +
-      "business, in particular identities, prices, terms, quantities, products and contacts (“confidential information”), " +
-      "and use it only to conclude and perform contracts through the portal.",
-      "This does not apply to information that was known to the recipient before, was developed independently, is or becomes " +
-      "publicly available without a breach of this agreement, was received from a third party without confidentiality " +
-      "obligation, or whose disclosure the disclosing member approved in writing.",
-      "Members may pass confidential information to affiliated companies and advisers if they are bound by equivalent " +
-      "confidentiality obligations. If a member is legally obliged to disclose confidential information, it informs the " +
-      "member concerned promptly, where legally permitted.",
+    { title: "10. Fees", paras: [
+      "Buyers pay a subscription fee under the buyer terms. Any further fees are agreed separately between Bionostix and " +
+      "the member concerned and are confidential.",
+      "All fees are net amounts plus value added tax where applicable.",
+    ] },
+    { id: "confidentiality", title: "11. Confidentiality", paras: [
+      "Members treat as strictly confidential all information they receive through the portal about other members and " +
+      "their business, in particular identities, prices, terms, quantities, products, documents and contacts, as well as " +
+      "the terms agreed with Bionostix (“confidential information”). They use it only to conclude and perform member " +
+      "contracts through the portal and protect it with at least reasonable care.",
+      "This does not apply to information that was demonstrably known to the recipient before, was developed " +
+      "independently, is or becomes publicly available without a breach of this obligation, was lawfully received from a " +
+      "third party without a confidentiality obligation, or whose disclosure the member concerned approved in text form.",
+      "Members may pass confidential information to affiliated companies, employees and professional advisers who need it " +
+      "for the purpose stated above and are bound by equivalent confidentiality obligations. A member that is obliged by " +
+      "law or by an authority to disclose confidential information informs the member concerned beforehand, where " +
+      "legally permitted, and discloses only what is required.",
       "The obligation continues for three years after the end of the membership.",
     ] },
-    { title: "10. Non-circumvention", paras: [
-      "Members do not circumvent the portal: for 24 months after another member was first shown to them through the portal " +
-      "(by search request, listing, request or contract), they do not conclude, directly or through third parties, contracts " +
-      "on products of the categories of the portal with that member outside the portal. This also applies to companies " +
-      "affiliated with the members.",
-      "This does not apply if the member proves that it already had a business relationship with the other member before, and " +
-      "informs Bionostix in writing within 14 days of the first contact through the portal.",
-      "For each culpable breach, the breaching member pays Bionostix a contractual penalty of EUR 10,000. Each circumvented " +
-      "contract or transaction counts as a separate breach; the defence of a continuing breach is excluded.",
-      "Bionostix may claim a higher damage, in particular lost revenue from the circumvented business; the contractual penalty " +
-      "is credited against it. The member may prove that Bionostix suffered no damage or a substantially lower damage.",
+    { title: "12. Non-circumvention", paras: [
+      "Members do not circumvent the portal. For 24 months after another member was first shown to them through the portal " +
+      "(by a search request, listing, request, counter-offer or member contract), they do not conclude, directly or through " +
+      "third parties, contracts on goods of the product categories of the portal with that member, or with its affiliated " +
+      "companies, outside the portal. They do not induce third parties to do so. Members are also responsible for their " +
+      "affiliated companies in this respect.",
+      "This does not apply if the member proves that it already had a business relationship with the other member on " +
+      "goods of these categories before the first contact through the portal and informs Bionostix of this in text form " +
+      "within 14 days of that first contact.",
+      "For each culpable breach, the breaching member pays Bionostix a contractual penalty of EUR 10,000. Each contract " +
+      "concluded in breach of the first paragraph is a separate breach.",
+      "Bionostix may claim compensation for further damage, in particular for lost revenue from the circumvented business. " +
+      "The contractual penalty is credited against such compensation. Bionostix may also demand that the breach be " +
+      "stopped.",
     ] },
-    { title: "11. Availability and changes of the portal", paras: [
-      "Bionostix aims for high availability but does not owe uninterrupted access. Bionostix may develop the portal further " +
-      "and change functions, as long as this is reasonable for the members.",
+    { title: "13. Content and data", paras: [
+      "Each member grants Bionostix the non-exclusive, free right to store, process, display and pass on to other members " +
+      "the content it provides, to the extent necessary to operate the portal, for the duration of the membership and as " +
+      "long as statutory retention obligations require.",
+      "Bionostix may evaluate data of the portal in anonymised and aggregated form, without reference to individual members, " +
+      "to improve the portal and to produce market statistics.",
+      "Members ensure that their content does not infringe rights of third parties.",
     ] },
-    { title: "12. Liability", paras: [
-      "Bionostix is liable without limitation for intent and gross negligence, for injury to life, body or health, and under " +
-      "the Product Liability Act. For slight negligence, Bionostix is only liable for breaches of essential obligations whose " +
-      "fulfilment makes the proper use of the portal possible and on which members may rely, limited to the typical, " +
-      "foreseeable damage. Otherwise, liability is excluded.",
-      "Bionostix is not liable for the products, listings, payments or performance of contracts between members.",
+    { title: "14. Availability and further development", paras: [
+      "Bionostix aims for high availability of the portal but does not owe uninterrupted access. Maintenance, security " +
+      "measures and circumstances outside Bionostix’s control may lead to interruptions.",
+      "Bionostix may develop the portal further and change, add or remove functions, as long as the essential functions " +
+      "remain available and the change is reasonable for the members.",
     ] },
-    { title: "13. Data protection", paras: [
-      "Bionostix processes personal data according to its privacy policy. After a contract is concluded, the contact details " +
-      "of buyer and seller are passed to the other side to perform the contract.",
+    { title: "15. Liability", paras: [
+      "Bionostix is liable without limitation for intent and gross negligence, for injury to life, body or health, under a " +
+      "guarantee and under the Product Liability Act.",
+      "For slight negligence, Bionostix is liable only for breaches of essential contractual obligations (obligations " +
+      "whose fulfilment makes the proper use of the portal possible in the first place and on whose fulfilment members may " +
+      "regularly rely), limited to the damage typical for this kind of contract and foreseeable at the time of conclusion. " +
+      "Otherwise, liability for slight negligence is excluded. These limits also apply to Bionostix’s employees and agents.",
+      "Bionostix is not liable for goods, listings, the solvency of members or the performance of member contracts.",
+      "Each member indemnifies Bionostix against claims of third parties, including authorities, arising from its content, " +
+      "its goods or its culpable breach of these terms, including reasonable costs of legal defence.",
     ] },
-    { title: "14. Term, termination and changes to these terms", paras: [
-      "The membership runs for an indefinite period. Each member can end it at any time with effect for the future; the " +
-      "subscription terms apply to the subscription. Bionostix can end it with 30 days’ notice, or without notice for good " +
-      "cause, in particular for serious breaches of sections 7, 9 or 10. Sections 9 and 10 continue to apply after the end.",
-      "Bionostix may change these terms with effect for the future. Members are informed by e-mail and asked to accept the " +
-      "new version at their next sign-in; without acceptance, the portal can no longer be used.",
+    { title: "16. Data protection", paras: [
+      "Bionostix processes personal data in accordance with its privacy policy. Once a member contract is concluded, " +
+      "Bionostix passes the company and contact details of buyer and seller to the other side so that they can perform the " +
+      "contract. Each member processes the personal data it receives through the portal only for this purpose and in " +
+      "compliance with data protection law.",
     ] },
-    { title: "15. Final provisions", paras: [
-      "German law applies, excluding the UN Convention on Contracts for the International Sale of Goods (CISG). The exclusive " +
-      "place of jurisdiction is Stuttgart, Germany, if the member is a merchant, a legal entity under public law or has no " +
-      "general place of jurisdiction in Germany.",
-      "If a provision is invalid, the remaining provisions stay valid.",
+    { title: "17. Term, suspension and termination", paras: [
+      "The membership runs for an indefinite period. A member can end it at any time with effect for the future by " +
+      `email to ${EMAIL}; the buyer terms apply to the subscription and the seller terms to the seller agreement. ` +
+      "Bionostix can end it with 30 days’ notice.",
+      "The right of both sides to terminate without notice for good cause remains unaffected. Good cause for Bionostix " +
+      "exists in particular if a member gave false information at registration, no longer holds a required licence, " +
+      "seriously or repeatedly breaches sections 7 to 9, 11 or 12, or is in default with fees despite a reminder.",
+      "Instead of terminating, Bionostix may suspend the access of a member in whole or in part, as long as the reason " +
+      "continues. Section 7, third paragraph, applies accordingly.",
+      "Member contracts already concluded are not affected by the end of the membership. Sections 11, 12, 15 and 20 " +
+      "continue to apply.",
+    ] },
+    { title: "18. Changes to these terms", paras: [
+      "Bionostix may change these terms with effect for the future if there is a valid reason, in particular changes in the " +
+      "law, in court decisions, or new functions of the portal. Bionostix informs the members of changes in text form at " +
+      "least 14 days before they take effect.",
+      "Members accept the new version in the portal. Without acceptance, the portal can no longer be used after the change " +
+      "takes effect; the member can end the membership under section 17.",
+    ] },
+    { title: "19. Communication", paras: [
+      "Bionostix communicates with members through the portal and by email to the addresses stored in the portal. Members " +
+      "ensure that these addresses are current and checked regularly.",
+      "Text form (e.g. email) is sufficient for declarations under these terms, unless stated otherwise.",
+    ] },
+    { title: "20. Final provisions", paras: [
+      "The law of the Federal Republic of Germany applies, excluding the UN Convention on Contracts for the International " +
+      "Sale of Goods (CISG).",
+      "If the member is a merchant, a legal entity under public law or a special fund under public law, or has no general " +
+      "place of jurisdiction in Germany, the exclusive place of jurisdiction for all disputes arising from this contract is " +
+      "Stuttgart, Germany. Bionostix may also sue the member at its general place of jurisdiction.",
+      "Members may set off only claims that are undisputed or have been finally determined by a court. They may assign " +
+      "claims against Bionostix only with Bionostix’s consent; § 354a of the German Commercial Code (HGB) remains " +
+      "unaffected.",
+      "If a provision of these terms is or becomes invalid, the remaining provisions stay valid.",
+    ] },
+  ],
+};
+
+export const BUYER_TERMS: LegalDoc = {
+  title: "Buyer terms",
+  intro: "These buyer terms apply in addition to the terms of use to every member approved for buying. Buyers accept " +
+    "them at registration. They include the terms of the subscription (sections 4 to 9).",
+  sections: [
+    { title: "1. Obligations of buyers", paras: [
+      "Buyers only buy goods they may lawfully acquire, store and distribute at their sites and in the delivery country, " +
+      "and hold the licences required for this, in particular a wholesale or import licence for medicinal products.",
+      "By sending a request for a medical device or in-vitro diagnostic that is not intended for use by lay persons, the " +
+      "buyer confirms that it belongs to the professional circles to which such goods may be supplied (in Germany: § 4 " +
+      "MPAV), in particular as a laboratory, healthcare institution, medical practice or company trading professionally " +
+      "in medical devices.",
+      "Buyers who bring goods into the European Economic Area from outside are responsible for the duties of the importer, " +
+      "in particular under Article 13 of Regulation (EU) 2017/746 (IVDR) or of Regulation (EU) 2017/745 (MDR), " +
+      "including the registration in EUDAMED. They enter the EUDAMED registration number (SRN) of the importer where the " +
+      "portal asks for it.",
+      "Buyers give the true delivery country and, where known, the final destination of the goods, and comply with the " +
+      "import, distribution and export rules of these countries.",
+      "Buyers inspect delivered goods without delay and notify the seller of defects in accordance with § 377 of the " +
+      "German Commercial Code (HGB), where applicable. Claims for defects are directed against the seller.",
+      "Buyers pay the seller in accordance with the member contract. Bionostix is not involved in payments between " +
+      "members.",
+    ] },
+    { title: "2. Search requests", paras: [
+      "Search requests describe a genuine, current need. They are not binding. Buyers keep them up to date and close them " +
+      "when the need no longer exists.",
+      "A listing a seller creates for a buyer’s search request can be confirmed by that buyer directly; the member contract " +
+      "is then concluded at once (terms of use, section 5).",
+    ] },
+    { title: "3. Requests", paras: [
+      "A request is binding as described in section 5 of the terms of use. Buyers only send requests they intend to " +
+      "perform, and withdraw a request without delay if their need ends before the seller answers.",
+    ] },
+    { title: "4. Subscription fee", paras: [
+      "Access to the buying functions of the portal costs EUR 9.99 per period of 30 days, plus value added tax where " +
+      "applicable (German companies 19 %; companies in another EU member state with a valid VAT ID under the reverse " +
+      "charge procedure; no German VAT for companies outside the EU).",
+    ] },
+    { title: "5. Free period", paras: [
+      "The first three months are free of charge. They begin when the first buying category is approved. The subscription " +
+      "can be cancelled during the free period without any costs.",
+    ] },
+    { title: "6. Term and cancellation", paras: [
+      "The subscription runs in periods of 30 days, counted from its start (after the free period, from the end of the " +
+      "free period). It is renewed automatically for a further 30 days unless it is cancelled.",
+      `The buyer can cancel at any time with effect from the end of the current 30-day period, in the portal or by email ` +
+      `to ${EMAIL}. Bionostix confirms the cancellation by email.`,
+      "Bionostix can cancel with 30 days’ notice to the end of a period. The right of both sides to terminate without " +
+      "notice for good cause remains unaffected.",
+      "When the subscription ends, the buying functions end. Member contracts already concluded remain unaffected.",
+    ] },
+    { title: "7. Payment and invoices", paras: [
+      "The fee is due in advance at the start of each period and is charged to the payment method stored in the portal " +
+      "(credit card) through the payment service provider Mollie B.V. There is no separate notice before a charge, also " +
+      "not at the end of the free period.",
+      "Invoices are provided electronically in the portal. The buyer agrees to receive invoices in electronic form.",
+      "Fees already paid for a period are not refunded if the buyer cancels or uses the portal less. If Bionostix ends the " +
+      "subscription without good cause before the end of a paid period, it refunds the fee for the rest of that period " +
+      "pro rata.",
+    ] },
+    { title: "8. Non-payment", paras: [
+      "If a charge fails, Bionostix informs the buyer and tries again. If the fee remains unpaid, Bionostix may block the " +
+      "buying functions after a reminder. The obligation to pay continues until the subscription ends by cancellation; " +
+      "once the outstanding amounts are paid, access is released without delay.",
+      "Costs caused by a failed charge for which the buyer is responsible (e.g. bank charges) are borne by the buyer.",
+    ] },
+    { title: "9. Price changes", paras: [
+      "Bionostix may change the subscription fee for future periods. Bionostix announces price changes by email at least " +
+      "30 days before they take effect. The buyer can cancel by the time the new price applies; otherwise the new price " +
+      "applies from the next period after it takes effect. Bionostix points this out in the announcement.",
     ] },
   ],
 };
 
 export const SELLER_TERMS: LegalDoc = {
   title: "Seller terms",
-  intro: "These terms apply in addition to the terms of use to every member approved for selling. " +
-    "The commission rate is not part of these terms: it is agreed individually with each seller.",
+  intro: "These seller terms are concluded between Bionostix and each member approved for selling, in addition to the " +
+    "terms of use. The seller accepts them in the portal at the first sign-in after approval, together with the " +
+    "commission rate agreed individually with Bionostix. The seller terms and the agreed rate are confidential.",
   sections: [
-    { title: "1. Seller access", paras: [
-      "Bionostix approves selling per product category after checking the seller’s licences. Before approval, Bionostix and " +
-      "the seller agree the commission rate (section 3). The seller confirms this rate in the portal before publishing the " +
-      "first listing.",
+    { title: "1. Conclusion of the seller agreement", paras: [
+      "After verifying the seller, Bionostix agrees the commission rate with it and enters the rate in the portal when " +
+      "approving selling. The seller agreement is concluded when the seller accepts these terms and confirms the rate in " +
+      "the portal. Before that, the seller cannot publish listings.",
+      "The seller agreement consists of these terms and the confirmed commission rate. Individual agreements in text form " +
+      "take precedence.",
+      "The seller keeps these terms and the agreed rate confidential (terms of use, section 11) and does not disclose them " +
+      "to buyers.",
     ] },
-    { title: "2. Listings", paras: [
-      "The seller only lists products it may lawfully sell and that are available in the listed quantity. Listings must be " +
-      "true and complete, in particular product, strength, pack, expiry, packaging language, delivery terms and documents.",
-      "The seller answers requests promptly. Listings are binding as described in the terms of use (section 4), in particular " +
-      "listings created for a buyer’s search request.",
-      "The seller is responsible for its listings and products. It indemnifies Bionostix against claims of third parties " +
-      "arising from its listings or products, unless Bionostix is at fault.",
+    { title: "2. Goods and listings", paras: [
+      "The seller only lists goods it may lawfully sell and that are available in the listed quantity, at the listed " +
+      "location and until the “valid until” date. It removes or corrects listings without delay when goods are sold " +
+      "elsewhere or information changes.",
+      "Listings are true and complete, in particular product, strength, pack, expiry, packaging language, delivery terms " +
+      "and available documents. Documents listed as available are provided to the buyer on request in the agreed form.",
+      "Goods are marketable in accordance with the law that applies to them, in particular with a valid marketing " +
+      "authorisation where required, with CE marking and the required conformity documentation for medical devices and " +
+      "in-vitro diagnostics, and stored and transported in accordance with the manufacturer’s requirements and good " +
+      "distribution practice.",
+      "Sellers in the European Economic Area that sell medical devices or in-vitro diagnostics fulfil the obligations of " +
+      "distributors (Article 14 MDR / IVDR) and supply goods not intended for lay persons only to the professional circles " +
+      "permitted by law. Sellers outside the European Economic Area provide the buyer with the information the importer " +
+      "needs, in particular the EU declaration of conformity, the authorised representative and the UDI.",
     ] },
-    { title: "3. Commission", paras: [
-      "For every contract concluded through the portal, the seller pays Bionostix the commission rate agreed individually " +
-      "and confirmed in the portal, calculated on the net order value (price excluding VAT, multiplied by the quantity of the " +
-      "concluded contract). This includes contracts concluded by acceptance of a counter-offer and by direct confirmation of " +
-      "a listing made for a search request.",
-      "The commission is also owed for further contracts the seller or its affiliated companies conclude, directly or through " +
-      "third parties, within 24 months with a buyer first shown to it through the portal, also outside the portal.",
-      "The commission becomes due when the contract is concluded. It remains owed if buyer and seller later cancel or do not " +
-      "perform the contract, unless the seller proves that this was solely the buyer’s fault and that it received no payment.",
+    { title: "3. Customers", paras: [
+      "Bionostix verifies buyers before approval. The seller nevertheless remains responsible for the checks of its " +
+      "customers required by law, in particular the qualification of customers under good distribution practice. It may " +
+      "ask Bionostix for the verification details available for the buyer after a member contract is concluded.",
     ] },
-    { title: "4. Invoice and payment", paras: [
-      "Bionostix invoices the commission after the contract is concluded. The invoice is payable within 14 days by bank " +
-      "transfer in euros to the account named on the invoice; bank charges on the seller’s side are borne by the seller. " +
-      "Amounts in other currencies are converted at the exchange rate of the day of payment.",
+    { title: "4. Answering requests", paras: [
+      "The seller answers requests in the portal promptly, as a rule within three business days, by accepting, declining " +
+      "or making a counter-offer. It performs member contracts in accordance with their terms.",
+      "A listing created for a buyer’s search request is a binding offer to that buyer (terms of use, section 5).",
     ] },
-    { title: "5. Information and audit", paras: [
-      "On request, the seller provides Bionostix with a written statement of the contracts concluded with buyers met through " +
-      "the portal (date, buyer, products, quantities, net prices) and allows inspection of the underlying orders, invoices and " +
-      "payment records. A shortfall revealed in this way is paid at once.",
+    { title: "5. Commission", paras: [
+      "For every member contract concluded through the portal, the seller pays Bionostix the agreed commission rate on " +
+      "the net order value. The net order value is the price excluding value added tax multiplied by the quantity of the " +
+      "concluded contract, including contracts concluded by acceptance of a counter-offer or by direct confirmation of a " +
+      "listing made for a search request.",
+      "The commission is also owed for contracts that the seller or its affiliated companies conclude, directly or through " +
+      "third parties, within 24 months after a buyer was first shown to them through the portal, with that buyer or its " +
+      "affiliated companies outside the portal, on goods of the product categories of the portal (follow-up business). " +
+      "Terms of use, section 12, second paragraph, applies accordingly.",
+      "The commission becomes due when the member contract is concluded. It remains owed if buyer and seller later cancel " +
+      "or do not perform the contract, unless the seller proves that the contract was not performed for reasons for which " +
+      "the seller is not responsible and that it received no payment. If the quantity is reduced by agreement before " +
+      "delivery, the commission is calculated on the reduced quantity, provided that the seller reports this in the " +
+      "portal without delay.",
+      "The commission is a net amount plus value added tax where applicable (reverse charge procedure for sellers in " +
+      "another EU member state with a valid VAT ID).",
     ] },
-    { title: "6. Change of the commission rate", paras: [
-      "Bionostix and the seller can agree a different rate. The new rate applies to contracts concluded after the seller has " +
-      "confirmed it in the portal. Until then, the seller cannot publish new listings; existing listings remain active at the " +
+    { title: "6. Invoice and payment", paras: [
+      "Bionostix invoices the commission after the member contract is concluded, individually or collectively per month. " +
+      "Invoices are payable within 14 days without deduction by bank transfer in euros to the account named on the " +
+      "invoice. Bank charges on the seller’s side are borne by the seller. Amounts in other currencies are converted at the " +
+      "reference rate of the European Central Bank on the day the contract was concluded.",
+      "If the seller is in default, statutory default interest applies (§ 288 (2) BGB). Bionostix may suspend the " +
+      "publication of new listings until the outstanding amounts are paid.",
+    ] },
+    { title: "7. Reporting and audit", paras: [
+      "The seller keeps the status of each member contract in the portal up to date (payment, shipment, cancellation).",
+      "On request, the seller provides Bionostix with a statement of the contracts concluded with buyers first shown to it " +
+      "through the portal, within the period under section 5, second paragraph (date, buyer, goods, quantities, net " +
+      "prices), and allows an independent auditor bound to professional secrecy to inspect the underlying records. If the " +
+      "audit reveals a shortfall of more than 5 %, the seller bears the costs of the audit. Shortfalls are paid at once.",
+    ] },
+    { title: "8. Change of the commission rate", paras: [
+      "Bionostix and the seller can agree a different rate at any time. Bionostix enters the new rate in the portal and " +
+      "informs the seller by email. The new rate applies to member contracts concluded after the seller has confirmed it " +
+      "in the portal. Until then, the seller cannot publish new listings; existing listings remain active at the " +
       "previous rate.",
     ] },
-    { title: "7. No further remuneration", paras: [
-      "Beyond the commission, the seller owes no other fees. Bionostix does not owe the seller any expenses or remuneration.",
+    { title: "9. Indemnity", paras: [
+      "The seller indemnifies Bionostix against claims of third parties, including authorities, arising from its listings " +
+      "or goods, including reasonable costs of legal defence, unless Bionostix is responsible for the claim.",
     ] },
-    { title: "8. Term", paras: [
-      "These terms apply as long as the seller is approved for selling. The commission for contracts concluded before the end, " +
-      "and for contracts under section 3, second paragraph, remains owed after the end.",
+    { title: "10. No further remuneration", paras: [
+      "Beyond the commission, the seller owes Bionostix no fees for selling unless agreed separately. Bionostix owes the " +
+      "seller no remuneration or reimbursement of expenses.",
     ] },
-  ],
-};
-
-export const SUBSCRIPTION_TERMS: LegalDoc = {
-  title: "Subscription terms for buyers",
-  intro: "These terms apply in addition to the terms of use to every member approved for buying.",
-  sections: [
-    { title: "1. Subscription fee", paras: [
-      "Access to the buying functions of the portal costs EUR 9.99 per period of 30 days, plus VAT where applicable " +
-      "(German companies 19 %; EU companies with a VAT ID under the reverse charge procedure).",
-    ] },
-    { title: "2. Free period", paras: [
-      "The first three months are free of charge. They begin when the first buying category is approved. The subscription " +
-      "can be cancelled during the free period without any costs.",
-    ] },
-    { title: "3. Term and cancellation", paras: [
-      "The subscription runs in periods of 30 days, counted from its conclusion (after the free period, from its end), and is " +
-      "renewed automatically for a further 30 days unless it is cancelled.",
-      "It can be cancelled at any time with effect from the end of the current 30-day period, in the portal or by e-mail to " +
-      `${COMPANY.email}. Bionostix confirms the cancellation by e-mail.`,
-      "Bionostix can cancel with 30 days’ notice to the end of a period, or without notice for good cause.",
-    ] },
-    { title: "4. Payment", paras: [
-      "The fee is charged in advance at the start of each period to the credit card stored in the portal, through the payment " +
-      "provider Mollie. There is no separate notice before a charge, also not at the end of the free period. Invoices are " +
-      "provided electronically in the portal.",
-    ] },
-    { title: "5. Non-payment", paras: [
-      "If a charge fails, Bionostix tries again. If the fee remains unpaid, access to the buying functions is blocked; the " +
-      "obligation to pay continues, and each further period is invoiced until the subscription ends by regular cancellation. " +
-      "Once the outstanding amounts are paid, access is released at once.",
-    ] },
-    { title: "6. Price changes", paras: [
-      "Bionostix announces price changes by e-mail at least 30 days in advance. The buyer can cancel by the time the new price " +
-      "applies; otherwise the new price applies from the next period.",
+    { title: "11. Term and termination", paras: [
+      "The seller agreement runs for an indefinite period. Each side can terminate it with 30 days’ notice in text form; " +
+      "the right to terminate without notice for good cause remains unaffected. With its end, selling in the portal ends.",
+      "The commission for member contracts concluded before the end and for follow-up business under section 5, second " +
+      "paragraph, remains owed after the end, as do sections 7 and 9.",
     ] },
   ],
 };

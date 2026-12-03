@@ -25,7 +25,7 @@ Pharmaceuticals, IVD, Food supplements, Medical products (bis 02.12.2026 „Heal
   - Gesundheitsprodukte: keine zusätzlichen Nachweise.
   - (Vom Anwalt bzw. der Behörde zu bestätigen.)
 - Registrierung auf **einer Seite** (Feedback 23.11.2026): E-Mail, Passwort, Firma, Ansprechpartner, Rollen, Bereiche, Standorte, Nachweise, Zustimmungen; danach nur noch E-Mail bestätigen, dann ist der Antrag eingereicht (auch bei Bestätigung auf einem anderen Gerät). Keine anonyme Firmenbeschreibung für Verkäufer.
-- Zustimmung per Häkchen (seit 24.11.2026 zwei statt drei): „Terms of use, including the confidentiality and non-circumvention agreement“ (beide Rollen; Vertraulichkeit/Nichtumgehung ist Teil der Nutzungsbedingungen, ein Klick speichert beide Zustimmungen) und „Seller terms, including the commission“ (nur Verkäufer). Gespeichert wird, wer wann welche Fassung angenommen hat; automatische E-Mail mit den vereinbarten Bedingungen als PDF. Neue Fassung → erneute Zustimmung beim nächsten Login.
+- Zustimmung per Häkchen (Stand 03.12.2026): „Terms of use, including the confidentiality and non-circumvention agreement“ (alle; ein Klick speichert beide Zustimmungen) und „Buyer terms, including the subscription“ (nur Käufer, `buyer_terms`). Verkäufer stimmen bei der Registrierung keinen Verkäuferbedingungen zu, sondern nach der Freigabe beim ersten Login (siehe „Rechtstexte“). Gespeichert wird, wer wann welche Fassung angenommen hat; automatische E-Mail mit den vereinbarten Bedingungen als PDF. Neue Fassung → erneute Zustimmung beim nächsten Login.
 - Newsletter: eigenes, freiwilliges, nicht vorausgewähltes Häkchen, Double-Opt-in (eigene Bestätigungs-E-Mail), Nachweis mit Zeitpunkt und Text, Abmeldung im Konto; Admin-Export der bestätigten Empfänger. Absatz in der Datenschutzerklärung.
 - Admin gibt nur Kategorien und Standort/Lizenz frei (02.12.2026): Käufer- bzw. Verkäuferzugang ergibt sich daraus (eine Kategorie der Seite freigegeben = Zugang aktiv; alle abgelehnt = abgelehnt; sonst in Prüfung). Eigene Felder „Buyer access“/„Seller access“ gibt es nicht mehr; ganz sperren über „Suspend“. Lizenzfelder heißen „Licence status“ und „Licence valid until“.
 - Vor der Freigabe nur „Pending approval“. Banner nach der Freigabe nur bei: Lizenz läuft ab/abgelaufen, fehlender Nachweis für einen Bereich. Kein Hinweis zum Ende des kostenlosen Zeitraums (Käufer hat mit Kreditkarte zugestimmt).
@@ -185,9 +185,15 @@ UI-Sprache: **Englisch**. Währung: **EUR**.
 - Datenbank: `listings.for_request_id`, `listings.public`; Prüfung in `save_listings`, `listing_visible_to`, `submit_order`.
 
 ### Provision individuell (Entscheidung 02.12.2026, Variante B)
-- Registrierung: Wer „I want to sell“ ankreuzt, akzeptiert per Häkchen die Verkäuferbedingungen; dort steht, dass die Provision vor der Freischaltung individuell vereinbart wird. Kein Satz sichtbar.
+- Registrierung: kein Satz und kein Häkchen für Verkäuferbedingungen; Hinweis, dass die Verkäuferbedingungen nach der Prüfung vereinbart und beim ersten Login angenommen werden (seit 03.12.2026).
 - Bionostix spricht mit dem Verkäufer und trägt den vereinbarten Satz bei der Freigabe ein (Pflicht, sonst keine Freigabe als Verkäufer). Die Freigabe-E-Mail nennt den Satz.
-- Beim ersten Login sieht der Verkäufer „Please confirm your commission: X %“ (Start- und Verkäuferseite) und bestätigt mit einem Klick. Erst danach kann er Angebote veröffentlichen (`confirm_my_commission`, Prüfung in `save_listings`). Gespeichert als Zustimmung (`consents`, Art `commission_rate`).
+- Beim ersten Login sieht der Verkäufer „Please accept the seller terms“ (Start- und Verkäuferseite): Häkchen „I accept the seller terms … and confirm the commission … X %“ und Knopf. Erst danach kann er Listings veröffentlichen (`accept_seller_terms`, Prüfung in `save_listings`). Gespeichert als Zustimmungen (`consents`, Arten `commission` = Verkäuferbedingungen mit Fassung, `commission_rate` = Satz). `confirm_my_commission` ist seit 03.12.2026 für Kunden gesperrt.
+
+### Rechtstexte (Entwürfe, Stand 03.12.2026)
+- **Terms of use** (`/terms`, alle, bei der Registrierung): Plattformregeln, Vertragsschluss inkl. Gegenangebot, Anonymität, Inhaltsregeln und Maßnahmen (DSA Art. 14/16/17), Pflichten, Sanktionen, Gebühren nur allgemein („weitere Gebühren gesondert und vertraulich“), Vertraulichkeit, Nichtumgehung mit 10.000 € je umgangenem Vertrag, Haftung, Kündigung, Änderungen, Recht/Gerichtsstand.
+- **Buyer terms** (`/buyer-terms`, Käufer, bei der Registrierung; `/subscription-terms` leitet dorthin): Käuferpflichten (Erlaubnisse, Fachkreise-Zusicherung für Medizinprodukte/IVD durch Absenden der Anfrage statt Häkchen, Importeurpflichten/EUDAMED, Lieferland/Endbestimmung, § 377 HGB) und Abo.
+- **Seller terms** (`/commission-agreement`, nicht öffentlich verlinkt, nicht indexiert): Abschluss nach Freigabe beim ersten Login zusammen mit dem individuellen Satz; Pflichten, Kundenprüfung, Provision inkl. Folgegeschäfte 24 Monate, Rechnung, Prüfung, Satzänderung, Kündigung 30 Tage.
+- Fassung: `LEGAL_VERSION` in `src/lib/legal.ts`.
 - Ändert Bionostix später den Satz, bekommt der Verkäufer eine E-Mail und muss neu bestätigen; bestehende Angebote bleiben aktiv.
 - Der Wert „Guide value for seller commission“ im Adminbereich ist nur ein Richtwert.
 

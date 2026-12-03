@@ -181,13 +181,14 @@ export const emails = {
     text: `${company} (${country}) requested access as ${roles} and uploaded its documents.\n\nReview it: ${adminCompany(id)}${footer}`,
   }),
   // Copy of what the applicant accepted (proof of consent, SPEC.md Registrierung)
-  agreementsAccepted: (name: string, version: string, acceptedAt: string, seller: boolean) => ({
+  agreementsAccepted: (name: string, version: string, acceptedAt: string, buyer: boolean, seller: boolean) => ({
     subject: "Your application and accepted agreements – Bionostix Germany partner portal",
     text:
       `Dear ${name},\n\nthank you for your application. We are now verifying your company and will inform you by email.\n\n` +
       `On ${acceptedAt} you accepted the following agreements (version ${version}):\n` +
       `- Terms of use, including the confidentiality and non-circumvention agreement: ${SITE}/terms\n` +
-      (seller ? `- Seller terms (the commission is agreed with you individually before your seller access is activated): ${SITE}/commission-agreement\n` : "") +
+      (buyer ? `- Buyer terms, including the subscription: ${SITE}/buyer-terms\n` : "") +
+      (seller ? `\nSelling: after verifying your company, we agree the seller terms with you; you accept them in the portal at your first sign-in after approval.\n` : "") +
       `\nPlease keep this email for your records.${footer}`,
   }),
   offersPrepared: (count: number) => ({

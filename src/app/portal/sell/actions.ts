@@ -1,5 +1,6 @@
 "use server";
 
+import { LEGAL_VERSION } from "@/lib/legal";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getSession, isApprovedSeller } from "@/lib/session";
@@ -38,7 +39,8 @@ export async function confirmCommissionAction(formData: FormData) {
   const { supabase, account } = await getSession();
   if (!isApprovedSeller(account)) throw new Error("Your seller access is not active.");
   const pct = Number(String(formData.get("pct") ?? ""));
-  const { error } = await supabase.rpc("confirm_my_commission", { p_pct: pct });
+  if (formData.get("accept") !== "on") redirect("/portal/sell?commission=terms");
+  const { error } = await supabase.rpc("accept_seller_terms", { p_pct: pct, p_version: LEGAL_VERSION });
   if (error) redirect("/portal/sell?commission=changed");
   revalidatePath("/portal", "layout");
   redirect("/portal/sell?commission=confirmed");
