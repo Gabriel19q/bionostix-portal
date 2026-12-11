@@ -50,7 +50,7 @@ const STATUS_STYLE: Record<Company["status"], string> = {
   rejected: "tag-danger",
 };
 const CONSENT_LABEL: Record<string, string> = {
-  terms: "Terms of use",
+  terms: "Terms of use (incl. confidentiality / non-circumvention)",
   confidentiality: "Confidentiality / non-circumvention (part of terms of use)",
   buyer_terms: "Buyer terms incl. subscription",
   commission: "Seller terms (accepted after approval)",
@@ -404,7 +404,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <div className="border-t border-slate-100 pt-3">
                 <h3 className="mb-1 text-sm font-medium">Agreements accepted</h3>
                 <ul className="text-xs text-slate-600">
-                  {companyConsents.map((k, i) => (
+                  {/* Confidentiality is part of the terms of use: still stored as its own consent, not listed twice */}
+                  {companyConsents.filter((k) => k.kind !== "confidentiality").map((k, i) => (
                     <li key={i}>
                       {CONSENT_LABEL[k.kind] ?? k.kind} · version {k.version} · {fmt(k.accepted_at)}
                       {k.kind === "newsletter" && (k.withdrawn_at ? " · withdrawn" : k.confirmed_at ? ` · confirmed ${fmt(k.confirmed_at)}` : " · not yet confirmed")}
