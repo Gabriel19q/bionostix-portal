@@ -30,6 +30,7 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const isLegal = (url: string) => LEGAL_PATHS.some((p) => url.startsWith(`${SITE}${p}`));
 const buttonLabel = (url: string) =>
   url.includes("/newsletter/confirm") ? "Confirm subscription"
+    : url.endsWith("/portal/sell") ? "Review and accept the seller terms"
     : url.includes("/admin") ? "Open in the admin area"
       : "Open the partner portal";
 const linkify = (s: string) => {
@@ -203,11 +204,9 @@ export const orderEmails = {
   }),
 };
 
-// Next step for a newly approved seller: accept the seller terms with the agreed rate, with direct links
-const sellerTermsStep = (pct: number) =>
-  `As agreed, your commission is ${pct} % of the net order value. Before you can publish listings, please sign in and ` +
-  `accept the seller terms together with this commission (one click): ${SITE}/portal/sell\n\n` +
-  `Read the seller terms: ${SITE}/commission-agreement`;
+// Next step for a newly approved seller (11.12.2026): accept the seller terms in the portal. The commission is shown
+// there with the terms, not in the email.
+const sellerTermsStep = `Before you can publish listings and sell through the portal, please sign in and accept the seller terms: ${SITE}/portal/sell`;
 
 export const emails = {
   newRequest: (number: string, company: string, lines: number, id: string) => ({
@@ -232,15 +231,16 @@ export const emails = {
     subject: `Request ${number}: new document`,
     text: `A new document (${docLabel}) is available for your request ${number}.\n\nView it: ${SITE}/portal/requests/${id}${footer}`,
   }),
-  accessApproved: (company: string, commissionPct: number | null = null) => ({
+  accessApproved: (company: string, roles: { buyer: boolean; seller: boolean }) => ({
     subject: "Your access to the Bionostix Germany partner portal is active",
-    text: `Your access for ${company} has been approved. You can now sign in and see current availability and prices.` +
-      (commissionPct !== null ? `\n\n${sellerTermsStep(commissionPct)}` : `\n\nSign in: ${SITE}/portal`) + footer,
+    text: `Your access for ${company} has been approved${roles.buyer && roles.seller ? " for buying and selling" : ""}.` +
+      (roles.buyer ? ` You can now sign in, browse current availability and prices and send requests.` : "") +
+      (roles.seller ? `\n\n${sellerTermsStep}` : `\n\nSign in: ${SITE}/portal`) + footer,
   }),
   // Selling approved later for a company that was already active (e.g. buyer first)
-  sellerApproved: (company: string, commissionPct: number) => ({
+  sellerApproved: (company: string) => ({
     subject: "Selling approved – please accept the seller terms – Bionostix Germany partner portal",
-    text: `Selling through the partner portal has been approved for ${company}.\n\n${sellerTermsStep(commissionPct)}${footer}`,
+    text: `Selling through the partner portal has been approved for ${company}.\n\n${sellerTermsStep}${footer}`,
   }),
   // Commission changed by Bionostix for an active seller (02.12.2026): confirm again before publishing
   commissionChanged: (company: string, pct: number) => ({

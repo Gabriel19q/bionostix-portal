@@ -99,10 +99,10 @@ export async function saveCompanyReview(formData: FormData) {
   if (firstApproval || rejectedNow || moreCategories || sellerApprovedNow) {
     const { data: people } = await supabase.from("profiles").select("email").eq("company_id", id);
     const to = (people ?? []).map((p) => p.email);
-    if (firstApproval) await sendEmail({ to, ...emails.accessApproved(before.name, sell === "approved" ? pct : null) });
+    if (firstApproval) await sendEmail({ to, ...emails.accessApproved(before.name, { buyer: buy === "approved", seller: sell === "approved" }) });
     if (rejectedNow) await sendEmail({ to, ...emails.accessRejected(before.name) });
     if (moreCategories) await sendEmail({ to, ...emails.categoriesApproved(before.name, newlyApproved.join(", ")) });
-    if (sellerApprovedNow) await sendEmail({ to, ...emails.sellerApproved(before.name, pct!) });
+    if (sellerApprovedNow) await sendEmail({ to, ...emails.sellerApproved(before.name) });
   }
   // Rate changed for an active seller: the seller has to confirm it again before publishing new listings
   const rateChanged = !firstApproval && sell === "approved" && before.sell_status === "approved"
