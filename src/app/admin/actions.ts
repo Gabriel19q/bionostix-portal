@@ -24,7 +24,7 @@ export async function saveCompanyReview(formData: FormData) {
   const { supabase, user } = await requireAdmin();
   const id = String(formData.get("company_id"));
   const { data: before } = await supabase.from("companies")
-    .select("name, status, wants_buy, wants_sell, sell_status, commission_pct").eq("id", id).single();
+    .select("name, status, wants_buy, wants_sell, sell_status, commission_pct, verified_on").eq("id", id).single();
   if (!before) throw new Error("Company not found");
 
   const pctRaw = String(formData.get("commission_pct") ?? "").replace(",", ".").trim();
@@ -90,12 +90,16 @@ export async function saveCompanyReview(formData: FormData) {
   if (error) throw new Error(error.message);
 
   // Tell the company: first approval, rejection, or further categories approved later
-  const firstApproval = active && before.status === "applied";
+  // Approved, set back to review and approved again on the same day: only one approval mail
+  const approvedToday = before.verified_on === new Date().toISOString().slice(0, 10);
+  const firstApproval = active && before.status === "applied" && !approvedToday;
   const rejectedNow = update.status === "rejected" && before.status === "applied";
   // Selling approved later for an already active company (e.g. approved as buyer first): ask for the seller terms
   const sellerApprovedNow = !firstApproval && before.status === "approved" && sell === "approved"
     && before.sell_status !== "approved" && pct !== null;
-  const moreCategories = !firstApproval && !sellerApprovedNow && before.status === "approved" && newlyApproved.length > 0;
+  // Several saves while reviewing (e.g. one category after the other) must not send several mails (11.12.2026):
+  // no "categories approved" mail on the day of the first approval, the approval mail already says access is active
+  const moreCategories = !firstApproval && !sellerApprovedNow && before.status === "approved" && newlyApproved.length > 0 && !approvedToday;
   if (firstApproval || rejectedNow || moreCategories || sellerApprovedNow) {
     const { data: people } = await supabase.from("profiles").select("email").eq("company_id", id);
     const to = (people ?? []).map((p) => p.email);

@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getSession, isApprovedSeller } from "@/lib/session";
 import { emails, sendEmail } from "@/lib/email";
+import { legalPdf } from "@/lib/legal-pdf";
+import { SELLER_TERMS } from "@/content/legal-drafts";
 import { draftToPayload, validateDraft, type Draft } from "@/lib/listing";
 import { WANTED_FIELDS, wantedToPayload } from "@/lib/wanted";
 import type { Category } from "@/lib/categories";
@@ -36,12 +38,26 @@ export async function saveListingsAction(drafts: Draft[]) {
 
 // Seller confirms the commission Bionostix entered at approval (decision 02.12.2026)
 export async function confirmCommissionAction(formData: FormData) {
-  const { supabase, account } = await getSession();
+  const { supabase, account, user, profile } = await getSession();
   if (!isApprovedSeller(account)) throw new Error("Your seller access is not active.");
   const pct = Number(String(formData.get("pct") ?? ""));
   if (formData.get("accept") !== "on") redirect("/portal/sell?commission=terms");
   const { error } = await supabase.rpc("accept_seller_terms", { p_pct: pct, p_version: LEGAL_VERSION });
   if (error) redirect("/portal/sell?commission=changed");
+  // Copy of the accepted seller terms as PDF (proof of the wording, 11.12.2026). A failure never blocks the acceptance.
+  if (user?.email) {
+    try {
+      const when = `${new Date().toLocaleString("en-GB", { timeZone: "Europe/Berlin", dateStyle: "long", timeStyle: "short" })} (Berlin time)`;
+      const company = account?.company?.name ?? "";
+      const who = profile?.full_name?.trim() || user.email;
+      const content = await legalPdf(SELLER_TERMS, LEGAL_VERSION,
+        `Accepted by ${who} for ${company} (${user.email}) on ${when}, with a commission of ${pct} % of the net order value.`);
+      await sendEmail({ to: [user.email], ...emails.sellerTermsAccepted(company, pct, LEGAL_VERSION, when),
+        attachments: [{ filename: `Bionostix-Seller-terms-${LEGAL_VERSION}.pdf`, content, contentType: "application/pdf" }] });
+    } catch (err) {
+      console.error("[email] seller terms copy failed", err);
+    }
+  }
   revalidatePath("/portal", "layout");
   redirect("/portal/sell?commission=confirmed");
 }

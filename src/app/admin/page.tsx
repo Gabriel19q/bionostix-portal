@@ -52,7 +52,7 @@ const STATUS_STYLE: Record<Company["status"], string> = {
 const CONSENT_LABEL: Record<string, string> = {
   terms: "Terms of use (incl. confidentiality / non-circumvention)",
   confidentiality: "Confidentiality / non-circumvention (part of terms of use)",
-  buyer_terms: "Buyer terms incl. subscription",
+  buyer_terms: "Buyer terms",
   commission: "Seller terms (accepted after approval)",
   commission_rate: "Commission rate confirmed",
   newsletter: "Newsletter",

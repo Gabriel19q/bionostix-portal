@@ -114,7 +114,9 @@ export function personalise(text: string, name: string | undefined, internal: bo
   return `${greeting}${body}\n\nKind regards\nYour Bionostix Germany team`;
 }
 
-export async function sendEmail({ to, subject, text }: { to: string[]; subject: string; text: string }) {
+export type EmailAttachment = { filename: string; content: Buffer; contentType?: string };
+
+export async function sendEmail({ to, subject, text, attachments }: { to: string[]; subject: string; text: string; attachments?: EmailAttachment[] }) {
   const recipients = [...new Set(to.filter(Boolean))];
   const user = process.env.SMTP_USER;
   const pass = process.env.SMTP_PASS;
@@ -138,7 +140,7 @@ export async function sendEmail({ to, subject, text }: { to: string[]; subject: 
       const plain = body + (cut >= 0 ? text.slice(cut) : "");
       await transport.sendMail({
         from: `${FROM_NAME} <${user}>`, replyTo: REPLY_TO, to: recipient, subject: cleanSubject,
-        text: plain, html: renderEmailHtml(cleanSubject, body),
+        text: plain, html: renderEmailHtml(cleanSubject, body), attachments,
       });
     }
   } catch (err) {
@@ -243,6 +245,13 @@ export const emails = {
     subject: "Selling approved – please accept the seller terms – Bionostix Germany partner portal",
     text: `Selling through the partner portal has been approved for ${company}.\n\n${sellerTermsStep}${footer}`,
   }),
+  // Copy for the seller after accepting the seller terms in the portal, with the terms as PDF attachment
+  sellerTermsAccepted: (company: string, pct: number, version: string, acceptedAt: string) => ({
+    subject: "Your accepted seller terms – Bionostix Germany partner portal",
+    text: `On ${acceptedAt} you accepted the seller terms (version ${version}) for ${company}, with a commission of ${pct} % ` +
+      `of the net order value. The full text is attached to this email as PDF.\n\n` +
+      `You can now publish listings: ${SITE}/portal/sell\n\nPlease keep this email and the attachment for your records.${footer}`,
+  }),
   // Commission changed by Bionostix for an active seller (02.12.2026): confirm again before publishing
   commissionChanged: (company: string, pct: number) => ({
     subject: "Please confirm your new commission – Bionostix Germany partner portal",
@@ -301,11 +310,11 @@ export const emails = {
     subject: "Your application and accepted agreements – Bionostix Germany partner portal",
     text:
       `Dear ${name},\n\nthank you for your application. We are now verifying your company and will inform you by email.\n\n` +
-      `On ${acceptedAt} you accepted the following agreements (version ${version}):\n` +
-      `- Terms of use, including the confidentiality and non-circumvention agreement: ${SITE}/terms\n` +
-      (buyer ? `- Buyer terms, including the subscription: ${SITE}/buyer-terms\n` : "") +
+      `On ${acceptedAt} you accepted the following agreements (version ${version}). The full texts are attached to this email as PDF:\n` +
+      `- Terms of use, including the confidentiality and non-circumvention agreement\n` +
+      (buyer ? `- Buyer terms\n` : "") +
       (seller ? `\nSelling: after verifying your company, we agree the seller terms with you; you accept them in the portal at your first sign-in after approval.\n` : "") +
-      `\nPlease keep this email for your records.${footer}`,
+      `\nPlease keep this email and the attachments for your records.${footer}`,
   }),
   offersPrepared: (count: number) => ({
     subject: `Bionostix prepared ${count} listing(s) for you – please check and publish`,
