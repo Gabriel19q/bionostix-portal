@@ -3,7 +3,7 @@ import { COMPANY } from "@/content/company";
 
 import nodemailer from "nodemailer";
 
-// Sends plain-text emails through the IONOS mailbox, like the contact form of the website (decision 25.11.2026).
+// Sends emails (plain text + branded HTML) through the IONOS mailbox, like the contact form of the website (decision 25.11.2026).
 // SMTP_USER / SMTP_PASS only in the hosting settings. Without them nothing is sent and the portal keeps working.
 // Links in emails: in a Netlify preview to the preview itself (set at build time in next.config.ts),
 // otherwise to the live portal
@@ -16,6 +16,100 @@ export function adminEmails() {
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
+}
+
+// Branded HTML version of every email (11.12.2026): logo, greeting by name, button for the main link, signature.
+// The plain-text templates below stay the single source; the HTML is built from them.
+const LOGO_URL = `${SITE}/brand/email-logo.png`;
+const BLUE = "#1245bb";
+const FOOTER_START = "\n\nBionostix Germany · The European trading arm";
+const LEGAL_PATHS = ["/terms", "/buyer-terms", "/commission-agreement", "/subscription-terms", "/privacy"];
+const URL_RE = /https?:\/\/[^\s<>"]+[^\s<>".,;:!?)]/g;
+
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const isLegal = (url: string) => LEGAL_PATHS.some((p) => url.startsWith(`${SITE}${p}`));
+const buttonLabel = (url: string) =>
+  url.includes("/newsletter/confirm") ? "Confirm subscription"
+    : url.includes("/admin") ? "Open in the admin area"
+      : "Open the partner portal";
+const linkify = (s: string) => {
+  let out = "", last = 0;
+  for (const m of s.matchAll(URL_RE)) {
+    out += esc(s.slice(last, m.index)) + `<a href="${esc(m[0])}" style="color:${BLUE};">${esc(m[0].replace(/^https?:\/\//, ""))}</a>`;
+    last = m.index! + m[0].length;
+  }
+  return out + esc(s.slice(last));
+};
+const button = (url: string) =>
+  `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 20px;"><tr><td style="background:${BLUE};border-radius:4px;">` +
+  `<a href="${esc(url)}" style="display:inline-block;padding:12px 24px;color:#ffffff;font-weight:bold;text-decoration:none;font-size:15px;">${esc(buttonLabel(url))}</a></td></tr></table>`;
+
+// One paragraph of the text template as HTML. The first portal link becomes a button, legal pages stay links.
+function paragraphHtml(par: string, state: { button: boolean }) {
+  const lines = par.split("\n");
+  if (lines.some((l) => l.startsWith("- "))) {
+    // Text lines and "- " list lines mixed: list lines become a bullet list
+    let html = "", items: string[] = [];
+    const flush = () => { if (items.length) html += `<ul style="margin:0 0 16px;padding-left:20px;">${items.join("")}</ul>`; items = []; };
+    for (const l of lines) {
+      if (l.startsWith("- ")) items.push(`<li style="margin:0 0 6px;">${linkify(l.slice(2))}</li>`);
+      else { flush(); html += `<p style="margin:0 0 8px;">${linkify(l)}</p>`; }
+    }
+    flush();
+    return html;
+  }
+  const urls = [...par.matchAll(URL_RE)].map((m) => m[0]);
+  const main = !state.button ? urls.find((u) => !isLegal(u)) : undefined;
+  if (main) {
+    state.button = true;
+    const rest = par.replace(main, "").replace(/[ \t]*:?[ \t]*$/gm, (m) => (m.includes(":") ? ":" : "")).trim();
+    const text = rest ? `<p style="margin:0 0 12px;">${rest.split("\n").map(linkify).join("<br>")}</p>` : "";
+    return text + button(main);
+  }
+  return `<p style="margin:0 0 16px;">${lines.map(linkify).join("<br>")}</p>`;
+}
+
+export function renderEmailHtml(subject: string, body: string) {
+  const state = { button: false };
+  const content = body.trim().split(/\n{2,}/).map((p) => paragraphHtml(p, state)).join("");
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>
+<body style="margin:0;padding:0;background:#f5f5f5;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f5;"><tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:6px;font-family:Montserrat,Helvetica,Arial,sans-serif;color:#1e293b;font-size:15px;line-height:1.55;">
+<tr><td style="padding:28px 32px 8px;"><a href="${SITE}"><img src="${LOGO_URL}" width="176" height="60" alt="Bionostix Germany" style="display:block;border:0;"></a></td></tr>
+<tr><td style="padding:0 32px;"><div style="border-top:3px solid #5ea249;width:48px;margin:12px 0 20px;"></div></td></tr>
+<tr><td style="padding:0 32px 12px;">${content}</td></tr>
+<tr><td style="padding:16px 32px 28px;border-top:1px solid #e2e8f0;font-size:12px;line-height:1.5;color:#64748b;">
+<strong style="color:#1e293b;">Bionostix Germany</strong> · Partner Portal<br>
+${esc(`${COMPANY.owner}, trading as ${COMPANY.name}`)} · ${esc(`${COMPANY.street}, ${COMPANY.city}, ${COMPANY.country}`)}<br>
+<a href="mailto:${esc(COMPANY.email)}" style="color:#64748b;">${esc(COMPANY.email)}</a> · <a href="${SITE}" style="color:#64748b;">${esc(SITE.replace(/^https?:\/\//, ""))}</a>
+</td></tr></table></td></tr></table></body></html>`;
+}
+
+// Greeting by name (from the profile; needs the service role key) and signature for customers.
+// Internal notifications to the Bionostix team stay short.
+async function recipientNames(recipients: string[]) {
+  const names = new Map<string, string>();
+  try {
+    const { createAdminClient } = await import("@/lib/supabase/admin");
+    const admin = createAdminClient();
+    if (!admin) return names;
+    const { data } = await admin.from("profiles").select("email, full_name").in("email", recipients);
+    for (const r of (data ?? []) as { email: string | null; full_name: string | null }[]) {
+      if (r.email && r.full_name?.trim()) names.set(r.email.toLowerCase(), r.full_name.trim());
+    }
+  } catch (err) {
+    console.error("[email] name lookup failed", err);
+  }
+  return names;
+}
+
+export function personalise(text: string, name: string | undefined, internal: boolean) {
+  const cut = text.indexOf(FOOTER_START);
+  const body = cut >= 0 ? text.slice(0, cut) : text;
+  if (internal) return body;
+  const greeting = /^(Dear|Hello)\b/.test(body) ? "" : `${name ? `Dear ${name}` : "Hello"},\n\n`;
+  return `${greeting}${body}\n\nKind regards\nYour Bionostix Germany team`;
 }
 
 export async function sendEmail({ to, subject, text }: { to: string[]; subject: string; text: string }) {
@@ -31,9 +125,19 @@ export async function sendEmail({ to, subject, text }: { to: string[]; subject: 
     const transport = nodemailer.createTransport({
       host: process.env.SMTP_HOST ?? "smtp.ionos.de", port, secure: port === 465, auth: { user, pass },
     });
+    const admins = new Set(adminEmails().map((a) => a.toLowerCase()));
+    const names = await recipientNames(recipients.filter((r) => !admins.has(r.toLowerCase())));
+    const cleanSubject = subject.replace(/[\r\n]+/g, " ");
     // The mailbox sends; each recipient gets the mail separately, so nobody sees the other addresses
     for (const recipient of recipients) {
-      await transport.sendMail({ from: `${FROM_NAME} <${user}>`, replyTo: REPLY_TO, to: recipient, subject: subject.replace(/[\r\n]+/g, " "), text });
+      const internal = admins.has(recipient.toLowerCase());
+      const body = personalise(text, names.get(recipient.toLowerCase()), internal);
+      const cut = text.indexOf(FOOTER_START);
+      const plain = body + (cut >= 0 ? text.slice(cut) : "");
+      await transport.sendMail({
+        from: `${FROM_NAME} <${user}>`, replyTo: REPLY_TO, to: recipient, subject: cleanSubject,
+        text: plain, html: renderEmailHtml(cleanSubject, body),
+      });
     }
   } catch (err) {
     // A failed email must never break the action the user took
