@@ -277,7 +277,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
               <div>
                 <h3 className="mb-1 text-sm font-medium">Categories</h3>
-                <p className="mb-2 text-xs text-slate-500">Buyer or seller access is active as soon as one category of that side is approved.</p>
+                <p className="mb-2 text-xs text-slate-500">The company sees and trades only in the categories approved here. Buyer or seller access starts with the first approved category.</p>
                 {/* Buy on the left, sell on the right (02.12.2026) */}
                 <div className="grid gap-4 md:grid-cols-2">
                   {(["buy", "sell"] as const).map((r) => (
