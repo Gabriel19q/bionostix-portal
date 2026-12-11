@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { requestNewsletterConfirmation } from "@/app/newsletter/actions";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { FileDrop } from "@/components/file-drop";
@@ -116,6 +117,8 @@ export function ApplicationForm({ defaultName = "", withAccount = false }: { def
             const file = files[slot.key];
             if (file) await uploadPendingDocument(supabase, su.user!.id, file, slot.kind, slot.siteIndex ?? null, slot.category ?? null);
           }
+          // Newsletter double opt-in right away, separate from the account confirmation
+          if (newsletter && su.user) await requestNewsletterConfirmation(su.user.id).catch(() => undefined);
           setSent(true);
           setBusy(false);
           return;

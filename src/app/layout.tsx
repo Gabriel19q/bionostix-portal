@@ -89,7 +89,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-6 py-4 text-xs text-slate-500">
             <span>Bionostix Germany · The European trading arm of the Bionostix Group</span>
             <span className="flex flex-wrap gap-x-4 gap-y-1">
-              <span>For licensed manufacturers and wholesalers only.</span>
+              <span>For business customers only – no sales to consumers.</span>
               <Link href="/terms" className="underline hover:text-brand-600">Terms &amp; conditions</Link>
               <a href={IMPRINT_URL} className="underline hover:text-brand-600">Legal notice</a>
               <a href={PRIVACY_URL} className="underline hover:text-brand-600">Privacy</a>

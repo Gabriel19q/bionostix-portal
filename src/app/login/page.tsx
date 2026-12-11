@@ -17,8 +17,9 @@ export default function LoginPage() {
   // "link": the link from the email expired or was already used (/auth/confirm).
   const [confirmHint, setConfirmHint] = useState<"confirmation" | "link" | null>(null);
   useEffect(() => {
-    const e = new URLSearchParams(window.location.search).get("error");
-    setConfirmHint(e === "confirmation" || e === "link" ? e : null);
+    const q = new URLSearchParams(window.location.search);
+    const e = q.get("error");
+    setConfirmHint(q.get("confirmed") === "1" || e === "confirmation" ? "confirmation" : e === "link" ? "link" : null);
   }, []);
 
   async function onSubmit(e: React.FormEvent) {
@@ -45,7 +46,7 @@ export default function LoginPage() {
         <p className="mb-4 rounded bg-slate-100 p-3 text-sm text-slate-700">
           {confirmHint === "link"
             ? "This link has expired or was already used. If you have already confirmed your email address, simply sign in."
-            : "Your email address is confirmed. Please sign in to complete your application."}
+            : "Your email address is confirmed. You can now sign in."}
         </p>
       )}
       <form onSubmit={onSubmit} className="space-y-4">

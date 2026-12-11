@@ -787,3 +787,29 @@ update public.companies set status = 'rejected' where name = 'Rejected Co';
 select pg_temp.expect((select rejected_at is not null from public.companies where name = 'Rejected Co'), 'rejection time recorded');
 update public.companies set status = 'applied' where name = 'Rejected Co';
 select pg_temp.expect((select rejected_at is null from public.companies where name = 'Rejected Co'), 'rejection time cleared when no longer rejected');
+
+-- Newsletter double opt-in at sign-up (11.12.2026): early consent, confirm and unsubscribe without signing in ------
+insert into auth.users (id, email, raw_user_meta_data) values ('00000000-0000-0000-0000-0000000000f6', 'news@example.test',
+  '{"full_name":"News Person","application":{"name":"News Co","contact_name":"N","phone":"+49 711 888888","wants_buy":true,"wants_sell":false,"version":"t1","sites":[{"country":"Germany"}],"buy_categories":["pharma"],"consents":{"terms":true,"confidentiality":true,"buyer_terms":true,"newsletter":true}}}');
+-- the server (service role) records the consent and mails the link before the account is confirmed
+insert into public.consents (user_id, kind, version, confirmation_sent_at) values ('00000000-0000-0000-0000-0000000000f6', 'newsletter', 't1', now());
+create temp table news_token as select confirm_token from public.consents where user_id = '00000000-0000-0000-0000-0000000000f6';
+grant select on news_token to anon, authenticated;
+set role anon;
+select pg_temp.expect_error($$select * from public.consents$$, 'anon cannot read consents');
+select pg_temp.expect(not public.confirm_newsletter_token('00000000-0000-0000-0000-000000000000'), 'wrong token confirms nothing');
+select pg_temp.expect(public.confirm_newsletter_token((select confirm_token from news_token)), 'newsletter confirmed without signing in');
+select pg_temp.expect(public.confirm_newsletter_token((select confirm_token from news_token)), 'confirming twice still shows success');
+reset role;
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000f6');
+select pg_temp.expect(public.claim_pending_application() is not null, 'application with newsletter claimed');
+select pg_temp.expect(public.get_my_account() ->> 'newsletter' = 'confirmed', 'early confirmation kept after the claim');
+select pg_temp.expect(public.get_newsletter_token() is null, 'no second confirmation email after the claim');
+reset role;
+select pg_temp.expect((select count(*) from public.consents where user_id = '00000000-0000-0000-0000-0000000000f6' and kind = 'newsletter') = 1, 'one newsletter consent, not two');
+select pg_temp.expect((select company_id is not null from public.consents where user_id = '00000000-0000-0000-0000-0000000000f6' and kind = 'newsletter'), 'newsletter consent attached to the company');
+set role anon;
+select pg_temp.expect(public.unsubscribe_newsletter((select confirm_token from news_token)), 'unsubscribed with the link');
+reset role;
+select pg_temp.expect((select withdrawn_at is not null from public.consents where user_id = '00000000-0000-0000-0000-0000000000f6' and kind = 'newsletter'), 'withdrawal recorded');

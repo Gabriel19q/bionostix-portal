@@ -30,6 +30,7 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const isLegal = (url: string) => LEGAL_PATHS.some((p) => url.startsWith(`${SITE}${p}`));
 const buttonLabel = (url: string) =>
   url.includes("/newsletter/confirm") ? "Confirm subscription"
+    : url.includes("/newsletter/unsubscribe") ? "Unsubscribe"
     : url.endsWith("/portal/sell") ? "Review and accept the seller terms"
     : url.includes("/admin") ? "Open in the admin area"
       : "Open the partner portal";
@@ -321,8 +322,11 @@ export const emails = {
   newsletterConfirm: (name: string, token: string) => ({
     subject: "Please confirm your newsletter subscription – Bionostix Germany",
     text:
-      `Dear ${name},\n\nyou asked to receive news and offers from Bionostix Germany by email. ` +
-      `Please confirm with this link (you may be asked to sign in):\n\n${SITE}/newsletter/confirm?token=${token}\n\n` +
-      `If you did not ask for this, simply ignore this email: you will not receive any newsletter.${footer}`,
+      `Dear ${name},\n\nthank you for your interest in news and offers from Bionostix Germany. ` +
+      `To protect your email address, we only send the newsletter after you confirm the subscription (double opt-in).\n\n` +
+      `Please confirm your subscription: ${SITE}/newsletter/confirm?token=${token}\n\n` +
+      `You can unsubscribe at any time with the link in every newsletter or here: ${SITE}/newsletter/unsubscribe?token=${token}\n\n` +
+      `If you did not ask for this, simply ignore this email: you will not receive any newsletter. ` +
+      `This confirmation is separate from your access request to the partner portal.${footer}`,
   }),
 };
