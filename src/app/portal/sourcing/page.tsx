@@ -31,8 +31,8 @@ type Offer = {
 type Match = { request_id: string; kind: "exact" | "similar"; offer: Offer };
 type MarketRequest = Omit<Request, "status" | "reply"> & { buyer_country: string | null };
 
-export default async function ProductRequestsPage({ searchParams }: { searchParams: Promise<{ closed?: string; tab?: string }> }) {
-  const { closed, tab: tabParam } = await searchParams;
+export default async function ProductRequestsPage({ searchParams }: { searchParams: Promise<{ closed?: string; tab?: string; kept?: string }> }) {
+  const { closed, tab: tabParam, kept } = await searchParams;
   const { supabase, user, profile, account } = await getSession();
   if (!user) redirect("/login");
   if (profile?.role === "admin") redirect("/admin/sourcing");
@@ -83,10 +83,12 @@ export default async function ProductRequestsPage({ searchParams }: { searchPara
     );
   }
 
-  const [{ data: reqData }, { data: matchData }] = await Promise.all([
+  const [{ data: reqData }, { data: matchData }, { data: keptData }] = await Promise.all([
     supabase.rpc("get_my_product_requests"),
     supabase.rpc("get_my_request_matches"),
+    supabase.rpc("get_upload_draft", { p_kind: "requests" }),
   ]);
+  const keptRows = (keptData as { rows?: number } | null)?.rows ?? 0;
   await logActivity(supabase, "view_sourcing", "/portal/sourcing");
   const all = (reqData ?? []) as Request[];
   const drafts = all.filter((r) => r.status === "draft");
@@ -114,6 +116,13 @@ export default async function ProductRequestsPage({ searchParams }: { searchPara
 
       {tabs}
       {closed && <p className="notice-success">Search request(s) deleted.</p>}
+      {kept && <p className="notice-success">Saved. Unfinished search requests are kept – continue whenever you like.</p>}
+      {keptRows > 0 && (
+        <div className="notice-attention flex flex-wrap items-center justify-between gap-3">
+          <span>You have {keptRows} unfinished search request(s) from an upload. They are not submitted until you complete them.</span>
+          <Link href="/portal/sourcing/upload?resume=1" className="btn-primary">Continue</Link>
+        </div>
+      )}
       {drafts.length > 0 && (
         <div className="notice-attention flex flex-wrap items-center justify-between gap-3">
           <span>

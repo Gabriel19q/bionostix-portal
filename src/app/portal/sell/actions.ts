@@ -140,3 +140,20 @@ export async function closeProductRequestsAction(formData: FormData) {
   revalidatePath("/portal/sourcing");
   redirect("/portal/sourcing?closed=1");
 }
+
+// Unfinished rows of an upload (11.12.2026): kept per company to finish later. "append" adds them to rows kept earlier
+// (a new upload never overwrites them), "replace" stores exactly these rows (continuing the kept list; empty = done).
+export async function saveUploadDraftAction(kind: "listings" | "requests", drafts: Draft[], how: "append" | "replace") {
+  const { supabase } = await getSession();
+  if (!Array.isArray(drafts)) return { ok: false as const, error: "Nothing to keep." };
+  let rows = drafts.map((d) => ({ id: d.id, category: d.category, values: d.values, country_prices: d.country_prices ?? [], suggested: d.suggested }));
+  if (how === "append") {
+    if (rows.length === 0) return { ok: true as const, kept: 0 };
+    const { data: before } = await supabase.rpc("get_upload_draft", { p_kind: kind });
+    rows = [...(((before as { data?: typeof rows } | null)?.data) ?? []), ...rows];
+  }
+  const { data, error } = await supabase.rpc("save_upload_draft", { p_kind: kind, p_data: rows.slice(0, 2000) });
+  if (error) return { ok: false as const, error: error.message };
+  revalidatePath(kind === "requests" ? "/portal/sourcing" : "/portal/sell");
+  return { ok: true as const, kept: data as number };
+}

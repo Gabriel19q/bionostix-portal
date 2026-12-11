@@ -11,7 +11,7 @@ import { readSheetFile, type Sheet } from "@/lib/sheet";
 import { parseProductName } from "@/lib/product-name";
 import { eur } from "@/lib/format";
 import { COUNTRIES } from "@/lib/countries";
-import { adminPrepareListingsAction, adminPrepareProductRequestsAction, saveListingsAction, saveProductRequestsAction } from "../actions";
+import { adminPrepareListingsAction, adminPrepareProductRequestsAction, saveListingsAction, saveProductRequestsAction, saveUploadDraftAction } from "../actions";
 import { WANTED_BY_KEY, WANTED_FIELDS } from "@/lib/wanted";
 
 type Step = "file" | "map" | "mask";
@@ -22,8 +22,9 @@ const REQUEST_BULK_KEYS = ["category", "order_type", "delivery_schedule", "neede
 const BULK_KEYS = ["category", "incoterm", "incoterm_place", "valid_until", "packaging_language", "expiry", "lead_time_days",
   "moq", "accepts_price_proposals", "buyers", "ship", "documents_available", "unit", "brand"];
 
-export function UploadWizard({ approved, initial, sellerCompanyId, mode = "offers", buyerCompanyId, confirm }: {
+export function UploadWizard({ approved, initial, sellerCompanyId, mode = "offers", buyerCompanyId, confirm, resumed }: {
   confirm?: boolean; // the buyer confirms search requests prepared by Bionostix
+  resumed?: boolean; // continuing the unfinished rows kept from an earlier upload
   approved: Category[]; initial: Draft[] | null;
   sellerCompanyId?: string; // set when an admin prepares offers for a seller
   mode?: "offers" | "requests"; // offers of a seller, or search requests (wanted list) of a buyer
@@ -52,6 +53,12 @@ export function UploadWizard({ approved, initial, sellerCompanyId, mode = "offer
 
   const errors = useMemo(() => drafts.map((d) => validateDraft(d, approved, undefined, fields)), [drafts, approved, fields]);
   const problemCount = errors.filter((e) => Object.keys(e).length > 0).length;
+  const completeCount = drafts.length - problemCount;
+  // Customers may submit the complete rows and keep the rest for later (not when Bionostix prepares rows,
+  // not when confirming prepared rows and not when editing one existing row)
+  const canKeep = !buyerCompanyId && !sellerCompanyId && !confirm && !(drafts.length === 1 && drafts[0].id);
+  const kind = isRequests ? "requests" as const : "listings" as const;
+  const listPage = isRequests ? "/portal/sourcing" : "/portal/sell";
 
   async function onFile(file: File | undefined) {
     setError(null);
@@ -109,17 +116,45 @@ export function UploadWizard({ approved, initial, sellerCompanyId, mode = "offer
   async function onSave() {
     setBusy(true);
     setError(null);
+    const complete = drafts.filter((_, i) => Object.keys(errors[i]).length === 0);
+    const rest = drafts.filter((_, i) => Object.keys(errors[i]).length > 0);
     const res = isRequests
-      ? (buyerCompanyId ? await adminPrepareProductRequestsAction(buyerCompanyId, drafts) : await saveProductRequestsAction(drafts))
-      : sellerCompanyId ? await adminPrepareListingsAction(sellerCompanyId, drafts) : await saveListingsAction(drafts);
-    setBusy(false);
+      ? (buyerCompanyId ? await adminPrepareProductRequestsAction(buyerCompanyId, complete) : await saveProductRequestsAction(complete))
+      : sellerCompanyId ? await adminPrepareListingsAction(sellerCompanyId, complete) : await saveListingsAction(complete);
     if (!res.ok) {
+      setBusy(false);
       setError(res.error);
       return;
     }
+    let kept = 0;
+    if (canKeep && (resumed || rest.length > 0)) {
+      const k = await saveUploadDraftAction(kind, rest, resumed ? "replace" : "append");
+      if (!k.ok) {
+        setBusy(false);
+        setDrafts(rest);
+        setError(`${res.saved} ${noun}(s) saved. The rest could not be kept: ${k.error}`);
+        return;
+      }
+      kept = rest.length;
+    }
+    setBusy(false);
     router.push(isRequests
-      ? (buyerCompanyId ? `/admin/import-requests?buyer=${buyerCompanyId}&done=${res.saved}` : "/portal/sourcing")
-      : sellerCompanyId ? `/admin/import?seller=${sellerCompanyId}&done=${res.saved}` : "/portal/sell");
+      ? (buyerCompanyId ? `/admin/import-requests?buyer=${buyerCompanyId}&done=${res.saved}` : `/portal/sourcing${kept ? `?kept=${kept}` : ""}`)
+      : sellerCompanyId ? `/admin/import?seller=${sellerCompanyId}&done=${res.saved}` : `/portal/sell${kept ? `?kept=${kept}` : ""}`);
+    router.refresh();
+  }
+
+  // Keep all rows as they are and continue later; nothing is submitted or published
+  async function onKeep() {
+    setBusy(true);
+    setError(null);
+    const k = await saveUploadDraftAction(kind, drafts, resumed ? "replace" : "append");
+    setBusy(false);
+    if (!k.ok) {
+      setError(k.error);
+      return;
+    }
+    router.push(`${listPage}?kept=${drafts.length}`);
     router.refresh();
   }
 
@@ -153,7 +188,7 @@ export function UploadWizard({ approved, initial, sellerCompanyId, mode = "offer
             Choose file
             <input type="file" accept=".xlsx,.xls,.csv,.txt" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
           </label>
-          <p className="text-xs text-slate-500">Excel (.xlsx, .xls) or CSV · first sheet · up to 2,000 rows</p>
+          <p className="text-xs text-slate-500">Excel (.xlsx, .xls) or CSV · all tabs · up to 2,000 rows</p>
         </div>
         {!isRequests && <p className="text-sm text-slate-600">
           Optional: <a href="/templates/Bionostix-Offer-Upload-Template.xlsx" className="text-brand-600 underline">download our
@@ -389,15 +424,25 @@ export function UploadWizard({ approved, initial, sellerCompanyId, mode = "offer
       )}
       <div className="flex flex-wrap items-center gap-3">
         {!initial && <button className="btn-secondary" onClick={() => setStep("file")}>Back</button>}
-        <button className="btn-primary" disabled={busy || problemCount > 0 || drafts.length === 0} onClick={onSave}>
+        <button className="btn-primary" disabled={busy || completeCount === 0 || (problemCount > 0 && !canKeep)} onClick={onSave}>
           {busy ? (isRequests && !buyerCompanyId ? "Submitting…" : "Saving…")
+            : canKeep && problemCount > 0
+              ? (isRequests ? `Submit ${completeCount} complete search request(s)` : `Publish ${completeCount} complete listing(s)`)
             : buyerCompanyId ? `Send ${drafts.length} search request(s) to the buyer`
             : confirm ? `Confirm ${drafts.length} search request(s)`
             : isRequests ? (drafts.length === 1 ? "Submit search request" : `Submit ${drafts.length} search requests`)
             : sellerCompanyId ? `Send ${drafts.length} listing(s) to the seller`
             : drafts.length === 1 ? "Save listing" : `Publish ${drafts.length} listings`}
         </button>
-        {problemCount > 0 && <span className="text-sm text-slate-600">Please complete the {noun}s marked in red first.</span>}
+        {canKeep && drafts.length > 0 && (
+          <button className="btn-secondary" disabled={busy} onClick={onKeep}>Save all and continue later</button>
+        )}
+        {problemCount > 0 && (canKeep
+          ? <span className="text-sm text-slate-600">
+              {problemCount} {noun}(s) marked in red are not complete yet. They are kept, so you can finish them later.
+              Nothing is {isRequests ? "submitted" : "published"} before you click the button.
+            </span>
+          : <span className="text-sm text-slate-600">Please complete the {noun}s marked in red first.</span>)}
       </div>
       {error && <p className="text-sm text-danger">{error}</p>}
     </div>

@@ -6,8 +6,8 @@ import type { Category } from "@/lib/categories";
 import { UploadWizard } from "./upload-wizard";
 import { displayDate, eur } from "@/lib/format";
 
-export default async function UploadOffersPage({ searchParams }: { searchParams: Promise<{ edit?: string; manual?: string; drafts?: string; request?: string }> }) {
-  const { edit, manual, drafts, request } = await searchParams;
+export default async function UploadOffersPage({ searchParams }: { searchParams: Promise<{ edit?: string; manual?: string; drafts?: string; request?: string; resume?: string }> }) {
+  const { edit, manual, drafts, request, resume } = await searchParams;
   const { supabase, user, account } = await getSession();
   if (!user) redirect("/login");
   if (!isApprovedSeller(account)) redirect("/portal/sell");
@@ -21,7 +21,12 @@ export default async function UploadOffersPage({ searchParams }: { searchParams:
     const { data } = await supabase.rpc("get_market_product_requests");
     fromRequest = ((data ?? []) as Record<string, string | number | null>[]).find((r) => r.id === request) ?? null;
   }
-  if (fromRequest && approved.includes(fromRequest.category as Category)) {
+  if (resume) {
+    const { data } = await supabase.rpc("get_upload_draft", { p_kind: "listings" });
+    const kept = ((data as { data?: Draft[] } | null)?.data) ?? [];
+    if (kept.length === 0) redirect("/portal/sell");
+    initial = kept;
+  } else if (fromRequest && approved.includes(fromRequest.category as Category)) {
     const r = fromRequest;
     const v: Record<string, string> = { accepts_price_proposals: "Yes" };
     for (const k of ["product_name", "active_ingredients", "dosage_form", "test_parameter", "method", "product_type", "size_variant", "units_per_pack", "unit", "quantity"]) {
@@ -51,7 +56,7 @@ export default async function UploadOffersPage({ searchParams }: { searchParams:
         {fromRequest
           ? <Link href="/portal/sourcing?tab=market" className="text-sm text-brand-600 underline">← Product search</Link>
           : <Link href="/portal/sell" className="text-sm text-brand-600 underline">← My listings</Link>}
-        <h1 className="mt-2 text-2xl font-bold">{fromRequest ? "Create a listing for this" : edit ? "Edit listing" : drafts ? "Listings prepared by Bionostix" : manual ? "Add a listing" : "Upload your list"}</h1>
+        <h1 className="mt-2 text-2xl font-bold">{fromRequest ? "Create a listing for this" : resume ? "Continue your listings" : edit ? "Edit listing" : drafts ? "Listings prepared by Bionostix" : manual ? "Add a listing" : "Upload your list"}</h1>
       </div>
       {fromRequest && (
         <div className="notice-info text-sm">
@@ -64,7 +69,7 @@ export default async function UploadOffersPage({ searchParams }: { searchParams:
           confirm the order directly at your price. Until then the buyer stays anonymous.
         </div>
       )}
-      <UploadWizard approved={approved} initial={initial} />
+      <UploadWizard approved={approved} initial={initial} resumed={!!resume} />
     </div>
   );
 }

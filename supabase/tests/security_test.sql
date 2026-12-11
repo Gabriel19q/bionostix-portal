@@ -753,6 +753,24 @@ reset role;
 select pg_temp.expect((select status from public.listings where product_name = 'Private for request') = 'ended', 'private listing for the deleted request ended');
 select pg_temp.expect((select status from public.listings where product_name = 'Public for request') = 'active', 'public listing for the deleted request stays active');
 
+-- Unfinished uploads (11.12.2026): only the own company, only with active access, never directly readable
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000f2');
+select pg_temp.expect(public.save_upload_draft('requests', '[{"category":"pharma","values":{"product_name":"Half done"}},{"category":"","values":{}}]') = 2, 'buyer keeps unfinished rows');
+select pg_temp.expect((public.get_upload_draft('requests') ->> 'rows')::int = 2, 'buyer reads own unfinished rows');
+select pg_temp.expect_error($$select public.save_upload_draft('listings', '[{}]')$$, 'buyer without seller access cannot keep listing rows');
+select pg_temp.expect_error($$select public.save_upload_draft('other', '[{}]')$$, 'unknown kind refused');
+select pg_temp.expect((select count(*) from public.upload_drafts) = 0, 'table not readable for customers');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000f1');
+select pg_temp.expect(public.get_upload_draft('requests') is null, 'other company does not see the rows');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000f2');
+select pg_temp.expect(public.save_upload_draft('requests', '[]') = 0, 'empty list saved');
+select pg_temp.expect(public.get_upload_draft('requests') is null, 'empty list deletes the rows');
+reset role;
+set role anon;
+select pg_temp.expect_error($$select public.get_upload_draft('requests')$$, 'no access without login');
+reset role;
+
 -- Commission agreed individually (02.12.2026): no rate at registration, a changed rate must be confirmed again
 set role anon;
 select pg_temp.expect_error($$select public.get_standard_commission()$$, 'standard rate not readable without login');

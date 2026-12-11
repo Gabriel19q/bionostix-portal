@@ -16,8 +16,8 @@ type Listing = {
   for_request_number: string | null; public: boolean;
 };
 
-export default async function MyOffersPage({ searchParams }: { searchParams: Promise<{ commission?: string }> }) {
-  const { commission } = await searchParams;
+export default async function MyOffersPage({ searchParams }: { searchParams: Promise<{ commission?: string; kept?: string }> }) {
+  const { commission, kept } = await searchParams;
   const { supabase, user, account } = await getSession();
   if (!user) redirect("/login");
   if (!isApprovedSeller(account)) {
@@ -28,7 +28,10 @@ export default async function MyOffersPage({ searchParams }: { searchParams: Pro
       </div>
     );
   }
-  const [{ data }, { data: orderData }] = await Promise.all([supabase.rpc("get_my_listings"), supabase.rpc("get_my_orders")]);
+  const [{ data }, { data: orderData }, { data: keptData }] = await Promise.all([
+    supabase.rpc("get_my_listings"), supabase.rpc("get_my_orders"), supabase.rpc("get_upload_draft", { p_kind: "listings" }),
+  ]);
+  const keptRows = (keptData as { rows?: number } | null)?.rows ?? 0;
   const waiting = ((orderData ?? []) as { side: string; status: string }[]).filter((o) => o.side === "seller" && o.status === "requested").length;
   const listings = (data ?? []) as Listing[];
   const today = new Date().toISOString().slice(0, 10);
@@ -49,6 +52,13 @@ export default async function MyOffersPage({ searchParams }: { searchParams: Pro
           <Link href="/portal/sell/upload" className="btn-primary">+ Upload your list</Link>
         </div>
       </div>
+      {kept && <p className="notice-success">Saved. Your unfinished listings are kept – continue whenever you like.</p>}
+      {keptRows > 0 && (
+        <div className="notice-attention flex flex-wrap items-center justify-between gap-3">
+          <span>You have {keptRows} unfinished listing(s) from an upload. They are not published until you complete them.</span>
+          <Link href="/portal/sell/upload?resume=1" className="btn-primary">Continue</Link>
+        </div>
+      )}
       {commission === "confirmed" && <p className="notice-success">Thank you, you accepted the seller terms and confirmed your commission. You can now publish listings.</p>}
       {commission === "terms" && <p className="notice-error">Please tick the box to accept the seller terms.</p>}
       {commission === "changed" && <p className="notice-error">The commission has changed in the meantime. Please check and confirm it again.</p>}
