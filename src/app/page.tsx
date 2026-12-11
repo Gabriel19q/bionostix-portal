@@ -5,7 +5,7 @@ import { getSession } from "@/lib/session";
 const steps = [
   {
     title: "Request access",
-    text: "Create an account and upload your wholesale distribution authorisation or import licence.",
+    text: "Create an account for your company and upload your manufacturing or wholesale licence.",
   },
   {
     title: "Verification",
@@ -13,7 +13,7 @@ const steps = [
   },
   {
     title: "Browse and request",
-    text: "See current stock from European manufacturers with batch, expiry and price, and send requests in a few clicks.",
+    text: "See current stock from verified sellers with batch, expiry and price, and send requests in a few clicks.",
   },
 ];
 
@@ -31,11 +31,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
         <div className="max-w-3xl space-y-5">
           <p className="text-base font-bold text-brand-600">Bionostix Germany</p>
           <h1 className="hyphens-auto text-4xl font-bold text-slate-900 md:text-[56px]">
-            EU-sourced pharmaceuticals for licensed wholesalers and importers
+            The B2B marketplace for licensed manufacturers and wholesalers
           </h1>
           <p className="text-base text-slate-700 md:text-lg">
-            Current availability from European manufacturers, with batch, expiry date and price, in one place.
-            Request quotes directly instead of chasing spreadsheets.
+            A single portal for licensed manufacturers and wholesalers worldwide – browse products, place orders
+            and manage your business in one place.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link href="/signup" className="btn-primary">
