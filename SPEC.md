@@ -213,9 +213,9 @@ Jede E-Mail enthält einen Link direkt zur passenden Seite; wer nicht angemeldet
 - Registrierung: Bionostix (neuer Antrag), Antragsteller (Kopie der Zustimmungen, ggf. Newsletter-Bestätigung).
 - Freigabe: Firma bei erster Freigabe, bei Ablehnung und wenn später weitere Kategorien freigegeben werden.
 - Firma: Bionostix bei neuer Lizenz und bei Adressänderung.
-- Product requests: neues Gesuch (auch bestätigter Entwurf) → Bionostix (mit Firmenname) und alle Verkäufer der Kategorie (anonym). Neues passendes Angebot → Käufer (einmal je Treffer). Antwort von Bionostix → Käufer, wenn „Notify“ angehakt. Von Bionostix vorbereitete Gesuche/Angebote → Kunde.
+- Product requests: neues Gesuch (auch bestätigter Entwurf) → Bionostix (mit Firmenname) und alle Verkäufer der Kategorie (anonym). Neues passendes Angebot → Käufer (einmal je Treffer). Antwort von Bionostix → Käufer, wenn „Notify“ angehakt. Von Bionostix vorbereitete Gesuche/Angebote → Kunde. Käufer löscht ein Gesuch (Button „Delete selected requests“, intern Status closed, 11.12.2026) → Verkäufer, die dafür ein Angebot erstellt haben (nur Gesuchsnummer, Käufer bleibt anonym); nur für diesen Käufer erstellte (private) Angebote werden dabei beendet, öffentliche bleiben aktiv.
 - Bestellungen: neue verbindliche Anfrage → Verkäufer und Bionostix; zurückgezogen → Verkäufer; abgelehnt / Gegenvorschlag → Käufer; Gegenvorschlag abgelehnt → Verkäufer; angenommen → Käufer, Verkäufer und Bionostix (mit Provision); Status (bezahlt, versandt, abgeschlossen) → Käufer; neues Dokument → jeweils die Gegenseite.
-- Keine E-Mail: Angebote bearbeiten/beenden, Gesuche bearbeiten/schließen, Login.
+- Keine E-Mail: Angebote bearbeiten/beenden, Gesuche bearbeiten, Login.
 - Später: Erinnerungen (Anfrage seit X Tagen unbeantwortet, Lizenz läuft ab, Angebot läuft ab).
 
 ## Datenmodell (Kurzform)

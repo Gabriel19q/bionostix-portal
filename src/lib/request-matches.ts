@@ -64,3 +64,34 @@ export async function notifyNewProductRequests(buyerCompanyId: string, buyerName
     await sendEmail({ to: [...(people ?? []).map((p) => p.email as string), s.contact], ...emails.newProductRequestsSeller(products) });
   }
 }
+
+// Buyer deleted search requests (11.12.2026): sellers who made a listing for them are told, by request number only
+// (the buyer stays anonymous). Private listings were ended by close_product_requests, public ones stay active.
+export async function notifyRequestsDeleted(buyerCompanyId: string, requestIds: string[]) {
+  if (requestIds.length === 0) return;
+  const admin = createAdminClient();
+  if (!admin) {
+    console.info("[email skipped: no SUPABASE_SERVICE_ROLE_KEY] deleted search requests", requestIds.length);
+    return;
+  }
+  const { data } = await admin.from("listings")
+    .select("seller_company_id, product_name, public, status, sourcing_requests!inner(number, product, company_id, status)")
+    .in("for_request_id", requestIds)
+    .eq("sourcing_requests.company_id", buyerCompanyId).eq("sourcing_requests.status", "closed");
+  type Row = { seller_company_id: string; product_name: string; public: boolean; status: string; sourcing_requests: { number: string; product: string } | null };
+  const bySeller = new Map<string, Row[]>();
+  for (const r of (data ?? []) as unknown as Row[]) {
+    if (!r.sourcing_requests || (r.public && r.status !== "active")) continue;
+    bySeller.set(r.seller_company_id, [...(bySeller.get(r.seller_company_id) ?? []), r]);
+  }
+  for (const [sellerId, rows] of bySeller) {
+    const [{ data: people }, { data: company }] = await Promise.all([
+      admin.from("profiles").select("email").eq("company_id", sellerId),
+      admin.from("companies").select("contact_email").eq("id", sellerId).single(),
+    ]);
+    await sendEmail({
+      to: [...(people ?? []).map((p) => p.email as string), company?.contact_email ?? ""],
+      ...emails.requestDeletedSeller(rows.map((r) => ({ number: r.sourcing_requests!.number, product: r.sourcing_requests!.product, listing: r.product_name, ended: !r.public }))),
+    });
+  }
+}

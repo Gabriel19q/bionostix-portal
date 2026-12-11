@@ -741,6 +741,18 @@ reset role;
 select pg_temp.expect((select commission_pct is not null and commission_eur = round(50 * 1.3 * commission_pct / 100, 2) and accepted_at is not null
   from public.market_orders where id = (select id from ord3)), 'commission fixed at direct confirmation');
 
+-- Buyer deletes a search request (11.12.2026): private listings for it end, public ones stay
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000f1');
+select pg_temp.expect(public.close_product_requests(array[(select id from priv_req)]) = 0, 'other company cannot close the request');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000f2');
+select pg_temp.expect(public.close_product_requests(array[(select id from priv_req)]) = 1, 'buyer deletes the request');
+select pg_temp.expect(public.close_product_requests(array[(select id from priv_req)]) = 0, 'deleting twice changes nothing');
+select pg_temp.expect(not exists (select 1 from jsonb_array_elements(public.get_market_catalog()) x where x ->> 'product_name' = 'Private for request'), 'private listing gone for the buyer');
+reset role;
+select pg_temp.expect((select status from public.listings where product_name = 'Private for request') = 'ended', 'private listing for the deleted request ended');
+select pg_temp.expect((select status from public.listings where product_name = 'Public for request') = 'active', 'public listing for the deleted request stays active');
+
 -- Commission agreed individually (02.12.2026): no rate at registration, a changed rate must be confirmed again
 set role anon;
 select pg_temp.expect_error($$select public.get_standard_commission()$$, 'standard rate not readable without login');

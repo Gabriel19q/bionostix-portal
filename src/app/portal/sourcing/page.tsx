@@ -113,7 +113,7 @@ export default async function ProductRequestsPage({ searchParams }: { searchPara
       </div>
 
       {tabs}
-      {closed && <p className="notice-success">Search request(s) closed.</p>}
+      {closed && <p className="notice-success">Search request(s) deleted.</p>}
       {drafts.length > 0 && (
         <div className="notice-attention flex flex-wrap items-center justify-between gap-3">
           <span>
@@ -132,15 +132,15 @@ export default async function ProductRequestsPage({ searchParams }: { searchPara
         <form action={closeProductRequestsAction} className="space-y-3">
           {active.map((r) => <RequestCard key={r.id} r={r} matches={matchesFor(r.id)} />)}
           <div className="flex flex-wrap items-center gap-3">
-            <SubmitButton pendingText="Closing…" className="btn-secondary">Close selected requests</SubmitButton>
-            <span className="text-xs text-slate-600">Close requests you no longer need.</span>
+            <SubmitButton pendingText="Deleting…" className="btn-secondary">Delete selected requests</SubmitButton>
+            <span className="text-xs text-slate-600">Delete requests you no longer need. Sellers who made a listing for them are informed.</span>
           </div>
         </form>
       )}
 
       {done.length > 0 && (
         <details className="card">
-          <summary className="cursor-pointer font-bold">Closed search requests ({done.length})</summary>
+          <summary className="cursor-pointer font-bold">Deleted search requests ({done.length})</summary>
           <ul className="mt-2 divide-y divide-slate-100 text-sm">
             {done.map((r) => (
               <li key={r.id} className="py-2">

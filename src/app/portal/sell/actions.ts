@@ -10,7 +10,7 @@ import { SELLER_TERMS } from "@/content/legal-drafts";
 import { draftToPayload, validateDraft, type Draft } from "@/lib/listing";
 import { WANTED_FIELDS, wantedToPayload } from "@/lib/wanted";
 import type { Category } from "@/lib/categories";
-import { notifyNewProductRequests, notifyRequestMatches } from "@/lib/request-matches";
+import { notifyNewProductRequests, notifyRequestMatches, notifyRequestsDeleted } from "@/lib/request-matches";
 
 // Saves offers from the upload mask. Rules are checked again here and in the database.
 export async function saveListingsAction(drafts: Draft[]) {
@@ -131,11 +131,12 @@ export async function adminPrepareProductRequestsAction(buyerCompanyId: string, 
 }
 
 export async function closeProductRequestsAction(formData: FormData) {
-  const { supabase } = await getSession();
+  const { supabase, company } = await getSession();
   const ids = formData.getAll("id").map(String).filter((s) => /^[0-9a-f-]{36}$/i.test(s));
   if (ids.length === 0) return;
-  const { error } = await supabase.rpc("close_product_requests", { p_ids: ids });
+  const { data: closed, error } = await supabase.rpc("close_product_requests", { p_ids: ids });
   if (error) throw new Error(error.message);
+  if (company?.id && (closed as number) > 0) await notifyRequestsDeleted(company.id, ids);
   revalidatePath("/portal/sourcing");
   redirect("/portal/sourcing?closed=1");
 }
