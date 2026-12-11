@@ -12,7 +12,7 @@ import { Toaster } from "@/components/ui/sonner";
 
 export const metadata: Metadata = {
   title: "Bionostix Germany · Partner Portal",
-  description: "The B2B marketplace for licensed manufacturers and wholesalers.",
+  description: "The B2B marketplace for pharmaceutical and healthcare products.",
   robots: { index: false, follow: false },
 };
 
