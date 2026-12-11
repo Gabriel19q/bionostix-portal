@@ -32,6 +32,7 @@ const buttonLabel = (url: string) =>
   url.includes("/newsletter/confirm") ? "Confirm subscription"
     : url.includes("/newsletter/unsubscribe") ? "Unsubscribe"
     : url.endsWith("/portal/sell") ? "Review and accept the seller terms"
+    : url.includes("/portal/sourcing?tab=market&similar=1") ? "See similar search requests"
     : url.includes("/portal/sourcing?tab=market") ? "See search requests from buyers"
     : url.includes("/admin") ? "Open in the admin area"
       : "Open the partner portal";
@@ -287,12 +288,12 @@ export const emails = {
     text: `A verified buyer published new search request(s) in your categories:\n${products.map((p) => `- ${p}`).join("\n")}\n\nSee the details and create a listing: ${SITE}/portal/sourcing?tab=market${footer}`,
   }),
   requestDeletedSeller: (items: { number: string; product: string; listing: string; ended: boolean }[]) => ({
-    subject: `Search request no longer needed: ${[...new Set(items.map((i) => i.number))].join(", ")}`,
+    subject: `Search request closed: ${[...new Set(items.map((i) => i.number))].join(", ")}`,
     text:
-      `The buyer has deleted the following search request(s) and no longer needs the product. Thank you for your listing.\n` +
+      `The buyer has closed the following search request(s) and no longer needs the product. Thank you for your listing.\n` +
       items.map((i) => `- ${i.number} ${i.product}: your listing "${i.listing}" ` +
         (i.ended ? "was only visible to this buyer and has been ended." : "stays active and visible to all buyers.")).join("\n") +
-      `\n\nOther buyers may be looking for the same or similar products. See all current search requests in your categories and create a listing: ${SITE}/portal/sourcing?tab=market${footer}`,
+      `\n\nOther buyers may be looking for the same or similar products. See all current search requests in your categories and create a listing: ${SITE}/portal/sourcing?tab=market&similar=1${footer}`,
   }),
   addressChanged: (company: string, address: string, id: string) => ({
     subject: `Address changed: ${company}`,
