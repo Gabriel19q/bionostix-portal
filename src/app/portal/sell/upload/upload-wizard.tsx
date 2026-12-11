@@ -389,10 +389,10 @@ export function UploadWizard({ approved, initial, sellerCompanyId, mode = "offer
       <div className="flex flex-wrap items-center gap-3">
         {!initial && <button className="btn-secondary" onClick={() => setStep("file")}>Back</button>}
         <button className="btn-primary" disabled={busy || problemCount > 0 || drafts.length === 0} onClick={onSave}>
-          {busy ? "Saving…"
+          {busy ? (isRequests && !buyerCompanyId ? "Submitting…" : "Saving…")
             : buyerCompanyId ? `Send ${drafts.length} search request(s) to the buyer`
             : confirm ? `Confirm ${drafts.length} search request(s)`
-            : isRequests ? (drafts.length === 1 ? "Save search request" : `Save ${drafts.length} search requests`)
+            : isRequests ? (drafts.length === 1 ? "Submit search request" : `Submit ${drafts.length} search requests`)
             : sellerCompanyId ? `Send ${drafts.length} listing(s) to the seller`
             : drafts.length === 1 ? "Save listing" : `Publish ${drafts.length} listings`}
         </button>
