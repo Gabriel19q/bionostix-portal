@@ -554,6 +554,7 @@ select pg_temp.expect_error($$select public.save_product_requests(jsonb_build_ar
 select pg_temp.expect_error($$select public.save_product_requests(jsonb_build_array((select o from buyer_req) - 'needed_by'))$$, 'request needs delivery date');
 select pg_temp.expect_error($$select public.save_product_requests(jsonb_build_array((select o from buyer_req) || '{"required_documents":["Secret file"]}'))$$, 'unknown required document refused');
 select pg_temp.expect(public.save_product_requests(jsonb_build_array((select o from buyer_req) || '{"product_name":"Annual tender","order_type":"annual","delivery_schedule":"quarterly","registration_planned":true,"required_documents":["CoA","GMP certificate"]}')) = 1, 'annual request with documents saved');
+select pg_temp.expect_error($$select public.save_product_requests(jsonb_build_array((select o from buyer_req) || '{"category":"ivd","test_parameter":"HbA1c"}'))$$, 'no search request in a category not approved for the buyer');
 select pg_temp.expect((select x ->> 'delivery_schedule' = 'quarterly' and (x -> 'required_documents') ? 'GMP certificate'
   from jsonb_array_elements(public.get_my_product_requests()) x where x ->> 'product_name' = 'Annual tender'), 'buyer reads order terms back');
 select pg_temp.expect(public.close_product_requests(array[(select (x ->> 'id')::uuid from jsonb_array_elements(public.get_my_product_requests()) x limit 1)]) = 1, 'buyer closes a request');

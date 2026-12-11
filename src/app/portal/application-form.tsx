@@ -337,8 +337,7 @@ export function ApplicationForm({ defaultName = "", withAccount = false }: { def
             <label className="flex items-start gap-2">
               <input type="checkbox" className="mt-1" required checked={buyerTerms} onChange={(e) => setBuyerTerms(e.target.checked)} />
               <span>
-                I accept the <Link href="/buyer-terms" target="_blank" className="text-brand-600 underline">buyer terms</Link>,
-                including the subscription. <span className="text-danger">*</span>
+                I accept the <Link href="/buyer-terms" target="_blank" className="text-brand-600 underline">buyer terms</Link>. <span className="text-danger">*</span>
               </span>
             </label>
           )}
