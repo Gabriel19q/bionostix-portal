@@ -61,7 +61,7 @@ export default async function AdminSourcingPage({
       {rows.map((r) => {
         const st = SOURCING_STATUS[r.status];
         return (
-          // Folded rows like Companies (02.12.2026): new requests ("Received") and the one just saved stay open
+          // Folded rows like Companies (02.12.2026): new requests ("Published") and the one just saved stay open
           <details key={r.id} id={r.id} open={r.status === "open" || saved === r.id} className="card group scroll-mt-6 py-3">
             <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
               <span className="flex min-w-0 flex-wrap items-center gap-x-2">
