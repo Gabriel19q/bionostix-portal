@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as XLSX from "xlsx";
-import { toSheet } from "../src/lib/sheet.ts";
+import { toSheet, workbookToSheet } from "../src/lib/sheet.ts";
 import {
   guessListingMapping, rowsToDrafts, validateDraft, draftToPayload, parseCountryRule, parseExpiry, listingToDraft,
   autoComplete, parseIngredients, serializeIngredients, matchOption, DOSAGE_FORMS,
@@ -50,6 +50,27 @@ assert.deepEqual(Object.keys(e0).sort(), ["incoterm", "moq", "packaging_language
 const e1 = validateDraft(md[1], ["pharma"]);
 assert.ok(e1.price && e1.active_ingredients, "invalid price and ingredient without amount are flagged");
 assert.equal(validateDraft(md[0], ["ivd"]).category, "Category not approved for you");
+
+// Repeated header rows are no products; every tab of a workbook is read (11.12.2026)
+const rep = toSheet([
+  ["Product", "Strength", "Quantity", "Price"],
+  ["Ibuprofen", "400 mg", 100, 1.2],
+  [null, null, null, null],
+  ["Product", "Strength", "Quantity", "Price"],
+  ["Product"],
+  ["Paracetamol", "500 mg", 200, 0.8],
+]);
+assert.deepEqual(rep.rows.map((r) => r[0]), ["Ibuprofen", "Paracetamol"], "repeated header rows skipped");
+const multi = XLSX.utils.book_new();
+XLSX.utils.book_append_sheet(multi, XLSX.utils.aoa_to_sheet([["Cover page"], ["Stock list December"]]), "Cover");
+XLSX.utils.book_append_sheet(multi, XLSX.utils.aoa_to_sheet([["Product", "Strength", "Qty"], ["Ibuprofen", "400 mg", 100], ["Aspirin", "100 mg", 50]]), "Pharma");
+XLSX.utils.book_append_sheet(multi, XLSX.utils.aoa_to_sheet([["Product", "Qty", "Brand", "Strength"], ["Vitamin C", 300, "VitaX", "1000 mg"]]), "Supplements");
+const ms = workbookToSheet(XLSX.read(XLSX.write(multi, { type: "buffer", bookType: "xlsx" }), { type: "buffer" }));
+assert.deepEqual(ms.headers, ["Product", "Strength", "Qty", "Brand"]);
+assert.deepEqual(ms.rows, [["Ibuprofen", "400 mg", 100, null], ["Aspirin", "100 mg", 50, null], ["Vitamin C", "1000 mg", 300, "VitaX"]]);
+assert.deepEqual(ms.tabs, [{ name: "Pharma", rows: 2 }, { name: "Supplements", rows: 1 }], "cover tab skipped, both lists read");
+const tw = workbookToSheet(wb);
+assert.equal(tw.tabs.length, 1, "our template: only the upload tab");
 
 // Country rules and expiry
 assert.deepEqual(parseCountryRule("DE, AT").rule, { mode: "only", countries: ["Germany", "Austria"] });

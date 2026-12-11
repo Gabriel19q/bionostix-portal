@@ -220,7 +220,8 @@ export function UploadWizard({ approved, initial, sellerCompanyId, mode = "offer
       {sheet && !initial && (
         <div className="card space-y-1 text-sm">
           <p>
-            <strong>{fileName}</strong>: {sheet.rows.length} row(s) read.{" "}
+            <strong>{fileName}</strong>: {sheet.rows.length} row(s) read
+            {(sheet.tabs?.length ?? 0) > 1 && <> from {sheet.tabs!.length} tabs ({sheet.tabs!.map((t) => `${t.name}: ${t.rows}`).join(", ")})</>}.{" "}
             <button type="button" className="text-brand-600 underline" onClick={() => setStep("map")}>Change column matching</button>
           </p>
           <p className="text-xs text-slate-600">
