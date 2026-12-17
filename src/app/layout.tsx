@@ -8,6 +8,7 @@ import { getSession, isApprovedSeller } from "@/lib/session";
 import { MobileNav } from "@/components/mobile-nav";
 import { NavLink } from "@/components/nav-link";
 import { UserMenu } from "@/components/user-menu";
+import { ReferralPopup } from "@/components/referral-popup";
 import { Toaster } from "@/components/ui/sonner";
 
 export const metadata: Metadata = {
@@ -85,6 +86,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           </div>
         </header>
         <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">{children}</main>
+        {user && profile?.role !== "admin" && <ReferralPopup />}
         <footer className="border-t border-slate-200 bg-white">
           <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-6 py-4 text-xs text-slate-500">
             <span>Bionostix Germany · The European trading arm of the Bionostix Group</span>
