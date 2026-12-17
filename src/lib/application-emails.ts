@@ -12,7 +12,10 @@ type Account = {
 
 // After an application: notify admins, send the applicant a copy of the accepted agreements and,
 // if ticked, the newsletter confirmation link (double opt-in).
-export async function sendApplicationEmails(supabase: SupabaseClient, email: string) {
+export async function sendApplicationEmails(supabase: SupabaseClient, email: string, referralCode?: string | null) {
+  // Referral programme (17.12.2026): link the new company to its referrer before the admins are notified.
+  // Without a code the function looks for one saved with a registration that waited for the email confirmation.
+  const { data: referrer } = await supabase.rpc("claim_my_referral", { p_code: referralCode?.trim() || null });
   const { data } = await supabase.rpc("get_my_account");
   const account = data as Account;
   const c = account?.company;
@@ -21,7 +24,7 @@ export async function sendApplicationEmails(supabase: SupabaseClient, email: str
   const name = c.contact_name ?? "Sir or Madam";
   const acceptedAt = new Date().toLocaleString("en-GB", { timeZone: "Europe/Berlin", dateStyle: "long", timeStyle: "short" });
 
-  await sendEmail({ to: adminEmails(), ...emails.newApplication(c.name, account?.sites?.[0]?.country ?? "", roles, c.id) });
+  await sendEmail({ to: adminEmails(), ...emails.newApplication(c.name, account?.sites?.[0]?.country ?? "", roles, c.id, typeof referrer === "string" ? referrer : null) });
   // The accepted texts as PDF attachments (proof of the exact wording of this version)
   const when = `${acceptedAt} (Berlin time)`;
   const acceptance = `Accepted by ${name} for ${c.name} (${email}) on ${when}.`;

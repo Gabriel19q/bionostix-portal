@@ -843,3 +843,90 @@ set role anon;
 select pg_temp.expect(public.unsubscribe_newsletter((select confirm_token from news_token)), 'unsubscribed with the link');
 reset role;
 select pg_temp.expect((select withdrawn_at is not null from public.consents where user_id = '00000000-0000-0000-0000-0000000000f6' and kind = 'newsletter'), 'withdrawal recorded');
+
+-- Referral programme "Refer a partner" (17.12.2026) -----------------------------------------------------------------
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-0000000000a1', 'referrer@ref.example'),
+  ('00000000-0000-0000-0000-0000000000a2', 'referred@ref.example'),
+  ('00000000-0000-0000-0000-0000000000a3', 'other@ref.example');
+insert into auth.users (id, email, raw_user_meta_data) values ('00000000-0000-0000-0000-0000000000a4', 'later@ref.example',
+  '{"full_name":"Later","application":{"name":"Later Co","contact_name":"L","phone":"+49 711 777777","wants_buy":true,"version":"t1","sites":[{"country":"France"}],"buy_categories":["pharma"],"consents":{"terms":true,"confidentiality":true,"buyer_terms":true}},"referral_code":"WILLSET"}');
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+select public.apply_for_access_v2('{"name":"Referrer Co","contact_name":"R","phone":"+49 711 111111","wants_sell":true,"version":"t1","sites":[{"country":"Germany"}],"sell_categories":["pharma"],"seller_description":"Referring wholesaler for tests","consents":{"terms":true,"confidentiality":true}}'::jsonb);
+select pg_temp.expect(public.get_my_referrals() is null, 'no referral code before approval');
+reset role;
+update public.companies set status = 'approved', sell_status = 'approved', vat_id = 'DE123456789' where name = 'Referrer Co';
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+create temp table ref_code as select public.get_my_referrals() ->> 'code' as code;
+grant select on ref_code to anon, authenticated;
+select pg_temp.expect((select code ~ '^[A-Z2-9]{8}$' from ref_code), 'approved company gets an 8-character code');
+select pg_temp.expect(public.get_my_referrals() ->> 'code' = (select code from ref_code), 'code stays the same');
+select pg_temp.expect(public.claim_my_referral((select code from ref_code)) is null, 'approved company cannot be referred, not even by itself');
+select pg_temp.expect_error($$select public.admin_list_referrals()$$, 'customer cannot list all referrals');
+select pg_temp.expect_error($$select public.next_document_number('G')$$, 'customer cannot draw document numbers');
+reset role;
+set role anon;
+select pg_temp.expect(public.get_referrer_name((select lower(code) from ref_code)) = 'Referrer Co', 'invited-by name without signing in (case-insensitive)');
+select pg_temp.expect(public.get_referrer_name('NOPE1234') is null, 'unknown code shows no name');
+select pg_temp.expect_error($$select public.claim_my_referral('X')$$, 'anon cannot claim a referral');
+select pg_temp.expect_error($$select public.get_my_referrals()$$, 'anon has no referral page');
+reset role;
+-- the referred company registers with the code
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a2');
+select public.apply_for_access_v2('{"name":"Referred Co","contact_name":"F","phone":"+33 1 23456789","wants_buy":true,"version":"t1","sites":[{"country":"France"}],"buy_categories":["pharma"],"consents":{"terms":true,"confidentiality":true,"buyer_terms":true}}'::jsonb);
+select pg_temp.expect(public.claim_my_referral('WRONGCOD') is null, 'wrong code links nothing');
+select pg_temp.expect(coalesce(public.claim_my_referral((select code from ref_code)), '') = 'Referrer Co', 'code links the new company');
+select pg_temp.expect(public.claim_my_referral((select code from ref_code)) is null, 'second claim changes nothing');
+select pg_temp.expect(public.get_my_account() -> 'company' ->> 'payout_iban' is null, 'no bank data in get_my_account');
+reset role;
+select pg_temp.expect((select referred_by = (select id from public.companies where name = 'Referrer Co') from public.companies where name = 'Referred Co'), 'referrer stored');
+-- registration that waited for the email confirmation: the code comes from the saved application
+update auth.users set raw_user_meta_data = jsonb_set(raw_user_meta_data, '{referral_code}', to_jsonb((select code from ref_code)))
+  where id = '00000000-0000-0000-0000-0000000000a4';
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a4');
+select pg_temp.expect(public.claim_pending_application() is not null, 'pending application with code claimed');
+select pg_temp.expect(coalesce(public.claim_my_referral(), '') = 'Referrer Co', 'code from the saved application links the company');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+select pg_temp.expect(jsonb_array_length(public.get_my_referrals() -> 'referrals') = 2, 'referrer sees both referred companies');
+select pg_temp.expect((select bool_and(r ->> 'reward_eur' is null and not (r ->> 'first_transaction')::boolean) from jsonb_array_elements(public.get_my_referrals() -> 'referrals') r), 'no reward before a transaction');
+select pg_temp.expect_error($$select public.save_payout_details('R', 'not an iban', null)$$, 'invalid IBAN refused');
+select public.save_payout_details('Referrer Co', 'DE89 3704 0044 0532 0130 00', 'COBADEFFXXX');
+select pg_temp.expect(public.get_my_referrals() -> 'payout_details' ->> 'iban_last4' = '3000', 'only the last digits of the IBAN are shown');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a2');
+select pg_temp.expect_error($$select public.save_payout_details('F', 'FR7630006000011234567890189', null)$$, 'company under review cannot save bank details');
+reset role;
+-- first transaction of the referred company: 30,000 EUR -> reward 500 EUR
+update public.companies set status = 'approved', buy_status = 'approved' where name = 'Referred Co';
+insert into public.market_orders (buyer_company_id, seller_company_id, category, product, unit_price, quantity, delivery_country, final_destination, status, accepted_at, commission_pct, commission_eur)
+select (select id from public.companies where name = 'Referred Co'), (select id from public.companies where name = 'Referrer Co'),
+  'pharma', '{"trade_name":"Ref test"}', 300, 100, 'France', 'France', 'accepted', now(), 4, 1200;
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+select pg_temp.expect((select (r ->> 'first_transaction')::boolean and r ->> 'reward_eur' is null from jsonb_array_elements(public.get_my_referrals() -> 'referrals') r where r ->> 'company' = 'Referred Co'), 'transaction shown, amount hidden until commission received');
+select pg_temp.expect_error($$select public.admin_referral_commission_received((select id from public.companies where name = 'Referred Co'))$$, 'customer cannot release a reward');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+select pg_temp.expect_error($$select public.admin_referral_commission_received((select id from public.companies where name = 'Later Co'))$$, 'no reward without a transaction');
+select pg_temp.expect((public.admin_referral_commission_received((select id from public.companies where name = 'Referred Co')) ->> 'reward_eur')::numeric = 500, 'reward 500 for 30,000 EUR');
+select pg_temp.expect_error($$select public.admin_referral_commission_received((select id from public.companies where name = 'Referred Co'))$$, 'reward only once');
+select pg_temp.expect_error($$select public.admin_referral_paid_out((select id from public.companies where name = 'Referred Co'))$$, 'no payout before the credit note');
+select pg_temp.expect(public.admin_create_referral_credit_note((select id from public.companies where name = 'Referred Co'), 'transfer') = to_char(current_date, 'DDMMYYYY') || '-G1', 'credit note number with G');
+select pg_temp.expect((select vat_mode = 'de_vat' and vat_eur = 95 and total_eur = 595 and supplier ->> 'iban' = 'DE89370400440532013000' from public.referral_rewards), '19 % VAT for a German referrer, bank data in the snapshot');
+select pg_temp.expect_error($$select public.admin_create_referral_credit_note((select id from public.companies where name = 'Referred Co'), 'transfer')$$, 'credit note only once');
+select pg_temp.expect_error($$select public.admin_set_referrer((select id from public.companies where name = 'Referred Co'), null)$$, 'referrer fixed once a reward exists');
+select public.admin_referral_paid_out((select id from public.companies where name = 'Referred Co'));
+select pg_temp.expect(public.next_document_number('P') = to_char(current_date, 'DDMMYYYY') || '-P1', 'portal invoices count separately');
+select pg_temp.expect(public.next_document_number('G') = to_char(current_date, 'DDMMYYYY') || '-G2', 'running number of the day');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+select pg_temp.expect((select (r ->> 'reward_eur')::numeric = 500 and r ->> 'paid_out_at' is not null from jsonb_array_elements(public.get_my_referrals() -> 'referrals') r where r ->> 'company' = 'Referred Co'), 'referrer sees the paid reward');
+select pg_temp.expect(public.get_my_credit_note(to_char(current_date, 'DDMMYYYY') || '-G1') ->> 'total_eur' = '595.00', 'referrer can open his credit note');
+select pg_temp.expect(public.get_my_credit_note(to_char(current_date, 'DDMMYYYY') || '-G1') ->> 'order_value' is null, 'credit note does not reveal the order value to the referrer');
+select pg_temp.expect((select count(*) from public.referral_rewards) = 0 and (select count(*) from public.document_numbers) = 0, 'customer cannot read rewards or number counters');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a2');
+select pg_temp.expect(public.get_my_credit_note(to_char(current_date, 'DDMMYYYY') || '-G1') is null, 'other company cannot open the credit note');
+reset role;
+select pg_temp.expect(public.referral_reward_for(999) = 0 and public.referral_reward_for(1000) = 20 and public.referral_reward_for(9999.99) = 20
+  and public.referral_reward_for(10000) = 200 and public.referral_reward_for(250000) = 5000 and public.referral_reward_for(10000000) = 5000, 'reward tiers');

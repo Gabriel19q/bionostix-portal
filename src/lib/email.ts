@@ -23,7 +23,7 @@ export function adminEmails() {
 const LOGO_URL = `${SITE}/brand/email-logo.png`;
 const BLUE = "#1245bb";
 const FOOTER_START = "\n\nBionostix Germany · The European trading arm";
-const LEGAL_PATHS = ["/terms", "/buyer-terms", "/commission-agreement", "/subscription-terms", "/privacy"];
+const LEGAL_PATHS = ["/terms", "/buyer-terms", "/commission-agreement", "/subscription-terms", "/privacy", "/referral-terms"];
 const URL_RE = /https?:\/\/[^\s<>"]+[^\s<>".,;:!?)]/g;
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -31,6 +31,7 @@ const isLegal = (url: string) => LEGAL_PATHS.some((p) => url.startsWith(`${SITE}
 const buttonLabel = (url: string) =>
   url.includes("/newsletter/confirm") ? "Confirm subscription"
     : url.includes("/newsletter/unsubscribe") ? "Unsubscribe"
+    : url.endsWith("/portal/refer") ? "Open Refer a partner"
     : url.endsWith("/portal/sell") ? "Review and accept the seller terms"
     : url.includes("/portal/sourcing?tab=market&similar=1") ? "See similar search requests"
     : url.includes("/portal/sourcing?tab=market") ? "See search requests from buyers"
@@ -311,9 +312,9 @@ export const emails = {
     subject: `Sourcing request ${number}: ${statusLabel}`,
     text: `Your sourcing request ${number} (${product}) is now: ${statusLabel}.${reply ? `\n\nMessage from Bionostix Germany:\n${reply}` : ""}\n\nView it: ${SITE}/portal/sourcing${footer}`,
   }),
-  newApplication: (company: string, country: string, roles: string, id: string) => ({
+  newApplication: (company: string, country: string, roles: string, id: string, referrer?: string | null) => ({
     subject: `New access request: ${company}`,
-    text: `${company} (${country}) requested access as ${roles} and uploaded its documents.\n\nReview it: ${adminCompany(id)}${footer}`,
+    text: `${company} (${country}) requested access as ${roles} and uploaded its documents.${referrer ? `\nReferred by: ${referrer}` : ""}\n\nReview it: ${adminCompany(id)}${footer}`,
   }),
   // Copy of what the applicant accepted (proof of consent, SPEC.md Registrierung)
   agreementsAccepted: (name: string, version: string, acceptedAt: string, buyer: boolean, seller: boolean) => ({
@@ -337,6 +338,28 @@ export const emails = {
     text:
       `Bionostix Germany uploaded your list of wanted products and prepared ${count} search request(s).\n\n` +
       `Please check and confirm them: ${SITE}/portal/sourcing${footer}`,
+  }),
+  // Referral programme (17.12.2026): reward ready after the commission for the first transaction was received
+  referralRewardReady: (company: string, reward: string, hasBankDetails: boolean) => ({
+    subject: `Your referral reward of ${reward} is ready – Bionostix Germany partner portal`,
+    text:
+      `Thank you for referring ${company}. Its first transaction through the partner portal is completed, and your ` +
+      `referral reward of ${reward} (net) is ready for payout.\n\n` +
+      (hasBankDetails
+        ? `We will settle it by credit note to the bank account you entered. You can check it here: ${SITE}/portal/refer`
+        : `Please enter the bank account for the payout: ${SITE}/portal/refer`) +
+      `\n\nReferral terms: ${SITE}/referral-terms${footer}`,
+  }),
+  // Credit note (Gutschrift) for a referral reward, PDF attached
+  referralCreditNote: (number: string, total: string, method: "transfer" | "offset") => ({
+    subject: `Credit note ${number} for your referral reward – Bionostix Germany partner portal`,
+    text:
+      `Attached is our credit note ${number} for your referral reward. Amount: ${total}.\n\n` +
+      (method === "transfer"
+        ? "We will transfer the amount to the bank account you entered in the portal within the next days."
+        : "As agreed, we set the amount off against your next commission invoice.") +
+      `\n\nYou can download the credit note at any time on Refer a partner: ${SITE}/portal/refer\n\n` +
+      `Please let us know without delay if anything in the credit note is incorrect.${footer}`,
   }),
   newsletterConfirm: (name: string, token: string) => ({
     subject: "Please confirm your newsletter subscription – Bionostix Germany",

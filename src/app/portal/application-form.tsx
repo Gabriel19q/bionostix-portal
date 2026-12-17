@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { requestNewsletterConfirmation } from "@/app/newsletter/actions";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FileDrop } from "@/components/file-drop";
 import { CATEGORIES, docSlots, type Category } from "@/lib/categories";
 import { COUNTRIES, EU_COUNTRIES } from "@/lib/countries";
@@ -13,6 +13,23 @@ import { uploadCompanyDocumentV2, uploadPendingDocument } from "@/lib/upload";
 import { afterApplication } from "./actions";
 
 type Site = { country: string; address: string };
+
+// Referral programme (17.12.2026): the code from a referral link (?ref=) is kept 30 days in this browser,
+// so it still counts when the company registers a few days later.
+const REF_KEY = "bx_ref";
+const REF_DAYS = 30;
+function rememberedReferral() {
+  try {
+    const fromLink = new URLSearchParams(window.location.search).get("ref")?.trim().toUpperCase();
+    if (fromLink) {
+      localStorage.setItem(REF_KEY, JSON.stringify({ code: fromLink, at: Date.now() }));
+      return fromLink;
+    }
+    const saved = JSON.parse(localStorage.getItem(REF_KEY) ?? "null") as { code?: string; at?: number } | null;
+    if (saved?.code && saved.at && Date.now() - saved.at < REF_DAYS * 864e5) return saved.code;
+  } catch { /* no storage: the field can still be filled in by hand */ }
+  return "";
+}
 
 const FRIENDLY: Record<string, string> = {
   "international format": "Please enter the phone number in international format, starting with + and the country code (e.g. +49 711 1234567).",
@@ -66,6 +83,21 @@ export function ApplicationForm({ defaultName = "", withAccount = false }: { def
   const [confidentiality, setConfidentiality] = useState(false);
   const [buyerTerms, setBuyerTerms] = useState(false);
   const [newsletter, setNewsletter] = useState(false);
+  const [referralCode, setReferralCode] = useState("");
+  const [referrer, setReferrer] = useState<string | null>(null);
+
+  useEffect(() => { setReferralCode(rememberedReferral()); }, []);
+  // "You were invited by …": name of the approved company behind the code
+  useEffect(() => {
+    const code = referralCode.trim();
+    if (code.length < 6) { setReferrer(null); return; }
+    let live = true;
+    const t = setTimeout(async () => {
+      const { data } = await createClient().rpc("get_referrer_name", { p_code: code });
+      if (live) setReferrer(typeof data === "string" ? data : null);
+    }, 300);
+    return () => { live = false; clearTimeout(t); };
+  }, [referralCode]);
 
   const slots = useMemo(
     () => docSlots({ wantsBuy, wantsSell, buyCats, sellCats, sites }),
@@ -103,7 +135,7 @@ export function ApplicationForm({ defaultName = "", withAccount = false }: { def
           email,
           password,
           options: {
-            data: { full_name: contact, application },
+            data: { full_name: contact, application, ...(referralCode.trim() ? { referral_code: referralCode.trim().toUpperCase() } : {}) },
             emailRedirectTo: `${window.location.origin}/auth/callback?next=/portal`,
           },
         });
@@ -119,6 +151,7 @@ export function ApplicationForm({ defaultName = "", withAccount = false }: { def
           }
           // Newsletter double opt-in right away, separate from the account confirmation
           if (newsletter && su.user) await requestNewsletterConfirmation(su.user.id).catch(() => undefined);
+          try { localStorage.removeItem(REF_KEY); } catch { /* ignore */ }
           setSent(true);
           setBusy(false);
           return;
@@ -135,7 +168,8 @@ export function ApplicationForm({ defaultName = "", withAccount = false }: { def
         const siteId = slot.siteIndex !== undefined ? siteIds[slot.siteIndex] : null;
         await uploadCompanyDocumentV2(supabase, companyId, file, slot.kind, siteId, slot.category);
       }
-      await afterApplication();
+      await afterApplication(referralCode.trim() || null);
+      try { localStorage.removeItem(REF_KEY); } catch { /* ignore */ }
       if (withAccount) router.push("/portal");
       router.refresh();
     } catch (err) {
@@ -163,6 +197,11 @@ export function ApplicationForm({ defaultName = "", withAccount = false }: { def
       <p className="mb-6 text-sm text-slate-600">
         We verify every company before it can buy or sell on the platform. You confirm your email at the end.
       </p>
+      {referrer && (
+        <p className="mb-6 rounded-md bg-sand px-4 py-3 text-sm">
+          You were invited by <strong>{referrer}</strong>.
+        </p>
+      )}
 
       <form onSubmit={onSubmit} className="space-y-8">
         {withAccount && (
@@ -320,6 +359,16 @@ export function ApplicationForm({ defaultName = "", withAccount = false }: { def
             <FileDrop key={slot.key} label={slot.label} hint={slot.hint} required={slot.required}
               file={files[slot.key] ?? null} onChange={(f) => setFiles((m) => ({ ...m, [slot.key]: f }))} />
           ))}
+        </section>
+
+        {/* Referral programme (17.12.2026) */}
+        <section className="max-w-sm">
+          <label className="label" htmlFor="referral-code">Referral code (optional)</label>
+          <input id="referral-code" className="input uppercase" maxLength={20} autoComplete="off" value={referralCode}
+            onChange={(e) => setReferralCode(e.target.value.toUpperCase())} />
+          <p className="mt-1 text-xs text-slate-500">
+            {referrer ? `Code of ${referrer}.` : referralCode.trim().length >= 6 ? "We could not find this code. Please check it." : "If a business partner invited you."}
+          </p>
         </section>
 
         {/* Consents */}

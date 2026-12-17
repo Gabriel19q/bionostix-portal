@@ -3,6 +3,8 @@ import { after } from "next/server";
 import { purgeRejectedApplicants } from "@/lib/purge-rejected";
 import { docLink } from "@/lib/doc-link";
 import { getSession } from "@/lib/session";
+import { SubmitButton } from "@/components/submit-button";
+import { setReferrerAction } from "./referrals/actions";
 import { CATEGORIES, CATEGORY_LABEL, DOC_KIND_LABEL, type Category, type DocKind } from "@/lib/categories";
 import { COUNTRIES } from "@/lib/countries";
 import {
@@ -33,6 +35,8 @@ type Company = {
   verified_on: string | null;
   internal_note: string | null;
   contact_rep: { name?: string; email?: string; phone?: string } | null;
+  referral_code: string | null;
+  referred_by: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -268,6 +272,23 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                   {c.contact_name} · {c.contact_email}
                   {c.contact_phone ? ` · ${c.contact_phone}` : ""}
                 </p>
+                {/* Referral programme (17.12.2026) */}
+                <p className="text-sm text-slate-600">
+                  {c.referred_by
+                    ? <>Referred by <strong>{(companies ?? []).find((x) => x.id === c.referred_by)?.name ?? "unknown"}</strong> (<Link href="/admin/referrals" className="underline">Referrals</Link>)</>
+                    : "Not referred"}
+                  {c.referral_code ? ` · Own referral code ${c.referral_code}` : ""}
+                </p>
+                {!c.referred_by && (
+                  <details className="text-xs">
+                    <summary className="cursor-pointer text-slate-600">Add referrer (code forgotten at registration)</summary>
+                    <form action={setReferrerAction} className="mt-2 flex flex-wrap items-end gap-2">
+                      <input type="hidden" name="company_id" value={c.id} />
+                      <input name="code" required className="input w-40 font-mono uppercase" placeholder="Referral code" aria-label="Referral code of the referrer" />
+                      <SubmitButton className="btn-secondary" pendingText="Saving…">Save</SubmitButton>
+                    </form>
+                  </details>
+                )}
               </div>
             </div>
 

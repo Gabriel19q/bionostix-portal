@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 // Account menu top right (02.12.2026): who is signed in, the company, links to "My company" and sign out
-export function UserMenu({ name, email, company, sellerCode, admin }: {
-  name: string; email: string; company: string | null; sellerCode: string | null; admin: boolean;
+export function UserMenu({ name, email, company, sellerCode, admin, canRefer = false }: {
+  name: string; email: string; company: string | null; sellerCode: string | null; admin: boolean; canRefer?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -34,7 +34,12 @@ export function UserMenu({ name, email, company, sellerCode, admin }: {
           {admin ? (
             <Link role="menuitem" href="/admin" className="block px-4 py-2 hover:bg-slate-50" onClick={() => setOpen(false)}>Admin</Link>
           ) : (
-            <Link role="menuitem" href="/portal/company" className="block px-4 py-2 hover:bg-slate-50" onClick={() => setOpen(false)}>My company</Link>
+            <>
+              <Link role="menuitem" href="/portal/company" className="block px-4 py-2 hover:bg-slate-50" onClick={() => setOpen(false)}>My company</Link>
+              {canRefer && (
+                <Link role="menuitem" href="/portal/refer" className="block px-4 py-2 hover:bg-slate-50" onClick={() => setOpen(false)}>Refer a partner</Link>
+              )}
+            </>
           )}
           <form action="/auth/signout" method="post">
             <button role="menuitem" className="block w-full px-4 py-2 text-left hover:bg-slate-50">Sign out</button>

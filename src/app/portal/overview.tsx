@@ -133,6 +133,16 @@ export async function Overview() {
         </div>
       )}
 
+      {account.company.status === "approved" && (
+        <Link href="/portal/refer" className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-sand px-5 py-4 hover:ring-1 hover:ring-brand-600">
+          <span>
+            <span className="block font-bold">Refer a business partner and earn up to €5,000*</span>
+            <span className="block text-xs text-slate-600">* Depends on the value of their first completed transaction. See the referral terms.</span>
+          </span>
+          <span className="text-sm font-bold text-brand-600">Refer a partner →</span>
+        </Link>
+      )}
+
       <div className="card space-y-2">
         <h2 className="font-bold">To do</h2>
         {todos.length === 0 ? <p className="text-sm text-slate-600">Nothing to do right now. You&apos;re all caught up.</p> : (

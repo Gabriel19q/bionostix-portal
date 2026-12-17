@@ -456,6 +456,66 @@ export const SELLER_TERMS: LegalDoc = {
   ],
 };
 
+// Referral programme "Refer a partner" (17.12.2026, decision Jan): draft for the lawyer (SPEC.md, Empfehlungsprogramm).
+// The reward tiers live here and in referral_reward_for() (migration 20261217000045); change both together.
+export const REFERRAL_TIERS: { from: number; reward: number }[] = [
+  { from: 1000, reward: 20 },
+  { from: 10000, reward: 200 },
+  { from: 25000, reward: 500 },
+  { from: 50000, reward: 1000 },
+  { from: 100000, reward: 2000 },
+  { from: 250000, reward: 5000 },
+];
+const eur = (n: number) => `EUR ${n.toLocaleString("en-GB")}`;
+
+export const REFERRAL_TERMS: LegalDoc = {
+  title: "Referral terms",
+  intro: "These terms apply to the referral programme “Refer a partner” of the Bionostix Germany partner portal. " +
+    "They supplement the terms of use, which apply to the programme as well.",
+  sections: [
+    { title: "1. Who can refer", paras: [
+      `Every company approved as a member of the portal (“referrer”) can take part. On the page “Refer a partner” it ` +
+      `finds its personal referral link and code. The programme is offered by ${OPERATOR} (“Bionostix”).`,
+    ] },
+    { title: "2. Eligible referred companies", paras: [
+      "A referred company must be new to the portal: it must not be, or have been, registered as a member or applicant " +
+      "before. It must not belong to the same group of companies as the referrer or be under common control with it.",
+      "The referred company must register with the referrer’s link or enter the referral code at registration. If the code " +
+      "was forgotten, Bionostix may add it later at its own discretion; there is no claim to this.",
+      "The referred company is reviewed and approved under the usual rules of the portal. There is no claim to its approval.",
+    ] },
+    { title: "3. Reward", paras: [
+      "The referrer receives a one-time reward for the first completed transaction of the referred company through the " +
+      "portal, as buyer or as seller. A transaction is completed when the seller has accepted the buyer’s request (member " +
+      "contract concluded) and it has not been withdrawn or cancelled. The first completed transaction must take place " +
+      "within 12 months after the approval of the referred company.",
+      "The reward depends on the net value of this first transaction (quantity × agreed price, without VAT and shipping costs):",
+      ...REFERRAL_TIERS.map((t, i) => {
+        const next = REFERRAL_TIERS[i + 1];
+        return `• ${next ? `${eur(t.from)} to ${eur(next.from - 0.01)}` : `${eur(t.from)} or more`}: reward ${eur(t.reward)}`;
+      }),
+      "Below EUR 1,000 no reward is paid. Only the first completed transaction counts, also if it is below EUR 1,000.",
+    ] },
+    { title: "4. Payment", paras: [
+      "The reward is paid once the commission for the first transaction has been received by Bionostix in full.",
+      "Bionostix settles the reward by credit note (self-billing, “Gutschrift”) issued to the referrer. Rewards are net " +
+      "amounts; VAT is added where it applies. The referrer agrees to settlement by credit note and informs Bionostix " +
+      "without delay if the credit note is incorrect. The referrer is responsible for its own taxes.",
+      "Payment is made by bank transfer to the account the referrer enters in the portal. For referrers that are sellers, " +
+      "Bionostix may instead set the reward off against commission invoices.",
+    ] },
+    { title: "5. One reward per company, no abuse", paras: [
+      "For each referred company only one reward is paid, to the first referrer whose valid code was used.",
+      "No reward is paid for referring oneself or a company of the same group, or for transactions made only to obtain " +
+      "the reward. In case of abuse Bionostix may refuse the reward or reclaim a reward already paid.",
+    ] },
+    { title: "6. Changes and end of the programme", paras: [
+      "Bionostix may change or end the programme with effect for the future. Changes are announced in the portal. For " +
+      "companies that registered with a referral code before the change, the terms in force at their registration apply.",
+    ] },
+  ],
+};
+
 // Privacy policy of the partner portal (since 03.12.2026). Filled from the actual setup: Netlify (hosting, functions in
 // US East; the Vercel reserve is left out because it is being deleted), Supabase (database, sign-in, files; region Frankfurt), IONOS (e-mail),
 // Mollie (subscription payments, once active), only the sign-in cookie, no analytics, fonts from our own server,

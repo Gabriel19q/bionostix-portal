@@ -69,7 +69,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                   )}
                   <UserMenu name={profile?.full_name ?? ""} email={profile?.email ?? user.email ?? ""}
                     company={account?.company?.name ?? null} sellerCode={seller ? account?.company?.seller_code ?? null : null}
-                    admin={profile?.role === "admin"} />
+                    admin={profile?.role === "admin"} canRefer={account?.company?.status === "approved"} />
                 </>
               ) : (
                 <>
