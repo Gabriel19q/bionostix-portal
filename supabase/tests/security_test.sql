@@ -931,3 +931,21 @@ select pg_temp.expect(public.get_my_credit_note(to_char(current_date, 'DDMMYYYY'
 reset role;
 select pg_temp.expect(public.referral_reward_for(999) = 0 and public.referral_reward_for(1000) = 20 and public.referral_reward_for(9999.99) = 20
   and public.referral_reward_for(10000) = 200 and public.referral_reward_for(250000) = 5000 and public.referral_reward_for(10000000) = 5000, 'reward tiers');
+
+-- Referral pop-up: only approved buyers, not at the first sign-in after approval but at the second, once
+update public.companies set buy_status = 'applied' where name = 'Later Co';
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+select pg_temp.expect(not public.referral_popup_on_login() and not public.referral_popup_on_login(), 'no pop-up for sellers without buyer access');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a4');
+select pg_temp.expect(not public.referral_popup_on_login(), 'no pop-up before the buyer access is active');
+reset role;
+select pg_temp.expect((select referral_popup_armed_at is null from public.profiles where id = '00000000-0000-0000-0000-0000000000a4'), 'sign-ins before approval do not count');
+update public.companies set status = 'approved', buy_status = 'approved' where name = 'Later Co';
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a4');
+select pg_temp.expect(not public.referral_popup_on_login(), 'no pop-up at the first sign-in as approved buyer');
+select pg_temp.expect(public.referral_popup_on_login(), 'pop-up at the second sign-in');
+select pg_temp.expect(not public.referral_popup_on_login(), 'pop-up only once');
+select pg_temp.expect_error($$update public.profiles set referral_popup_shown_at = null where id = auth.uid()$$, 'customer cannot reset the pop-up');
+reset role;

@@ -32,7 +32,8 @@ export default function LoginPage() {
       setError(error.message);
       return;
     }
-    await logLoginAction();
+    const showReferral = await logLoginAction();
+    if (showReferral) sessionStorage.setItem("bx_referral_popup", "1");
     // Return to the page that sent the user here (e.g. the newsletter confirmation link)
     const next = new URLSearchParams(window.location.search).get("next") ?? "";
     // Only one navigation: push and refresh together loaded the portal twice at the same time
