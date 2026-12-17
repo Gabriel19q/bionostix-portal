@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { referralPopupDoneAction } from "@/app/activity-actions";
 
-// Shown once to approved buyers after their second sign-in (the login page sets the flag, see referral_popup_on_login)
+// Shown to approved buyers at the 2nd, 3rd and 4th sign-in after approval (the login page sets the flag, see referral_popup_on_login)
 export function ReferralPopup() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -45,7 +46,7 @@ export function ReferralPopup() {
           they register and complete their first transaction, you receive a reward.
         </p>
         <div className="flex flex-wrap gap-3">
-          <Link href="/portal/refer" className="btn-primary" onClick={close}>Refer a partner</Link>
+          <Link href="/portal/refer" className="btn-primary" onClick={() => { close(); void referralPopupDoneAction(); }}>Refer a partner</Link>
           <button type="button" className="btn-secondary" onClick={close}>Not now</button>
         </div>
         <p className="text-xs text-slate-500">

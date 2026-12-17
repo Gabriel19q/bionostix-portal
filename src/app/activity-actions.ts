@@ -18,3 +18,8 @@ export async function logExportAction(rows: number, mode: string, withPrices: bo
     prices: !!withPrices,
   });
 }
+
+// The user opened "Refer a partner" from the referral pop-up: it is not shown again
+export async function referralPopupDoneAction() {
+  await (await createClient()).rpc("referral_popup_done");
+}

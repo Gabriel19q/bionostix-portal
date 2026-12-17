@@ -147,7 +147,7 @@ Nutzungsbedingungen inkl. Vertraulichkeit/Nichtumgehung als Teil davon (Vertrags
 ---
 **Bisheriges Händlermodell (gilt bis zur Umstellung, wird durch den Marktplatz abgelöst):**
 
-- **Pop-up (Entscheidung Jan 17.12.2026):** Freigegebene Käufer sehen nach dem Login einmalig ein Pop-up „Refer a business partner and earn up to €5,000*“ mit Button „Refer a partner“ und „Not now“; nicht beim ersten Login nach der Freischaltung als Käufer, sondern beim zweiten. Danach nie wieder (`referral_popup_on_login`).
+- **Pop-up (Entscheidung Jan 17.12.2026):** Freigegebene Käufer sehen nach dem Login bis zu dreimal ein Pop-up „Refer a business partner and earn up to €5,000*“ mit Button „Refer a partner“ und „Not now“; nicht beim ersten Login nach der Freischaltung als Käufer, sondern beim zweiten, dritten und vierten. Klickt der Nutzer auf „Refer a partner“, kommt es nicht mehr (`referral_popup_on_login`, `referral_popup_done`).
 
 ## Umfang MVP
 - Zugang beantragen (Konto + Firmendaten + Upload Großhandelserlaubnis/Importlizenz), Freigabe durch Admin
