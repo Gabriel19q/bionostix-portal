@@ -31,7 +31,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
         <div className="max-w-3xl space-y-5">
           <p className="text-base font-bold text-brand-600">Bionostix Germany</p>
           <h1 className="hyphens-auto text-4xl font-bold text-slate-900 md:text-[56px]">
-            The B2B marketplace for licensed manufacturers and wholesalers
+            The B2B marketplace for pharmaceutical and healthcare products
           </h1>
           <p className="text-base text-slate-700 md:text-lg">
             A single portal for licensed manufacturers and wholesalers worldwide – browse products, place orders
