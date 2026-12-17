@@ -84,6 +84,7 @@ Standardsatz in der Provisionsvereinbarung; abweichender Satz je Verkäufer (eig
 
 ### Rechnungsmodul im Portal (Entscheidung 25.11.2026, Etappe 3)
 Bisher Rechnungen per Word-Vorlage als PDF. Künftig erstellt das Portal alle Rechnungen selbst als PDF: **Abo-Rechnungen** (monatlich, Abbuchung per Karte über Mollie) und **Provisionsrechnungen** an Verkäufer (automatisch bei Annahme einer Anfrage, **Zahlung per Überweisung binnen 14 Tagen**). Fortlaufende Rechnungsnummern, Steuer je Fall (19 % für deutsche Firmen, Reverse Charge für EU-Firmen mit USt-IdNr., nicht steuerbar außerhalb der EU), nach Erstellung nicht änderbar, Storno per Stornorechnung, 10 Jahre gespeichert. Admin: Liste aller Rechnungen (offen/bezahlt, „bezahlt“ von Hand setzen), Monatsexport (Excel + PDFs) für den Steuerberater. Muster-Abo- und Muster-Provisionsrechnung vorher vom Steuerberater absegnen lassen.
+- **Versand (Entscheidung Jan 17.12.2026):** Abo-Rechnungen werden nicht per E-Mail verschickt, sie liegen nur im Kundenkonto zum Download (kein Hinweis auf die Abbuchung). Provisionsrechnungen gehen automatisch als PDF per E-Mail an den Verkäufer, weil er sie aktiv überweisen muss; zusätzlich liegen sie im Kundenkonto.
 
 ### Admin-Hilfe und Product requests (Feedback 24.11.2026)
 - **Import stock for seller:** Admin lädt die Liste eines Verkäufers für ihn hoch (gleiche Maske); die Angebote landen beim Verkäufer als Entwurf („Prepared – not published“), er bekommt eine E-Mail, prüft und veröffentlicht sie selbst. Umgesetzt.
