@@ -361,6 +361,28 @@ export const emails = {
       `\n\nYou can download the credit note at any time on Refer a partner: ${SITE}/portal/refer\n\n` +
       `Please let us know without delay if anything in the credit note is incorrect.${footer}`,
   }),
+  // Commission invoice to the seller (text approved by Jan 17.12.2026), PDF attached
+  commissionInvoice: (v: {
+    number: string; orderNumber: string; product: string; date: string; orderValue: string; pct: string;
+    commission: string; vat: string; total: string; due: string; holder: string; iban: string | null; bic: string | null;
+  }) => ({
+    subject: `Commission invoice ${v.number} for order ${v.orderNumber} – Bionostix Germany partner portal`,
+    text:
+      `Order ${v.orderNumber} (${v.product}) was concluded through the partner portal. Attached is our commission invoice as PDF.\n\n` +
+      `- Invoice number: ${v.number}\n- Invoice date: ${v.date}\n- Order value (net): ${v.orderValue}\n` +
+      `- Commission (${v.pct} %): ${v.commission}\n- VAT: ${v.vat}\n- Amount due: ${v.total}\n- Due date: ${v.due} (14 days)\n\n` +
+      `Please transfer the amount to:\n- Account holder: ${v.holder}\n` +
+      (v.iban ? `- IBAN: ${v.iban}\n` : "") + (v.bic ? `- BIC: ${v.bic}\n` : "") + `- Reference: ${v.number}\n\n` +
+      `You can also find this invoice and all earlier ones in the portal under My company → Invoices: ${SITE}/portal/company?tab=invoices${footer}`,
+  }),
+  // Cancellation invoice (Stornorechnung), PDF attached
+  cancellationInvoice: (number: string, cancels: string, orderNumber: string) => ({
+    subject: `Cancellation invoice ${number} for invoice ${cancels} – Bionostix Germany partner portal`,
+    text:
+      `Attached is our cancellation invoice ${number}. It cancels our commission invoice ${cancels} for order ${orderNumber} in full. ` +
+      `No payment is due for the cancelled invoice; if you have already paid it, we will refund the amount.\n\n` +
+      `All your invoices: ${SITE}/portal/company?tab=invoices${footer}`,
+  }),
   newsletterConfirm: (name: string, token: string) => ({
     subject: "Please confirm your newsletter subscription – Bionostix Germany",
     text:

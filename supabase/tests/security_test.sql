@@ -919,7 +919,7 @@ select pg_temp.expect((select vat_mode = 'de_vat' and vat_eur = 95 and total_eur
 select pg_temp.expect_error($$select public.admin_create_referral_credit_note((select id from public.companies where name = 'Referred Co'), 'transfer')$$, 'credit note only once');
 select pg_temp.expect_error($$select public.admin_set_referrer((select id from public.companies where name = 'Referred Co'), null)$$, 'referrer fixed once a reward exists');
 select public.admin_referral_paid_out((select id from public.companies where name = 'Referred Co'));
-select pg_temp.expect(public.next_document_number('P') = to_char(current_date, 'DDMMYYYY') || '-P1', 'portal invoices count separately');
+select pg_temp.expect(public.next_document_number('P') = to_char(current_date, 'DDMMYYYY') || '-P' || ((select count(*) from public.invoices) + 1), 'portal invoices count separately');
 select pg_temp.expect(public.next_document_number('G') = to_char(current_date, 'DDMMYYYY') || '-G2', 'running number of the day');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
 select pg_temp.expect((select (r ->> 'reward_eur')::numeric = 500 and r ->> 'paid_out_at' is not null from jsonb_array_elements(public.get_my_referrals() -> 'referrals') r where r ->> 'company' = 'Referred Co'), 'referrer sees the paid reward');
@@ -957,3 +957,35 @@ select public.referral_popup_done();
 select pg_temp.expect(not public.referral_popup_on_login(), 'no more pop-ups after opening Refer a partner');
 select pg_temp.expect_error($$update public.profiles set referral_popup_shown_at = null where id = auth.uid()$$, 'customer cannot reset the pop-up');
 reset role;
+
+-- Commission invoices (17.12.2026): issued at acceptance, seller sees only own invoices, cancellation by new invoice
+create temp table ord1 as select o.id from public.market_orders o join ord on ord.id = o.id where o.accepted_at is not null order by o.accepted_at limit 1;
+grant select on ord1 to authenticated;
+select pg_temp.expect((select count(*) from public.invoices where order_id = (select id from ord1) and kind = 'commission') = 1, 'commission invoice issued at acceptance');
+select pg_temp.expect((select count(*) from public.invoices where order_id = (select id from ord3) and kind = 'commission') = 1, 'commission invoice issued at direct confirmation');
+select pg_temp.expect((select i.net_eur = o.commission_eur and i.due_date = i.invoice_date + 14 and i.number like '%-P%'
+  and i.total_eur = i.net_eur + i.vat_eur and (i.vat_mode = 'de_vat') = (i.customer ->> 'country' = 'Germany' or (public.is_eu_country(i.customer ->> 'country') and coalesce(i.customer ->> 'vat_id', '') = ''))
+  from public.invoices i join public.market_orders o on o.id = i.order_id where o.id = (select id from ord1)), 'invoice amounts, due date and VAT mode');
+select pg_temp.expect(public.create_commission_invoice_internal((select id from ord1)) = (select id from public.invoices where order_id = (select id from ord1) and kind = 'commission'), 'only one invoice per order');
+create temp table inv_no as select number from public.invoices where order_id = (select id from ord1) and kind = 'commission';
+grant select on inv_no to authenticated;
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000f1');
+select pg_temp.expect(exists (select 1 from jsonb_array_elements(public.get_my_invoices()) x where x ->> 'number' = (select number from inv_no) and x ->> 'status' = 'open'), 'seller sees own invoice as open');
+select pg_temp.expect((public.get_my_invoice((select number from inv_no)) -> 'details' ->> 'order_number') is not null, 'seller can open the invoice');
+select pg_temp.expect((select count(*) from public.invoices) = 0, 'customer cannot read the invoices table');
+select pg_temp.expect_error($$select public.admin_invoice_paid((select id from public.invoices limit 1), true)$$, 'customer cannot mark paid');
+select pg_temp.expect_error($$select public.admin_list_invoices()$$, 'customer cannot list all invoices');
+select pg_temp.expect_error($$select public.create_commission_invoice_internal((select id from ord1))$$, 'customer cannot issue invoices');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000f2');
+select pg_temp.expect(public.get_my_invoice((select number from inv_no)) is null, 'buyer cannot open the commission invoice');
+select pg_temp.expect(not exists (select 1 from jsonb_array_elements(public.get_my_invoices()) x where x ->> 'number' = (select number from inv_no)), 'buyer does not see the commission invoice');
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+select pg_temp.expect(public.is_admin(), 'admin user for invoice tests');
+select public.admin_invoice_paid((select id from public.invoices where number = (select number from inv_no)), true);
+select pg_temp.expect((select paid_at is not null from public.invoices where number = (select number from inv_no)), 'admin marks paid');
+select pg_temp.expect(public.admin_cancel_invoice((select id from public.invoices where number = (select number from inv_no))) like '%-P%', 'cancellation invoice gets its own number');
+select pg_temp.expect((select total_eur = -(select total_eur from public.invoices where number = (select number from inv_no)) from public.invoices where kind = 'cancellation'), 'cancellation with negative amounts');
+select pg_temp.expect_error($$select public.admin_cancel_invoice((select id from public.invoices where number = (select number from inv_no)))$$, 'cancelled only once');
+select pg_temp.expect((select count(*) from jsonb_array_elements(public.admin_orders_without_invoice()) x where x ->> 'number' = (select number from public.market_orders where id = (select id from ord1))) = 0, 'orders with invoice are not listed as missing');
