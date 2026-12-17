@@ -23,20 +23,20 @@ export type CreditNote = {
   };
 };
 
-const A4 = { w: 595.28, h: 841.89 };
-const LEFT = 64;
-const RIGHT = A4.w - 64;
-const INK = rgb(0.13, 0.13, 0.13);
-const GREY = rgb(0.33, 0.33, 0.33);
-const BLUE = rgb(0.07, 0.27, 0.73);
+export const A4 = { w: 595.28, h: 841.89 };
+export const LEFT = 64;
+export const RIGHT = A4.w - 64;
+export const INK = rgb(0.13, 0.13, 0.13);
+export const GREY = rgb(0.33, 0.33, 0.33);
+export const BLUE = rgb(0.07, 0.27, 0.73);
 
 export const money = (v: number | string) =>
   Number(v).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const date = (iso: string) => { const [y, m, d] = iso.slice(0, 10).split("-"); return `${d}.${m}.${y}`; };
-const iban = (s: string) => s.replace(/(.{4})/g, "$1 ").trim();
+export const date = (iso: string) => { const [y, m, d] = iso.slice(0, 10).split("-"); return `${d}.${m}.${y}`; };
+export const iban = (s: string) => s.replace(/(.{4})/g, "$1 ").trim();
 
 // Standard fonts only know Western characters
-function clean(font: PDFFont, text: string) {
+export function clean(font: PDFFont, text: string) {
   let out = "";
   for (const ch of text) {
     try { font.encodeText(ch); out += ch; } catch { out += "?"; }
@@ -44,7 +44,7 @@ function clean(font: PDFFont, text: string) {
   return out;
 }
 
-function wrap(font: PDFFont, text: string, size: number, width: number) {
+export function wrap(font: PDFFont, text: string, size: number, width: number) {
   const lines: string[] = [];
   let line = "";
   for (const word of clean(font, text).split(/\s+/)) {

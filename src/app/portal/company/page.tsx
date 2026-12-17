@@ -14,9 +14,23 @@ const TABS = [
   { id: "address", label: "Address" },
   { id: "licences", label: "Licences" },
   { id: "users", label: "Users" },
+  { id: "invoices", label: "Invoices" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 const LICENCE_KINDS = ["wholesale_licence", "manufacturing_licence", "import_licence", "md_import_licence", "gdp_certificate", "iso13485", "food_registration"];
+type InvoiceItem = {
+  type: "commission" | "cancellation" | "credit_note"; number: string; date: string; due_date: string | null;
+  order_number: string | null; total_eur: number; status: "open" | "paid" | "cancelled" | "cancellation";
+};
+const INVOICE_TYPE: Record<InvoiceItem["type"], string> = {
+  commission: "Commission invoice", cancellation: "Cancellation invoice", credit_note: "Credit note (referral reward)",
+};
+const INVOICE_STATUS: Record<InvoiceItem["status"], { label: string; cls: string }> = {
+  open: { label: "Open", cls: "bg-amber-100 text-amber-900" },
+  paid: { label: "Paid", cls: "bg-green-100 text-green-900" },
+  cancelled: { label: "Cancelled", cls: "bg-slate-100 text-slate-700" },
+  cancellation: { label: "Cancellation", cls: "bg-slate-100 text-slate-700" },
+};
 const STATUS: Record<string, string> = { approved: "Approved", applied: "In review", rejected: "Rejected" };
 
 // Split the stored one-line address ("Street 1, line 2, 12345 City") back into the form fields
@@ -42,7 +56,11 @@ export default async function MyCompanyPage({ searchParams }: { searchParams: Pr
   if (!account?.company) redirect("/portal");
   const c = account.company;
   const site = account.sites[0] ?? null;
-  const { data: usersData } = tab === "users" ? await supabase.rpc("get_my_company_users") : { data: [] };
+  const [{ data: usersData }, { data: invoiceData }] = await Promise.all([
+    tab === "users" ? supabase.rpc("get_my_company_users") : Promise.resolve({ data: [] }),
+    tab === "invoices" ? supabase.rpc("get_my_invoices") : Promise.resolve({ data: [] }),
+  ]);
+  const invoices = (invoiceData ?? []) as InvoiceItem[];
   const users = (usersData ?? []) as { full_name: string | null; email: string; me: boolean }[];
   const rep = c.contact_rep;
   const initials = c.name.split(/\s+/).filter(Boolean).slice(0, 2).map((s) => s[0]?.toUpperCase()).join("");
@@ -73,7 +91,7 @@ export default async function MyCompanyPage({ searchParams }: { searchParams: Pr
       <div>
         <p className="text-xs font-bold tracking-wide text-brand-600 uppercase">Account</p>
         <h1 className="text-2xl font-bold">My company</h1>
-        <p className="text-sm text-slate-600">Your company profile, address, licences and users.</p>
+        <p className="text-sm text-slate-600">Your company profile, address, licences, users and invoices.</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[18rem_1fr]">
@@ -170,6 +188,48 @@ export default async function MyCompanyPage({ searchParams }: { searchParams: Pr
                 <p className="text-sm text-slate-600">We check the document and update the validity date.</p>
                 <LicenceUpload companyId={c.id} siteId={site?.id ?? null} />
               </div>
+            </div>
+          )}
+
+          {tab === "invoices" && (
+            <div className="card space-y-3">
+              <h2 className="font-bold">Invoices</h2>
+              <p className="text-sm text-slate-600">Invoices and credit notes from Bionostix Germany. Commission invoices are due within 14 days by bank transfer.</p>
+              {invoices.length === 0 ? (
+                <EmptyState icon="doc" title="No invoices yet" text="Your invoices and credit notes will appear here." />
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead className="text-left text-slate-600">
+                      <tr className="border-b border-slate-200">
+                        <th className="py-2 pr-4">Date</th><th className="py-2 pr-4">Number</th><th className="py-2 pr-4">Type</th>
+                        <th className="py-2 pr-4">Order</th><th className="py-2 pr-4 text-right">Amount</th><th className="py-2 pr-4">Status</th><th className="py-2">PDF</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {invoices.map((i) => (
+                        <tr key={i.number} className="border-b border-slate-100 last:border-b-0">
+                          <td className="py-2 pr-4 whitespace-nowrap">{displayDate(i.date)}</td>
+                          <td className="py-2 pr-4 whitespace-nowrap font-medium">{i.number}</td>
+                          <td className="py-2 pr-4">{INVOICE_TYPE[i.type]}</td>
+                          <td className="py-2 pr-4 whitespace-nowrap">{i.order_number ?? "–"}</td>
+                          <td className="py-2 pr-4 text-right whitespace-nowrap">EUR {Number(i.total_eur).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                          <td className="py-2 pr-4 whitespace-nowrap">
+                            <span className={`rounded px-2 py-0.5 text-xs font-bold ${INVOICE_STATUS[i.status].cls}`}>{INVOICE_STATUS[i.status].label}</span>
+                            {i.status === "open" && i.due_date && <span className="ml-2 text-xs text-slate-500">due {displayDate(i.due_date)}</span>}
+                          </td>
+                          <td className="py-2">
+                            <a className="text-brand-600 underline" target="_blank" rel="noreferrer"
+                              href={i.type === "credit_note" ? `/portal/refer/credit-note/${encodeURIComponent(i.number)}` : `/portal/invoices/${encodeURIComponent(i.number)}`}>
+                              Download
+                            </a>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           )}
 

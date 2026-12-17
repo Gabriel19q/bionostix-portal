@@ -6,6 +6,7 @@ import { getSession } from "@/lib/session";
 import { adminEmails, orderEmails, sendEmail } from "@/lib/email";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logActivity } from "@/lib/activity";
+import { emailInvoice, loadInvoice } from "@/lib/invoices";
 import { eur } from "@/lib/format";
 import { ORDER_DOC_KIND, ORDER_STATUS, type Order, type OrderStatus } from "@/lib/orders";
 
@@ -117,6 +118,15 @@ async function afterAccepted(order: Order) {
     to: adminEmails(),
     ...orderEmails.acceptedAdmin(order.number, order.product.product_name, eur(order.total), c ? eur(c.commission_eur) : "see admin area", order.id),
   });
+  // Commission invoice (issued by the database at acceptance) as PDF to the seller
+  if (admin) {
+    try {
+      const inv = await loadInvoice(admin, { orderId: order.id });
+      if (inv && !inv.emailed_at) await emailInvoice(admin, inv);
+    } catch (e) {
+      console.error("commission invoice email failed", e);
+    }
+  }
 }
 
 // Buyer: answer a counter-offer
